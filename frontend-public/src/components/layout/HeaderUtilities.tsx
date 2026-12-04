@@ -1,26 +1,34 @@
 import { HandHeartIcon, MoonIcon, SunIcon } from '@/components/icons/index.tsx'
 
 type HeaderUtilitiesProps = {
-  showMoon: boolean
-  onToggleThemeIcon: () => void
+  isDark: boolean
+  onToggleTheme: () => void
 }
 
 export default function HeaderUtilities({
-  showMoon,
-  onToggleThemeIcon,
+  isDark,
+  onToggleTheme,
 }: HeaderUtilitiesProps) {
   return (
     <div className="flex items-center gap-2">
       <button
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-muted transition-colors duration-200 hover:bg-foreground/10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-foreground/5 disabled:hover:text-muted"
-        aria-label={`Icône ${showMoon ? 'lune' : 'soleil'} affichée (thème inchangé)`}
-        aria-pressed={showMoon}
-        title="Basculer l’icône soleil / lune — le thème ne change pas encore"
-        onClick={onToggleThemeIcon}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-muted transition-colors duration-200 hover:bg-foreground/10 hover:text-foreground"
+        aria-label={
+          isDark ? 'Activer le mode clair' : 'Activer le mode sombre'
+        }
+        aria-pressed={isDark}
+        title={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
+        onClick={onToggleTheme}
       >
-        {showMoon ? <MoonIcon className="h-4 w-4" /> : <SunIcon className="h-4 w-4 text-primary" />}
-        <span className="sr-only">Mode clair / sombre</span>
+        {isDark ? (
+          <MoonIcon className="h-4 w-4" />
+        ) : (
+          <SunIcon className="h-4 w-4 text-primary" />
+        )}
+        <span className="sr-only">
+          {isDark ? 'Mode sombre activé' : 'Mode clair activé'}
+        </span>
       </button>
 
       <button

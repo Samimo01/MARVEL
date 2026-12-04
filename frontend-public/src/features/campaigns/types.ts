@@ -1,9 +1,13 @@
-/** Campagne publique, telle que renvoyée par GET /api/v1/public/campaigns.
- *  Les montants (Decimal côté API) arrivent sous forme de chaînes. */
 export type Campaign = {
-  id: number
+  id_campaign: string
   title: string
-  description: string
-  goal_amount: string
-  collected_amount: string
+  description: string | null
+  goal: number | string | null
+  collected_amount: number | string
+  start_at: string | null
+  finish_at: string | null
+  categories: string[] | null
+  image_url: string | null
+  status: string
+  progress_percent: number
 }
