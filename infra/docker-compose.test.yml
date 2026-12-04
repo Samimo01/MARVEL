@@ -1,0 +1,14 @@
+﻿services:
+  backend:
+    container_name: marvel-backend-test
+
+    environment:
+      DATABASE_URL: ${DATABASE_TEST_URL:?DATABASE_TEST_URL manquante dans infra/.env}
+      JWT_SECRET_KEY: ${MARVEL_TEST_JWT_SECRET:?Cle JWT TEST manquante}
+      SUPABASE_URL: 'https://mock.supabase.co'
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key'
+
+    ports: !override
+      - "127.0.0.1:8002:8000"
+
+    restart: "no"
