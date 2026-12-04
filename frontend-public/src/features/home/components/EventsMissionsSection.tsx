@@ -48,47 +48,49 @@ export default function EventsMissionsSection() {
     <section
       id="evenements"
       aria-labelledby="events-title"
-      className="bg-surface-raised px-6 py-20 text-foreground sm:py-24"
+      className="bg-surface px-6 py-16 text-foreground transition-colors sm:py-20"
     >
       <div className="mx-auto w-full max-w-[1180px]">
-        <div className="mb-12 max-w-2xl">
+        <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Participer à nos actions
           </p>
 
           <h2
             id="events-title"
-            className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+            className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-[2.6rem]"
           >
             Événements et missions à venir
           </h2>
 
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
             Retrouvez les prochaines collectes et les missions ouvertes aux
             bénévoles.
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           {/* Collectes */}
-          <div className="rounded-[24px] border border-border bg-surface p-6 sm:p-8">
-            <div className="mb-7 flex items-center justify-between gap-3">
+          <div className="rounded-[24px] border border-border bg-surface-raised p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 sm:p-7">
+            <div className="mb-6 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-secondary">
                   À noter dans votre agenda
                 </p>
-                <h3 className="mt-2 text-2xl font-bold">Collectes</h3>
+                <h3 className="mt-2 text-xl font-bold sm:text-2xl">
+                  Collectes
+                </h3>
               </div>
               <span aria-hidden="true" className="text-3xl text-primary">
                 ♡
               </span>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-4">
               {events.map((event) => (
                 <article
                   key={event.title}
-                  className="flex gap-4 border-b border-border pb-5 last:border-0 last:pb-0"
+                  className="flex gap-4 border-b border-border pb-4 last:border-0 last:pb-0"
                 >
                   <DateBlock date={event.date} month={event.month} />
 
@@ -104,24 +106,26 @@ export default function EventsMissionsSection() {
           </div>
 
           {/* Missions bénévoles */}
-          <div className="rounded-[24px] bg-surface-inverted p-6 text-foreground-inverted sm:p-8">
-            <div className="mb-7 flex items-center justify-between gap-3">
+          <div className="rounded-[24px] border border-border-inverted bg-surface-inverted p-5 text-foreground-inverted transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-secondary/10 sm:p-7">
+            <div className="mb-6 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-champagne">
                   Votre aide compte
                 </p>
-                <h3 className="mt-2 text-2xl font-bold">Missions bénévoles</h3>
+                <h3 className="mt-2 text-xl font-bold sm:text-2xl">
+                  Missions bénévoles
+                </h3>
               </div>
               <span aria-hidden="true" className="text-3xl text-champagne">
                 ✳
               </span>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-4">
               {missions.map((mission) => (
                 <article
                   key={mission.title}
-                  className="flex gap-4 border-b border-border-inverted pb-5 last:border-0 last:pb-0"
+                  className="flex gap-4 border-b border-border-inverted pb-4 last:border-0 last:pb-0"
                 >
                   <div className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 text-foreground-inverted">
                     <span className="text-2xl font-extrabold leading-none">
@@ -147,7 +151,7 @@ export default function EventsMissionsSection() {
           </div>
         </div>
 
-        <p className="mt-6 text-xs leading-relaxed text-muted">
+        <p className="mt-5 text-xs leading-relaxed text-muted">
           Les dates, horaires et lieux présentés sont des exemples et restent
           à confirmer par l’association.
         </p>

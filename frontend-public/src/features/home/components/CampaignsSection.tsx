@@ -6,38 +6,39 @@ export default function CampaignsSection() {
     <section
       id="campagnes"
       aria-labelledby="campaigns-title"
-      className="bg-surface px-6 py-20 text-foreground sm:py-24"
+      className="bg-surface-alt px-6 py-16 text-foreground sm:py-20"
     >
       <div className="mx-auto w-full max-w-[1180px]">
-        <div className="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-              Agir concrètement
-            </p>
-
-            <h2
-              id="campaigns-title"
-              className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
-            >
-              Des projets à soutenir, ici et maintenant
-            </h2>
-
-            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-              Chaque campagne répond à un besoin réel. Découvrez les projets
-              et contribuez selon vos possibilités.
-            </p>
+        <div className="mb-9 max-w-3xl">
+          <div className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-text">
+            <span className="h-[2px] w-6 bg-primary" />
+            Campagnes
           </div>
 
-          <Link
-            to="/campagnes"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-border px-6 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary sm:self-auto"
+          <h2
+            id="campaigns-title"
+            className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-[2.6rem]"
           >
-            Toutes les campagnes
-            <span aria-hidden="true">→</span>
-          </Link>
+            Des projets à soutenir,{' '}
+            <span className="text-primary">ici et maintenant.</span>
+          </h2>
+
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Choisissez la cause qui vous parle et suivez son avancée.
+          </p>
         </div>
 
         <CampaignList />
+
+        <div className="mt-9 flex justify-center">
+          <Link
+            to="/campagnes"
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border px-7 text-sm font-bold text-foreground transition hover:border-primary hover:bg-primary-soft hover:text-accent-text"
+          >
+            Voir toutes les campagnes
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
     </section>
   )

@@ -1,163 +1,326 @@
 import { Link } from 'react-router-dom'
+import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
+import { formatAmount } from '@/lib/format.ts'
+import type { Campaign } from '@/features/campaigns/types.ts'
 
-const actions = [
-  {
-    number: '01',
-    category: 'Bénévolat',
-    title: 'Donner de son temps',
-    description:
-      'Rejoignez nos bénévoles et participez aux actions solidaires près de chez vous.',
-    link: '#evenements',
-    linkLabel: 'Devenir bénévole',
-    style: 'bg-champagne text-primary-foreground',
-  },
-  {
-    number: '02',
-    category: 'Dons',
-    title: 'Donner une seconde vie',
-    description:
-      'Vêtements, fournitures ou produits essentiels : chaque don peut faire la différence.',
-    link: '#don',
-    linkLabel: 'Faire un don',
-    style: 'bg-secondary text-white',
-  },
-  {
-    number: '03',
-    category: 'Accompagnement',
-    title: 'Besoin d’un coup de main ?',
-    description:
-      'Découvrez comment déposer une demande d’aide auprès de notre association.',
-    link: '#aide',
-    linkLabel: 'Découvrir les étapes',
-    style: 'bg-surface-raised text-foreground',
-  },
-]
+function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
+  const collected = Math.max(0, Number(campaign.collected_amount) || 0)
+  const goal = Math.max(0, Number(campaign.goal) || 0)
+
+  const progress = Number.isFinite(campaign.progress_percent)
+    ? Math.min(100, Math.max(0, campaign.progress_percent))
+    : goal > 0
+      ? Math.min(100, (collected / goal) * 100)
+      : 0
+
+  return (
+    <article className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[26px] bg-deep text-white shadow-sm lg:col-span-7 lg:row-span-2">
+      {/* Zone visuelle pleine largeur, collée au haut de la carte */}
+      <div
+        aria-label="Emplacement réservé à l'image de la campagne"
+        className="relative aspect-[16/7] min-h-[170px] w-full shrink-0 overflow-hidden bg-white/5"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -left-8 h-36 w-36 rounded-full border border-white/10"
+        />
+      </div>
+
+      <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-primary">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              Campagne à la une
+            </span>
+
+            <span className="text-xs font-semibold text-white/60">
+              {campaign.categories?.[0]?.replaceAll('_', ' ') ?? 'Solidarité'}
+            </span>
+          </div>
+
+          <div className="mt-4">
+            <h3 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
+              {campaign.title}
+            </h3>
+
+            {campaign.description && (
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/65">
+                {campaign.description}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs text-white/55">Montant collecté</p>
+              <p className="mt-1 text-xl font-bold">
+                {formatAmount(collected)}
+              </p>
+            </div>
+
+            <div className="text-right">
+              <p className="text-2xl font-bold text-primary">
+                {progress.toFixed(0)} %
+              </p>
+              <p className="text-xs text-white/55">
+                {goal > 0
+                  ? `Objectif : ${formatAmount(goal)}`
+                  : 'Objectif non défini'}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label={`Progression de ${campaign.title}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+            className="h-[9px] overflow-hidden rounded-full bg-white/15"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <Link
+            to="/campagnes"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+          >
+            Découvrir la campagne
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function FeaturedCampaignFallback() {
+  return (
+    <article className="flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep text-white shadow-sm md:col-span-2 lg:col-span-7 lg:row-span-2">
+      <div
+        aria-hidden="true"
+        className="relative aspect-[16/7] min-h-[170px] w-full shrink-0 overflow-hidden bg-white/5"
+      >
+        <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/10" />
+        <div className="absolute -bottom-10 -left-8 h-36 w-36 rounded-full border border-white/10" />
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-primary">
+            Campagne à la une
+          </span>
+
+          <h3 className="mt-4 max-w-lg font-display text-2xl font-bold leading-tight sm:text-3xl">
+            La solidarité commence par un geste.
+          </h3>
+
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">
+            Découvrez les campagnes en cours et participez aux actions de notre
+            association.
+          </p>
+        </div>
+
+        <Link
+          to="/campagnes"
+          className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+        >
+          Découvrir les campagnes →
+        </Link>
+      </div>
+    </article>
+  )
+}
 
 export default function SolidaritySection() {
+  const state = useCampaigns()
+
+  const featuredCampaign =
+    state.status === 'success' ? state.data[0] : undefined
+
   return (
     <section
       id="actions"
       aria-labelledby="actions-title"
-      className="bg-surface-muted px-6 py-20 text-foreground sm:py-24"
+      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
     >
       <div className="mx-auto w-full max-w-[1180px]">
-        <div className="mb-10 max-w-2xl">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+        <div className="mb-8 max-w-2xl">
+          <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-text">
+            <span className="h-[2px] w-6 bg-primary" />
             Ensemble, faisons la différence
-          </p>
+          </div>
 
           <h2
             id="actions-title"
-            className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+            className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-[2.6rem]"
           >
-            La solidarité en action
+            La solidarité <span className="text-primary">en action.</span>
           </h2>
 
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Collecter, redistribuer, accompagner : voici ce qui se passe en ce
-            moment.
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Collecter, redistribuer, accompagner : découvrez les différentes
+            façons de participer à nos actions.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {/* Campagne à la une */}
-          <article className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] bg-surface-raised p-7 text-foreground md:col-span-2 lg:min-h-[340px]">
-            <div
-              aria-hidden="true"
-              className="absolute -right-16 -top-20 h-72 w-72 rounded-full border border-border"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute -right-5 -top-9 h-52 w-52 rounded-full border border-border"
-            />
-
-            <div className="relative">
-              <span className="inline-flex rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-primary">
-                À la une
-              </span>
-
-              <h3 className="mt-6 max-w-lg text-2xl font-bold leading-tight sm:text-3xl">
-                Chaque geste peut réchauffer un hiver
-              </h3>
-
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-                Ensemble, apportons des couvertures, des vêtements et des repas
-                chauds aux personnes qui en ont besoin.
-              </p>
-            </div>
-
-            <Link
-              to="/campagnes"
-              className="relative mt-8 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
-            >
-              Découvrir les campagnes
-              <span aria-hidden="true">→</span>
-            </Link>
-          </article>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[minmax(214px,auto)]">
+          {featuredCampaign ? (
+            <FeaturedCampaign campaign={featuredCampaign} />
+          ) : (
+            <FeaturedCampaignFallback />
+          )}
 
           {/* Besoins prioritaires */}
-          <article className="flex min-h-[300px] flex-col justify-between rounded-[24px] border border-border bg-surface p-7 lg:min-h-[340px]">
+          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] border border-border bg-surface p-5 shadow-sm lg:col-span-5">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-secondary">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-violet-text">
                 Besoins prioritaires
               </span>
 
-              <h3 className="mt-5 text-2xl font-bold leading-tight">
-                Vos dons sont précieux
+              <h3 className="mt-3 font-display text-xl font-bold">
+                Ce qui manque le plus.
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                Certains produits sont particulièrement utiles pour soutenir
-                les personnes accompagnées.
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Les produits les plus utiles pour soutenir les personnes
+                accompagnées.
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {['Vêtements', 'Alimentation', 'Fournitures'].map((item) => (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                'Denrées non périssables',
+                'Produits d’hygiène',
+                'Vêtements chauds',
+                'Fournitures scolaires',
+              ].map((item) => (
                 <span
                   key={item}
-                  className="rounded-full bg-surface-raised px-3 py-2 text-xs font-semibold text-foreground"
+                  className="rounded-full border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-foreground"
                 >
                   {item}
                 </span>
               ))}
             </div>
+
+            <a
+              href="#don"
+              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
+            >
+              Proposer un don →
+            </a>
           </article>
 
-          {/* Trois autres actions */}
-          {actions.map((action) => (
-            <article
-              key={action.number}
-              className={`flex min-h-[260px] flex-col justify-between rounded-[24px] p-7 ${action.style}`}
+          {/* Événement */}
+          <article className="flex min-h-[210px] flex-col justify-between rounded-[26px] border border-border bg-surface-alt p-5 shadow-sm lg:col-span-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-violet-text">
+                Prochaine collecte
+              </span>
+              <span className="rounded-full bg-violet-soft px-3 py-1.5 text-xs font-bold text-violet-text">
+                Événement
+              </span>
+            </div>
+
+            <div className="mt-4">
+              <h3 className="font-display text-xl font-bold">
+                Aucun événement annoncé
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Les prochaines collectes seront affichées ici dès leur
+                publication.
+              </p>
+            </div>
+
+            <a
+              href="#evenements"
+              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] opacity-75">
-                    {action.category}
-                  </span>
-                  <span className="text-sm font-bold opacity-60">
-                    {action.number}
-                  </span>
-                </div>
+              Découvrir les événements →
+            </a>
+          </article>
 
-                <h3 className="mt-7 text-2xl font-bold leading-tight">
-                  {action.title}
-                </h3>
+          {/* Bénévolat */}
+          <article className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep p-5 text-white shadow-sm lg:col-span-4">
+            <div
+              aria-hidden="true"
+              className="absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/10"
+            />
 
-                <p className="mt-3 text-sm leading-relaxed opacity-80">
-                  {action.description}
-                </p>
-              </div>
+            <div className="relative">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+                Bénévolat
+              </span>
+              <h3 className="mt-4 font-display text-xl font-bold">
+                Donnez un peu de votre temps.
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/65">
+                Quelques heures suffisent pour faire avancer une collecte.
+              </p>
+            </div>
 
-              <a
-                href={action.link}
-                className="mt-7 inline-flex w-fit items-center gap-2 text-sm font-bold transition hover:gap-3"
-              >
-                {action.linkLabel}
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
-          ))}
+            <a
+              href="#benevolat"
+              className="relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+            >
+              Devenir bénévole →
+            </a>
+          </article>
+
+          {/* Dons */}
+          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-primary p-5 text-primary-foreground shadow-sm lg:col-span-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">
+                Faire un don
+              </span>
+              <h3 className="mt-4 font-display text-xl font-bold">
+                Chaque don trouve sa place.
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed opacity-80">
+                En argent ou en nature, à votre mesure.
+              </p>
+            </div>
+
+            <a
+              href="#don"
+              className="mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
+            >
+              Faire un don →
+            </a>
+          </article>
+
+          {/* Demande d'aide */}
+          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-champagne-surface p-5 text-champagne-foreground shadow-sm lg:col-span-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-champagne-muted">
+                Accompagnement
+              </span>
+              <h3 className="mt-4 font-display text-xl font-bold">
+                Besoin d’un coup de main ?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-champagne-muted">
+                Particulier ou association, parlons-en.
+              </p>
+            </div>
+
+            <a
+              href="#aide"
+              className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold transition hover:gap-3"
+            >
+              Demander une aide →
+            </a>
+          </article>
         </div>
       </div>
     </section>

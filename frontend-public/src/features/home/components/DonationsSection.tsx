@@ -5,30 +5,30 @@ export default function DonationsSection() {
     <section
       id="don"
       aria-labelledby="donations-title"
-      className="bg-surface-muted px-6 py-20 text-foreground sm:py-24"
+      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
     >
       <div className="mx-auto w-full max-w-[1180px]">
-        <div className="mb-12 max-w-2xl">
+        <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Chaque contribution compte
           </p>
 
           <h2
             id="donations-title"
-            className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+            className="font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-[2.6rem]"
           >
             Deux façons de donner
           </h2>
 
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
             Un compte suffit pour commencer. Choisissez la forme de
             contribution qui vous convient.
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           {/* Don financier */}
-          <article className="flex flex-col justify-between rounded-[24px] border border-border bg-surface p-7 sm:p-9">
+          <article className="flex flex-col justify-between rounded-[24px] border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 sm:p-8">
             <div>
               <span className="inline-flex rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
                 Don financier
@@ -36,29 +36,29 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-8 flex h-20 w-20 items-center justify-center rounded-[24px] bg-primary/10 text-4xl text-primary"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-primary/10 text-3xl text-primary"
               >
                 ♡
               </div>
 
-              <h3 className="text-2xl font-bold sm:text-3xl">
+              <h3 className="text-xl font-bold sm:text-2xl">
                 Soutenir une campagne
               </h3>
 
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
                 Choisissez une campagne et un montant : votre don fait
                 avancer sa jauge et contribue à financer une action solidaire.
               </p>
             </div>
 
-            <div className="mt-9">
-              <span className="mb-4 inline-flex rounded-full bg-surface-raised px-3 py-1.5 text-xs font-semibold text-muted">
+            <div className="mt-7">
+              <span className="mb-3 inline-flex rounded-full bg-surface-raised px-3 py-1.5 text-xs font-semibold text-muted">
                 Paiement simulé
               </span>
 
               <Link
                 to="/campagnes"
-                className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Donner en ligne
                 <span aria-hidden="true">→</span>
@@ -67,7 +67,7 @@ export default function DonationsSection() {
           </article>
 
           {/* Don en nature */}
-          <article className="flex flex-col justify-between rounded-[24px] bg-champagne p-7 text-primary-foreground sm:p-9">
+          <article className="flex flex-col justify-between rounded-[24px] bg-champagne p-6 text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8">
             <div>
               <span className="inline-flex rounded-full border border-primary-foreground/15 bg-white/40 px-3 py-1.5 text-xs font-bold">
                 Don en nature
@@ -75,23 +75,23 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-8 flex h-20 w-20 items-center justify-center rounded-[24px] bg-white/50 text-4xl"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/50 text-3xl"
               >
                 ✳
               </div>
 
-              <h3 className="text-2xl font-bold sm:text-3xl">
+              <h3 className="text-xl font-bold sm:text-2xl">
                 Offrir ce qui peut servir
               </h3>
 
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/75 sm:text-base">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-primary-foreground/75 sm:text-base">
                 Dites-nous ce que vous souhaitez donner, nous organisons la
                 suite ensemble pour redistribuer vos dons aux personnes qui
                 en ont besoin.
               </p>
             </div>
 
-            <div className="mt-9">
+            <div className="mt-7">
               <ol className="grid grid-cols-3 gap-2 text-center">
                 {['Vous proposez', 'Nous validons', 'Collecte ou dépôt'].map(
                   (step, index) => (
