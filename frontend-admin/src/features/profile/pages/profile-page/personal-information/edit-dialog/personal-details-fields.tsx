@@ -11,18 +11,18 @@ export default function PersonalDetailsFields({
   return (
     <div className="space-y-4">
       <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
-        Personal Information
+        Informations personnelles
       </h3>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field data-invalid={Boolean(errors.firstName)}>
           <FieldLabel className="mb-1.5 block">
-            First Name <span className="text-red-500">*</span>
+            Prénom <span className="text-red-500">*</span>
           </FieldLabel>
           <Input
             {...register("firstName")}
             type="text"
-            placeholder="Enter first name"
+            placeholder="Saisir le prénom"
             aria-invalid={errors.firstName ? "true" : undefined}
           />
           <FieldError errors={[errors.firstName]} />
@@ -30,12 +30,12 @@ export default function PersonalDetailsFields({
 
         <Field data-invalid={Boolean(errors.lastName)}>
           <FieldLabel className="mb-1.5 block">
-            Last Name <span className="text-red-500">*</span>
+            Nom <span className="text-red-500">*</span>
           </FieldLabel>
           <Input
             {...register("lastName")}
             type="text"
-            placeholder="Enter last name"
+            placeholder="Saisir le nom"
             aria-invalid={errors.lastName ? "true" : undefined}
           />
           <FieldError errors={[errors.lastName]} />
@@ -45,12 +45,12 @@ export default function PersonalDetailsFields({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field data-invalid={Boolean(errors.email)}>
           <FieldLabel className="mb-1.5 block">
-            Email Address <span className="text-red-500">*</span>
+            Adresse e-mail <span className="text-red-500">*</span>
           </FieldLabel>
           <Input
             {...register("email")}
             type="email"
-            placeholder="info@example.com"
+            placeholder="adresse@example.com"
             aria-invalid={errors.email ? "true" : undefined}
           />
           <FieldError errors={[errors.email]} />
@@ -58,7 +58,7 @@ export default function PersonalDetailsFields({
 
         <Field data-invalid={Boolean(errors.phone)}>
           <FieldLabel className="mb-1.5 block">
-            Phone <span className="text-red-500">*</span>
+            Téléphone <span className="text-red-500">*</span>
           </FieldLabel>
           <Input
             {...register("phone")}

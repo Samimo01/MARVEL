@@ -74,5 +74,12 @@ export default function BackofficeGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  return <SessionProvider session={session}>{children}</SessionProvider>;
+  return (
+    <SessionProvider
+      session={session}
+      onSessionChange={(nextSession) => setSession(nextSession)}
+    >
+      {children}
+    </SessionProvider>
+  );
 }
