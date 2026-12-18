@@ -1,4 +1,8 @@
-import { DataPanel, type Column } from "@/components/shared/feature-page";
+import {
+  DataPanel,
+  StatusPill,
+  type Column,
+} from "@/components/shared/feature-page";
 type Row = {
   id: string;
   beneficiary: string;
@@ -18,7 +22,11 @@ export default function DistributionTable({
     { key: "beneficiary", label: "Bénéficiaire" },
     { key: "date", label: "Date" },
     { key: "items", label: "Articles" },
-    { key: "status", label: "Statut" },
+    {
+      key: "status",
+      label: "Statut",
+      render: (row) => <StatusPill value={row.status} />,
+    },
   ];
   return (
     <DataPanel
