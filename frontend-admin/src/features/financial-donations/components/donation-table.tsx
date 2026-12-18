@@ -4,15 +4,18 @@ import {
   type Column,
 } from "@/components/shared/feature-page";
 import type { FinancialDonation } from "@/features/financial-donations/types";
-type DonationRow = FinancialDonation & { canGenerateReceipt: boolean };
+type DonationRow = FinancialDonation & { canDownloadReceipt: boolean };
+
 export default function DonationTable({
   rows,
   loading,
   onReceipt,
+  onDetail,
 }: {
   rows: DonationRow[];
   loading: boolean;
   onReceipt: (id: string) => void;
+  onDetail: (id: string) => void;
 }) {
   const columns: Column<DonationRow>[] = [
     {
@@ -46,18 +49,30 @@ export default function DonationTable({
     },
     {
       key: "actions",
-      label: "Reçu",
+      label: "Actions",
       render: (r) => (
-        <button
-          disabled={!r.canGenerateReceipt}
-          onClick={() => onReceipt(r.id_don_f)}
-          className="text-xs font-medium text-brand-600 disabled:text-gray-300"
-        >
-          Générer
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => onDetail(r.id_don_f)}
+            className="text-xs font-medium text-gray-600"
+          >
+            Détail
+          </button>
+          <button
+            type="button"
+            disabled={!r.canDownloadReceipt}
+            onClick={() => onReceipt(r.id_don_f)}
+            className="text-xs font-medium text-brand-600 disabled:cursor-not-allowed disabled:text-gray-300"
+            title={r.canDownloadReceipt ? "Afficher le reçu PDF" : "Disponible après validation du paiement"}
+          >
+            Afficher le reçu
+          </button>
+        </div>
       ),
     },
   ];
+
   return (
     <DataPanel
       title="Dons financiers"

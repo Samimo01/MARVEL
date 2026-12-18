@@ -1,5 +1,12 @@
 import { useAsyncResource } from "@/hooks/use-async-resource";
-import { listReceipts } from "@/features/receipts/api";
+import { listReceipts, openReceipt } from "@/features/receipts/api";
+
 export function useReceipts() {
-  return useAsyncResource(listReceipts);
+  const resource = useAsyncResource(listReceipts);
+  const rows = (resource.data ?? []).map((donation) => ({
+    ...donation,
+    canDownload: donation.status === "Success",
+  }));
+
+  return { ...resource, rows, openReceipt };
 }

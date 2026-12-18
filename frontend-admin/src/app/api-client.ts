@@ -144,3 +144,29 @@ export async function apiDownload(
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export async function apiOpenDocument(
+  path: string,
+  query?: RequestOptions["query"],
+) {
+  const documentWindow = window.open("about:blank", "_blank");
+  if (!documentWindow) {
+    throw new Error("Autorisez les fenêtres contextuelles pour afficher le reçu.");
+  }
+  documentWindow.opener = null;
+
+  try {
+    const blob = await apiRequest<Blob>(path, { query });
+    const url = URL.createObjectURL(blob);
+    const cleanup = window.setInterval(() => {
+      if (documentWindow.closed) {
+        URL.revokeObjectURL(url);
+        window.clearInterval(cleanup);
+      }
+    }, 1000);
+    documentWindow.location.href = url;
+  } catch (error) {
+    documentWindow.close();
+    throw error;
+  }
+}

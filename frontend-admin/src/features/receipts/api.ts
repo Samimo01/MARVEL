@@ -1,2 +1,7 @@
-import { receipts } from "@/features/receipts/mocks/receipt-data";
-export const listReceipts = async () => receipts;
+import {
+  openFinancialDonationReceipt,
+  getSuccessfulDonations,
+} from "@/features/financial-donations/api";
+
+export const listReceipts = getSuccessfulDonations;
+export const openReceipt = openFinancialDonationReceipt;
