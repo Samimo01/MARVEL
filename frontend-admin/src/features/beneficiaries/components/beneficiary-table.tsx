@@ -1,4 +1,9 @@
-import { DataPanel, type Column } from "@/components/shared/feature-page";
+import {
+  DataPanel,
+  StatusPill,
+  type Column,
+} from "@/components/shared/feature-page";
+
 type Row = {
   id: string;
   name: string;
@@ -6,6 +11,7 @@ type Row = {
   status: string;
   lastAid: string;
 };
+
 export default function BeneficiaryTable({
   rows,
   loading,
@@ -17,9 +23,14 @@ export default function BeneficiaryTable({
     { key: "id", label: "Référence" },
     { key: "name", label: "Dossier" },
     { key: "area", label: "Localité" },
-    { key: "status", label: "Statut" },
+    {
+      key: "status",
+      label: "Statut",
+      render: (row) => <StatusPill value={row.status} />,
+    },
     { key: "lastAid", label: "Dernière aide" },
   ];
+
   return (
     <DataPanel
       title="Bénéficiaires"
