@@ -65,6 +65,8 @@ export default function DashboardPage() {
       <DonationChart
         financial={data?.financial ?? []}
         natural={data?.natural ?? []}
+        showFinancial={isTreasurer}
+        showNatural={isCollection}
       />
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="min-w-0">
