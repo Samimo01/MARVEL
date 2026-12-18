@@ -8,6 +8,8 @@ import type { Campaign } from "@/features/campaigns/types";
 type CampaignRow = Campaign & {
   canPublish: boolean;
   canClose: boolean;
+  canDeactivate: boolean;
+  canEdit: boolean;
 };
 
 export default function CampaignTable({
@@ -15,11 +17,19 @@ export default function CampaignTable({
   loading,
   onPublish,
   onClose,
+  onDetail,
+  onEdit,
+  onDeactivate,
+  onDelete,
 }: {
   rows: CampaignRow[];
   loading: boolean;
   onPublish: (id: string) => void;
   onClose: (id: string) => void;
+  onDetail: (id: string) => void;
+  onEdit: (row: CampaignRow) => void;
+  onDeactivate: (id: string) => void;
+  onDelete: (id: string) => void;
 }) {
   const columns: Column<CampaignRow>[] = [
     {
@@ -52,6 +62,14 @@ export default function CampaignTable({
       label: "Actions",
       render: (row) => (
         <div className="flex gap-2">
+          <button className="text-xs text-gray-600" onClick={() => onDetail(row.id_campaign)}>
+            Détail
+          </button>
+          {row.canEdit && (
+            <button className="text-xs text-brand-600" onClick={() => onEdit(row)}>
+              Modifier
+            </button>
+          )}
           {row.canPublish && (
             <button
               className="text-xs font-medium text-brand-600"
@@ -67,6 +85,16 @@ export default function CampaignTable({
               onClick={() => onClose(row.id_campaign)}
             >
               Clôturer
+            </button>
+          )}
+          {row.canDeactivate && (
+            <button className="text-xs text-gray-600" onClick={() => onDeactivate(row.id_campaign)}>
+              Désactiver
+            </button>
+          )}
+          {row.canEdit && (
+            <button className="text-xs text-red-600" onClick={() => onDelete(row.id_campaign)}>
+              Supprimer
             </button>
           )}
         </div>
