@@ -1,14 +1,17 @@
 import { z } from "zod";
 
 export const personalInfoSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required"),
-  lastName: z.string().trim().min(1, "Last name is required"),
+  firstName: z.string().trim().min(2, "Le prénom doit contenir au moins 2 caractères"),
+  lastName: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères"),
   email: z
     .string()
     .trim()
-    .min(1, "Email is required")
-    .email("Please enter a valid email address"),
-  phone: z.string().trim().min(1, "Phone number is required"),
+    .min(1, "L'adresse e-mail est obligatoire")
+    .email("Veuillez saisir une adresse e-mail valide"),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^$|^0[567]\d{8}$/, "Le téléphone doit commencer par 05, 06 ou 07"),
 });
 
 export type PersonalInfoFormData = z.infer<typeof personalInfoSchema>;

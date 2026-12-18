@@ -1,32 +1,68 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
+  getUserDetail,
   listRoles,
+  listUsers,
   listUserRoleAssignments,
   setUserRole,
+  updateUserActivation,
 } from "@/features/users/api";
-import type { RoleAssignment } from "@/features/users/types";
+import type { RoleAssignment, User } from "@/features/users/types";
+
+const PAGE_SIZE = 20;
 
 export function useUserRoles() {
+  const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<string[]>([]);
   const [assignments, setAssignments] = useState<RoleAssignment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [lookupId, setLookupId] = useState("");
+  const [search, setSearch] = useState("");
+  const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all");
+  const [offset, setOffset] = useState(0);
+  const [selectedId, setSelectedId] = useState("");
 
-  const loadRoles = useCallback(async () => {
+  const reloadUsers = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      setRoles(await listRoles());
+      const active =
+        activeFilter === "all"
+          ? undefined
+          : activeFilter === "active";
+      setUsers(
+        await listUsers({
+          search: search.trim(),
+          active,
+          limit: PAGE_SIZE,
+          offset,
+        }),
+      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Erreur.");
     } finally {
       setLoading(false);
     }
+  }, [activeFilter, offset, search]);
+
+  const loadRoles = useCallback(async () => {
+    try {
+      setRoles(await listRoles());
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Erreur.");
+    }
   }, []);
 
-  const search = useCallback(async (id: string) => {
-    setLookupId(id);
+  useEffect(() => {
+    void reloadUsers();
+  }, [reloadUsers]);
+
+  useEffect(() => {
+    void loadRoles();
+  }, [loadRoles]);
+
+  const searchUserRoles = useCallback(async (id: string) => {
+    setSelectedId(id);
     setLoading(true);
     setError("");
     try {
@@ -40,10 +76,32 @@ export function useUserRoles() {
 
   const update = useCallback(
     async (role: string, type: "assigned" | "revoked") => {
-      await setUserRole(lookupId, role, type);
-      await search(lookupId);
+      await setUserRole(selectedId, role, type);
+      await searchUserRoles(selectedId);
     },
-    [lookupId, search],
+    [selectedId, searchUserRoles],
+  );
+
+  const setActivation = useCallback(
+    async (id: string, active: boolean) => {
+      setLoading(true);
+      setError("");
+      try {
+        await updateUserActivation(id, active);
+        await reloadUsers();
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "Erreur.");
+        throw caught;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [reloadUsers],
+  );
+
+  const getDetail = useCallback(
+    (id: string) => getUserDetail(id),
+    [],
   );
 
   const latestAssignments = Object.values(
@@ -62,14 +120,23 @@ export function useUserRoles() {
     .map((assignment) => assignment.role_name);
 
   return {
+    users,
     roles,
     assignments,
     activeRoles,
     loading,
     error,
-    lookupId,
-    loadRoles,
     search,
+    setSearch,
+    activeFilter,
+    setActiveFilter,
+    offset,
+    setOffset,
+    pageSize: PAGE_SIZE,
+    reloadUsers,
+    searchUserRoles,
+    setActivation,
+    getDetail,
     update,
   };
 }
