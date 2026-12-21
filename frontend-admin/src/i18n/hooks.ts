@@ -9,7 +9,9 @@ import type { Namespace, TranslationValues, Translator } from "./types";
 export function useTranslations(namespace?: Namespace): Translator {
   const { t } = useTranslation(undefined, { keyPrefix: namespace });
   return useMemo<Translator>(
-    () => (key: string, values?: TranslationValues) => t(key, values) as string,
+    () =>
+      (key: string, values?: TranslationValues) =>
+        (values ? t(key, values) : t(key)) as string,
     [t], // `t` changes identity on language change -> consumers re-render
   );
 }
@@ -30,5 +32,5 @@ export function useChangeLocale() {
 /** Non-hook translator (chart option builders, utils) ~ next-intl `getTranslations`. */
 export function getTranslations(namespace?: Namespace): Translator {
   const t = i18n.getFixedT(null, null, namespace);
-  return (key, values) => t(key, values) as string;
+  return (key, values) => (values ? t(key, values) : t(key)) as string;
 }
