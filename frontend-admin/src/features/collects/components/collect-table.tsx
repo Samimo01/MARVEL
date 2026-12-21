@@ -9,10 +9,12 @@ export default function CollectTable({
   rows,
   loading,
   onConfirm,
+  onEdit,
 }: {
   rows: CollectRow[];
   loading: boolean;
   onConfirm: (id: string) => void;
+  onEdit: (row: CollectRow) => void;
 }) {
   const columns: Column<CollectRow>[] = [
     { key: "place", label: "Lieu" },
@@ -29,19 +31,29 @@ export default function CollectTable({
     {
       key: "actions",
       label: "Actions",
-      render: (r) =>
-        r.canConfirm ? (
-          <button
-            className="text-xs font-medium text-brand-600"
-            onClick={() => onConfirm(r.id_collect)}
-          >
-            Confirmer la collecte
-          </button>
-        ) : (
-          "—"
-        ),
+      render: (r) => (
+        <div className="flex flex-wrap gap-3">
+          {r.status === "Planned" && (
+            <button
+              className="text-xs text-gray-600"
+              onClick={() => onEdit(r)}
+            >
+              Modifier
+            </button>
+          )}
+          {r.canConfirm && (
+            <button
+              className="text-xs font-medium text-brand-600"
+              onClick={() => onConfirm(r.id_collect)}
+            >
+              Confirmer la collecte
+            </button>
+          )}
+        </div>
+      ),
     },
   ];
+
   return (
     <DataPanel
       title="Collectes planifiées"

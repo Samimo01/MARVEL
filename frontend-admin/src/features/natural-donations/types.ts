@@ -7,6 +7,7 @@ export type NaturalDonation = {
   id_campaign?: string | null;
   id_collect?: string | null;
 };
+
 export type NaturalDonationDetail = NaturalDonation & {
   items: {
     id_nat: string;
@@ -15,5 +16,14 @@ export type NaturalDonationDetail = NaturalDonation & {
     received_quantity?: number | string | null;
     is_compliant?: boolean | null;
     image_url?: string | null;
+    received_state?: string | null;
+    non_compliant_reason?: string | null;
   }[];
+};
+
+export type ItemReceptionPayload = {
+  received_quantity: number;
+  received_state: string;
+  is_compliant: boolean;
+  non_compliant_reason?: string | null;
 };

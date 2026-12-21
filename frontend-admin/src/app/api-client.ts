@@ -19,10 +19,37 @@ type RequestOptions = Omit<RequestInit, "body" | "headers"> & {
 };
 
 const apiBase = `${config.apiUrl.replace(/\/+$/, "")}/api/v1`;
+let refreshPromise: Promise<void> | null = null;
 
-export async function apiRequest<T>(
+async function refreshSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const url = new URL(`${apiBase}/auth/refresh`, window.location.origin);
+      const response = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) {
+        const responseText = await response.text();
+        let detail: unknown = responseText;
+        try {
+          detail = responseText ? JSON.parse(responseText) : undefined;
+        } catch {
+          // Le backend peut renvoyer un message texte brut.
+        }
+        throw new ApiError(response.status, "Session expirée.", detail);
+      }
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+}
+
+async function executeRequest<T>(
   path: string,
-  options: RequestOptions = {},
+  options: RequestOptions,
 ): Promise<T> {
   const { query, body, headers, ...init } = options;
   const url = new URL(
@@ -78,6 +105,32 @@ export async function apiRequest<T>(
   return response.blob() as Promise<T>;
 }
 
+export async function apiRequest<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  try {
+    return await executeRequest<T>(path, options);
+  } catch (caught) {
+    const shouldRefresh =
+      caught instanceof ApiError &&
+      caught.status === 401 &&
+      path !== "/auth/login" &&
+      path !== "/auth/logout" &&
+      path !== "/auth/refresh";
+
+    if (!shouldRefresh) throw caught;
+
+    try {
+      await refreshSession();
+    } catch {
+      throw caught;
+    }
+
+    return executeRequest<T>(path, options);
+  }
+}
+
 export async function apiDownload(
   path: string,
   filename: string,
@@ -90,4 +143,30 @@ export async function apiDownload(
   anchor.download = filename;
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function apiOpenDocument(
+  path: string,
+  query?: RequestOptions["query"],
+) {
+  const documentWindow = window.open("about:blank", "_blank");
+  if (!documentWindow) {
+    throw new Error("Autorisez les fenêtres contextuelles pour afficher le reçu.");
+  }
+  documentWindow.opener = null;
+
+  try {
+    const blob = await apiRequest<Blob>(path, { query });
+    const url = URL.createObjectURL(blob);
+    const cleanup = window.setInterval(() => {
+      if (documentWindow.closed) {
+        URL.revokeObjectURL(url);
+        window.clearInterval(cleanup);
+      }
+    }, 1000);
+    documentWindow.location.href = url;
+  } catch (error) {
+    documentWindow.close();
+    throw error;
+  }
 }

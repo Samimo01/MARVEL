@@ -64,10 +64,10 @@ export default function EditPersonalInfoDialog({
           <div className="p-6 sm:p-8">
             <DialogHeader className="gap-1 sm:gap-2">
               <DialogTitle className="text-xl font-semibold text-gray-800 sm:text-2xl dark:text-white/90">
-                Edit Personal Information
+                Modifier les informations personnelles
               </DialogTitle>
               <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-                Update your details to keep your profile up-to-date.
+                Mettre à jour les informations associées à votre compte.
               </DialogDescription>
             </DialogHeader>
 
@@ -85,10 +85,10 @@ export default function EditPersonalInfoDialog({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                 >
-                  Close
+                  Fermer
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  Save Changes
+                  Enregistrer
                 </Button>
               </div>
             </form>
