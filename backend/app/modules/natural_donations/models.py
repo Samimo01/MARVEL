@@ -184,6 +184,7 @@ class NaturalDonItem(Base):
     )
 
     id_stock: Mapped[UUID | None] = mapped_column(
-    Uuid(as_uuid=True),
-    nullable=True,
+        Uuid(as_uuid=True),
+        ForeignKey("stocks.id_stock", ondelete="SET NULL"),
+        nullable=True,
     )
