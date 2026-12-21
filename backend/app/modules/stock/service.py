@@ -15,7 +15,7 @@ def list_stock_items(
     category: str | None = None,
     search: str | None = None,
 ) -> list[StockItemOut]:
-    items = stock_repo.list_stock_items(
+    stocks = stock_repo.list_stock_items(
         session,
         object_type_id=object_type_id,
         category=category,
@@ -23,18 +23,13 @@ def list_stock_items(
     )
     return [
         StockItemOut(
-            id_don_n=item.id_don_n,
-            id_nat=item.id_nat,
-            id_stock=item.id_stock,
-            id_object=item.id_object,
+            id_stock=stock.id_stock,
+            id_object=stock.id_object,
+            title=stock.title,
             object_type=object_type,
             category=object_type,
-            description=item.description,
-            declared_quantity=item.declared_quantity,
-            received_quantity=item.received_quantity,
-            declared_state=item.declared_state,
-            received_state=item.received_state,
-            image_url=item.image_url,
+            available_quantity=stock.available_quantity,
+            limit_alert=stock.limit_alert,
         )
-        for item, object_type in items
+        for stock, object_type in stocks
     ]
