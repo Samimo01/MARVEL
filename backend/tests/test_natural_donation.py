@@ -115,6 +115,25 @@ def _assign_administrator_role(test_session, user_id: UUID) -> None:
         session.commit()
 
 
+def _assign_stock_manager_role(test_session, user_id: UUID) -> None:
+    with test_session() as session:
+        stock_role = session.scalar(
+            select(Role).where(Role.role_name == "Stock_Manager")
+        )
+        if stock_role is None:
+            stock_role = Role(role_name="Stock_Manager")
+            session.add(stock_role)
+            session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=user_id,
+                id_role=stock_role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+
+
 def _create_test_campaign(client: TestClient, headers: dict) -> str:
     payload = {
         "title": f"Campagne Nature {uuid4().hex[:6]}",
@@ -682,6 +701,323 @@ def test_stk01_lists_stock_items_with_filters_and_role_access(natural_client) ->
         ).status_code
         == 401
     )
+
+
+def test_stk02_creates_stock_for_object_type_and_rejects_duplicates(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk02_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Couvertures")
+
+    manager_id, manager_token = _register_test_user(client, "stk02_manager@example.com")
+    with test_session() as session:
+        stock_role = Role(role_name="Stock_Manager")
+        session.add(stock_role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=manager_id,
+                id_role=stock_role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+    manager_headers = {"Authorization": f"Bearer {manager_token}"}
+
+    payload = {
+        "id_object": object_type_id,
+        "title": "Couverture",
+        "limit_alert": 2,
+    }
+    created = client.post("/api/v1/stocks", json=payload, headers=manager_headers)
+
+    assert created.status_code == 201
+    stock_data = created.json()
+    stock_id = UUID(stock_data["id_stock"])
+    assert stock_data["id_object"] == object_type_id
+    assert stock_data["title"] == "Couverture"
+    assert stock_data["object_type"] == "Couvertures"
+    assert stock_data["category"] == "Couvertures"
+    assert stock_data["available_quantity"] == "0.00"
+    assert stock_data["limit_alert"] == "2.00"
+
+    with test_session() as session:
+        stock = session.get(Stock, stock_id)
+        assert stock is not None
+        assert stock.id_object == UUID(object_type_id)
+        assert stock.available_quantity == Decimal("0")
+
+    duplicate = client.post("/api/v1/stocks", json=payload, headers=manager_headers)
+    assert duplicate.status_code == 409
+    assert (
+        client.post(
+            "/api/v1/stocks",
+            json={**payload, "id_object": str(uuid4())},
+            headers=manager_headers,
+        ).status_code
+        == 404
+    )
+    with test_session() as session:
+        assert len(session.scalars(select(Stock)).all()) == 1
+
+
+def test_stk03_06_stock_detail_update_quantity_and_delete(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk03_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Couvertures")
+
+    created = client.post(
+        "/api/v1/stocks",
+        json={
+            "id_object": object_type_id,
+            "title": "Couvertures hiver",
+            "limit_alert": 3,
+        },
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    stock_id = created.json()["id_stock"]
+
+    detail = client.get(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert detail.status_code == 200
+    assert detail.json()["available_quantity"] == "0.00"
+
+    updated = client.put(
+        f"/api/v1/stocks/{stock_id}",
+        json={"title": "Couvertures enfants", "limit_alert": 5},
+        headers=admin_headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["title"] == "Couvertures enfants"
+    assert updated.json()["limit_alert"] == "5.00"
+
+    adjusted = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "12.50", "reason": "Inventaire physique"},
+        headers=admin_headers,
+    )
+    assert adjusted.status_code == 200
+    assert adjusted.json()["available_quantity"] == "12.50"
+
+    with test_session() as session:
+        connection = session.connection()
+        connection.exec_driver_sql(
+            "CREATE TABLE distribution_lines (id_stock CHAR(32) NOT NULL)"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO distribution_lines (id_stock) VALUES (?)",
+            (UUID(stock_id).hex,),
+        )
+        session.commit()
+
+    blocked_delete = client.delete(
+        f"/api/v1/stocks/{stock_id}",
+        headers=admin_headers,
+    )
+    assert blocked_delete.status_code == 409
+    with test_session() as session:
+        assert session.get(Stock, UUID(stock_id)) is not None
+        session.connection().exec_driver_sql("DROP TABLE distribution_lines")
+
+    missing = client.get(
+        f"/api/v1/stocks/{uuid4()}",
+        headers=admin_headers,
+    )
+    assert missing.status_code == 404
+
+    deleted = client.delete(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert deleted.status_code == 204
+    with test_session() as session:
+        assert session.get(Stock, UUID(stock_id)) is None
+
+
+def test_stk03_06_stock_error_cases_and_role_access(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk_roles_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    manager_id, manager_token = _register_test_user(
+        client,
+        "stk_roles_manager@example.com",
+    )
+    _assign_stock_manager_role(test_session, manager_id)
+    manager_headers = {"Authorization": f"Bearer {manager_token}"}
+
+    volunteer_id, volunteer_token = _register_test_user(
+        client,
+        "stk_roles_volunteer@example.com",
+    )
+    with test_session() as session:
+        volunteer_role = Role(role_name="Volunteer")
+        session.add(volunteer_role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=volunteer_id,
+                id_role=volunteer_role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+    volunteer_headers = {"Authorization": f"Bearer {volunteer_token}"}
+
+    blankets_id = _create_test_object_type(client, admin_headers, "Couvertures")
+    books_id = _create_test_object_type(client, admin_headers, "Livres")
+
+    blankets = client.post(
+        "/api/v1/stocks",
+        json={"id_object": blankets_id, "title": "Stock couvertures", "limit_alert": 4},
+        headers=manager_headers,
+    )
+    books = client.post(
+        "/api/v1/stocks",
+        json={"id_object": books_id, "title": "Stock livres", "limit_alert": 2},
+        headers=manager_headers,
+    )
+    assert blankets.status_code == 201
+    assert books.status_code == 201
+    blankets_id_stock = blankets.json()["id_stock"]
+    books_id_stock = books.json()["id_stock"]
+
+    assert (
+        client.get(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers={"Authorization": "Bearer invalid"},
+        ).status_code
+        == 401
+    )
+    assert (
+        client.get(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.put(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            json={"title": "Couvertures hiver"},
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+
+    duplicate_update = client.put(
+        f"/api/v1/stocks/{blankets_id_stock}",
+        json={"id_object": books_id},
+        headers=manager_headers,
+    )
+    assert duplicate_update.status_code == 409
+
+    unknown_update = client.put(
+        f"/api/v1/stocks/{blankets_id_stock}",
+        json={"id_object": str(uuid4())},
+        headers=manager_headers,
+    )
+    assert unknown_update.status_code == 404
+
+    negative_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"quantity": "-1", "reason": "Correction erronée"},
+        headers=manager_headers,
+    )
+    assert negative_adjustment.status_code == 422
+
+    missing_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"reason": "Inventaire"},
+        headers=manager_headers,
+    )
+    assert missing_adjustment.status_code == 422
+
+    alias_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"available_quantity": "7.25", "motif": "Inventaire physique"},
+        headers=manager_headers,
+    )
+    assert alias_adjustment.status_code == 200
+    assert alias_adjustment.json()["available_quantity"] == "7.25"
+
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=manager_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=admin_headers,
+        ).status_code
+        == 204
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=admin_headers,
+        ).status_code
+        == 404
+    )
+
+    remaining = client.get("/api/v1/stocks", headers=manager_headers)
+    assert remaining.status_code == 200
+    assert len(remaining.json()) == 1
+    assert remaining.json()[0]["id_stock"] == books_id_stock
+
+
+def test_stk05_reason_is_required_and_quantity_is_persisted(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk_adjust_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Aliments")
+
+    created = client.post(
+        "/api/v1/stocks",
+        json={
+            "id_object": object_type_id,
+            "title": "Réserve alimentaire",
+            "limit_alert": 10,
+        },
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    stock_id = created.json()["id_stock"]
+
+    missing_reason = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "20"},
+        headers=admin_headers,
+    )
+    assert missing_reason.status_code == 422
+
+    corrected = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "18.50", "reason": "Perte constatée"},
+        headers=admin_headers,
+    )
+    assert corrected.status_code == 200
+
+    with test_session() as session:
+        stock = session.get(Stock, UUID(stock_id))
+        assert stock is not None
+        assert stock.available_quantity == Decimal("18.50")
+
+    detail = client.get(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert detail.status_code == 200
+    assert detail.json()["available_quantity"] == "18.50"
 
 
 # ============================================================

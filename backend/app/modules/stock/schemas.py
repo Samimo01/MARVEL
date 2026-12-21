@@ -3,7 +3,44 @@
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, Field, model_validator
+
+
+class StockCreate(BaseModel):
+    id_object: UUID
+    title: str = Field(..., min_length=1, max_length=100)
+    limit_alert: Decimal | None = Field(None, ge=0, max_digits=15, decimal_places=2)
+
+
+class StockUpdate(BaseModel):
+    id_object: UUID | None = None
+    title: str | None = Field(None, min_length=1, max_length=100)
+    limit_alert: Decimal | None = Field(None, ge=0, max_digits=15, decimal_places=2)
+
+
+class StockQuantityAdjustment(BaseModel):
+    quantity: Decimal | None = Field(
+        None,
+        ge=0,
+        max_digits=15,
+        decimal_places=2,
+        validation_alias=AliasChoices("quantity", "available_quantity", "new_quantity"),
+    )
+    reason: str = Field(
+        ...,
+        min_length=1,
+        max_length=500,
+        validation_alias=AliasChoices("reason", "motif"),
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_quantity(cls, values):
+        if isinstance(values, dict):
+            for key in ("available_quantity", "new_quantity"):
+                if "quantity" not in values and key in values:
+                    values = {**values, "quantity": values[key]}
+        return values
 
 
 class StockItemOut(BaseModel):
