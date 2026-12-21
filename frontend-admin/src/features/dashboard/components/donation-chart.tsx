@@ -14,10 +14,18 @@ type NaturalPoint = { category: string; quantity: number };
 export default function DonationChart({
   financial,
   natural,
+  showFinancial = true,
+  showNatural = true,
 }: {
   financial: FinancialPoint[];
   natural: NaturalPoint[];
+  showFinancial?: boolean;
+  showNatural?: boolean;
 }) {
+  if (!showFinancial && !showNatural) return null;
+
+  const visibleCards = Number(showFinancial) + Number(showNatural);
+
   const financialOptions: ApexOptions = {
     chart: {
       toolbar: { show: false },
@@ -80,9 +88,16 @@ export default function DonationChart({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <div
+      className={
+        visibleCards === 2
+          ? "grid grid-cols-1 gap-6 sm:grid-cols-2"
+          : "grid grid-cols-1 gap-6"
+      }
+    >
       {/* Dons financiers */}
-      <Card className="min-w-0">
+      {showFinancial && (
+        <Card className="min-w-0">
         <CardHeader>
           <CardTitle>Évolution des dons financiers</CardTitle>
           <CardDescription>
@@ -103,10 +118,12 @@ export default function DonationChart({
             ]}
           />
         </CardContent>
-      </Card>
+        </Card>
+      )}
 
       {/* Dons nature */}
-      <Card className="min-w-0">
+      {showNatural && (
+        <Card className="min-w-0">
         <CardHeader>
           <CardTitle>Répartition des dons en nature</CardTitle>
           <CardDescription>
@@ -122,7 +139,8 @@ export default function DonationChart({
             series={natural.map((item) => item.quantity)}
           />
         </CardContent>
-      </Card>
+        </Card>
+      )}
     </div>
   );
 }

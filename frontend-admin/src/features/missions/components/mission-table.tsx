@@ -5,9 +5,11 @@ import {
 } from "@/components/shared/feature-page";
 import type { Mission } from "@/features/missions/types";
 type MissionRow = Mission & {
+  canManage: boolean;
   canPublish: boolean;
   canComplete: boolean;
   canCancel: boolean;
+  canDelete: boolean;
 };
 export default function MissionTable({
   rows,
@@ -15,12 +17,18 @@ export default function MissionTable({
   onPublish,
   onComplete,
   onCancel,
+  onDetail,
+  onEdit,
+  onDelete,
 }: {
   rows: MissionRow[];
   loading: boolean;
   onPublish: (id: string) => void;
   onComplete: (id: string) => void;
   onCancel: (id: string) => void;
+  onDetail: (id: string) => void;
+  onEdit: (mission: Mission) => void;
+  onDelete: (id: string) => void;
 }) {
   const columns: Column<MissionRow>[] = [
     {
@@ -57,9 +65,26 @@ export default function MissionTable({
       key: "actions",
       label: "Actions",
       render: (r) => (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="text-xs text-gray-600"
+            onClick={() => onDetail(r.id_mission)}
+          >
+            Détail / inscriptions
+          </button>
+          {r.canManage && (
+            <button
+              type="button"
+              className="text-xs text-brand-600"
+              onClick={() => onEdit(r)}
+            >
+              Modifier
+            </button>
+          )}
           {r.canPublish && (
             <button
+              type="button"
               className="text-xs text-brand-600"
               onClick={() => onPublish(r.id_mission)}
             >
@@ -69,18 +94,29 @@ export default function MissionTable({
           {r.canComplete && r.canCancel && (
             <>
               <button
+                type="button"
                 className="text-xs text-green-600"
                 onClick={() => onComplete(r.id_mission)}
               >
                 Terminer
               </button>
               <button
+                type="button"
                 className="text-xs text-red-600"
                 onClick={() => onCancel(r.id_mission)}
               >
                 Annuler
               </button>
             </>
+          )}
+          {r.canDelete && (
+            <button
+              type="button"
+              className="text-xs text-red-600"
+              onClick={() => onDelete(r.id_mission)}
+            >
+              Supprimer
+            </button>
           )}
         </div>
       ),

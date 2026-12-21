@@ -26,6 +26,11 @@ export const navItems: NavItem[] = [
         roles: PAGE_PERMISSIONS.campaigns,
       },
       {
+        key: "events",
+        path: "/events",
+        roles: PAGE_PERMISSIONS.campaigns,
+      },
+      {
         key: "financialDonations",
         path: "/financial-donations",
         roles: PAGE_PERMISSIONS.financialDonations,

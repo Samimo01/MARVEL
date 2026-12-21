@@ -21,7 +21,7 @@ export interface SecurityItemProps {
 export interface ChangePasswordModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmitSuccess?: (data: ChangePasswordFormData) => void;
+  onSubmitSuccess: (data: ChangePasswordFormData) => Promise<void>;
 }
 
 export interface SecurityProps {

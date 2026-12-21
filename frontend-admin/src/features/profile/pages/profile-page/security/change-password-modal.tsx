@@ -13,7 +13,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { changePasswordSchema } from "./schema";
 import type { ChangePasswordFormData, ChangePasswordModalProps } from "./types";
@@ -37,9 +37,11 @@ export default function ChangePasswordModal({
     },
     mode: "onTouched",
   });
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     if (isOpen) {
+      setSubmitError("");
       reset({
         currentPassword: "",
         newPassword: "",
@@ -48,9 +50,18 @@ export default function ChangePasswordModal({
     }
   }, [isOpen, reset]);
 
-  const onSubmit = (data: ChangePasswordFormData) => {
-    onSubmitSuccess?.(data);
-    onOpenChange(false);
+  const onSubmit = async (data: ChangePasswordFormData) => {
+    setSubmitError("");
+    try {
+      await onSubmitSuccess(data);
+      onOpenChange(false);
+    } catch (caught) {
+      setSubmitError(
+        caught instanceof Error
+          ? caught.message
+          : "Impossible de modifier le mot de passe.",
+      );
+    }
   };
 
   return (
@@ -58,10 +69,10 @@ export default function ChangePasswordModal({
       <DialogContent className="max-w-[calc(100%-2rem)] rounded-3xl p-6 sm:max-w-146 sm:p-10">
         <DialogHeader className="gap-2 pe-14 text-start">
           <DialogTitle className="text-xl font-semibold text-gray-800 sm:text-2xl dark:text-white/90">
-            Change Password
+            Modifier le mot de passe
           </DialogTitle>
           <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-            Use a strong password to protect your account
+            Utilisez un mot de passe solide pour protéger votre compte.
           </DialogDescription>
         </DialogHeader>
 
@@ -74,22 +85,22 @@ export default function ChangePasswordModal({
             data-invalid={Boolean(errors.currentPassword)}
             className="gap-1.5"
           >
-            <FieldLabel>Current Password</FieldLabel>
+            <FieldLabel>Mot de passe actuel</FieldLabel>
             <Input
               type="password"
               {...register("currentPassword")}
-              placeholder="Enter current password"
+              placeholder="Saisir le mot de passe actuel"
               aria-invalid={errors.currentPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.currentPassword]} />
           </Field>
 
           <Field data-invalid={Boolean(errors.newPassword)} className="gap-1.5">
-            <FieldLabel>New Password</FieldLabel>
+            <FieldLabel>Nouveau mot de passe</FieldLabel>
             <Input
               type="password"
               {...register("newPassword")}
-              placeholder="Enter new password"
+              placeholder="Saisir le nouveau mot de passe"
               aria-invalid={errors.newPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.newPassword]} />
@@ -99,26 +110,31 @@ export default function ChangePasswordModal({
             data-invalid={Boolean(errors.confirmPassword)}
             className="gap-1.5"
           >
-            <FieldLabel>Confirm Password</FieldLabel>
+            <FieldLabel>Confirmer le mot de passe</FieldLabel>
             <Input
               type="password"
               {...register("confirmPassword")}
-              placeholder="Confirm new password"
+              placeholder="Confirmer le nouveau mot de passe"
               aria-invalid={errors.confirmPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.confirmPassword]} />
           </Field>
+          {submitError && (
+            <p role="alert" className="text-sm text-red-600">
+              {submitError}
+            </p>
+          )}
 
           <DialogFooter className="mx-0 mb-0 gap-3 p-0 pt-2 sm:justify-end">
             <DialogClose
               render={
                 <Button variant="outline" type="button">
-                  Close
+                  Fermer
                 </Button>
               }
             />
             <Button type="submit" disabled={isSubmitting}>
-              Save Changes
+              Enregistrer
             </Button>
           </DialogFooter>
         </form>

@@ -40,7 +40,7 @@ campaign_category_type = ENUM(
 )
 
 donation_type_enum = ENUM(
-    "Mature",
+    "Nature",
     "Mixed",
     "Finnancial",
     name="donation_type",
