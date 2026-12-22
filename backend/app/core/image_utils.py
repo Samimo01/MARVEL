@@ -7,6 +7,7 @@ from PIL import Image, UnidentifiedImageError
 
 class InvalidImageError(ValueError):
     """Levée quand les bytes fournis ne sont pas une image décodable."""
+
     pass
 
 
@@ -29,11 +30,9 @@ def convert_image_to_webp(
     # ── Décodage robuste ──
     try:
         img = Image.open(BytesIO(image_bytes))
-        img.load()          # force le décodage complet (sinon erreur tardive au .save())
+        img.load()  # force le décodage complet (sinon erreur tardive au .save())
     except (UnidentifiedImageError, OSError) as exc:
-        raise InvalidImageError(
-            "Image invalide ou corrompue : impossible de la décoder."
-        ) from exc
+        raise InvalidImageError("Image invalide ou corrompue : impossible de la décoder.") from exc
 
     # Convertir en RGB si nécessaire
     if img.mode not in ("RGB", "RGBA"):
@@ -50,8 +49,6 @@ def convert_image_to_webp(
     try:
         img.save(output, format="WEBP", quality=quality, method=6)
     except OSError as exc:
-        raise InvalidImageError(
-            "Échec de la conversion en WebP."
-        ) from exc
+        raise InvalidImageError("Échec de la conversion en WebP.") from exc
 
     return output.getvalue()

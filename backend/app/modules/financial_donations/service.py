@@ -130,7 +130,6 @@ def get_donation_detail(session: Session, id_don_f: UUID) -> FinancialDonOut:
     return FinancialDonOut.model_validate(donation)
 
 
-
 def list_donations(
     session: Session,
     *,
@@ -182,6 +181,7 @@ def list_campaign_donations(session: Session, id_campaign: UUID) -> list[Financi
     dons = don_repo.list_donations_by_campaign(session, id_campaign)
     return [FinancialDonOut.model_validate(d) for d in dons]
 
+
 """Génération de reçus PDF (retourne bytes, pas de fichier)."""
 
 
@@ -216,8 +216,10 @@ def generate_receipt_pdf(data: dict) -> bytes:
     doc = SimpleDocTemplate(
         output,
         pagesize=A4,
-        leftMargin=2*cm, rightMargin=2*cm,
-        topMargin=2*cm, bottomMargin=2*cm,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
         title=f"Reçu de don {data['reference']}",
         author="MARVEL",
         subject="Reçu de don financier",
@@ -277,63 +279,84 @@ def generate_receipt_pdf(data: dict) -> bytes:
 
     # ── HEADER ──
     header = Table(
-        [[
-            Paragraph("REÇU DE DON", title_style),
-            Paragraph(
-                f"Réf : <b>{data['reference'] or 'N/A'}</b><br/>"
-                f"Généré le {data['generated_at']}",
-                ref_style,
-            ),
-        ]],
-        colWidths=[10*cm, 7*cm],
+        [
+            [
+                Paragraph("REÇU DE DON", title_style),
+                Paragraph(
+                    f"Réf : <b>{data['reference'] or 'N/A'}</b><br/>"
+                    f"Généré le {data['generated_at']}",
+                    ref_style,
+                ),
+            ]
+        ],
+        colWidths=[10 * cm, 7 * cm],
     )
-    header.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LINEBELOW", (0, 0), (-1, 0), 2, ORANGE),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
-    ]))
+    header.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LINEBELOW", (0, 0), (-1, 0), 2, ORANGE),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+            ]
+        )
+    )
     elements.append(header)
     elements.append(Spacer(1, 30))
 
     # ── BODY ──
     body_rows = [
-        [Paragraph("Donateur :", label_style),
-         Paragraph(data["donor_name"] or "Anonyme", value_style)],
-        [Paragraph("Campagne :", label_style),
-         Paragraph(data["campaign_title"] or "N/A", value_style)],
-        [Paragraph("Date du paiement :", label_style),
-         Paragraph(data["paid_at"], value_style)],
-        [Paragraph("Statut :", label_style),
-         Paragraph(f'<font color="#15803D"><b>{data["status"]}</b></font>', value_style)],
+        [
+            Paragraph("Donateur :", label_style),
+            Paragraph(data["donor_name"] or "Anonyme", value_style),
+        ],
+        [
+            Paragraph("Campagne :", label_style),
+            Paragraph(data["campaign_title"] or "N/A", value_style),
+        ],
+        [Paragraph("Date du paiement :", label_style), Paragraph(data["paid_at"], value_style)],
+        [
+            Paragraph("Statut :", label_style),
+            Paragraph(f'<font color="#15803D"><b>{data["status"]}</b></font>', value_style),
+        ],
     ]
-    body = Table(body_rows, colWidths=[5*cm, 12*cm])
-    body.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-    ]))
+    body = Table(body_rows, colWidths=[5 * cm, 12 * cm])
+    body.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     elements.append(body)
     elements.append(Spacer(1, 30))
 
     # ── MONTANT ──
     amount = Decimal(str(data["amount"]))
     amount_paragraph = Paragraph(f"{amount:,.2f} DZD".replace(",", " "), amount_style)
-    amount_box = Table([[amount_paragraph]], colWidths=[16*cm])
-    amount_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BLUE),
-        ("BOX", (0, 0), (-1, -1), 1.5, NAVY),
-        ("TOPPADDING", (0, 0), (-1, -1), 25),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 25),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-    ]))
+    amount_box = Table([[amount_paragraph]], colWidths=[16 * cm])
+    amount_box.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BLUE),
+                ("BOX", (0, 0), (-1, -1), 1.5, NAVY),
+                ("TOPPADDING", (0, 0), (-1, -1), 25),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 25),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ]
+        )
+    )
     elements.append(amount_box)
     elements.append(Spacer(1, 60))
 
     # ── FOOTER ──
-    elements.append(Paragraph(
-        "Ce reçu atteste de la réception du don mentionné ci-dessus.<br/>"
-        "Document généré automatiquement — Ne nécessite pas de signature.",
-        footer_style,
-    ))
+    elements.append(
+        Paragraph(
+            "Ce reçu atteste de la réception du don mentionné ci-dessus.<br/>"
+            "Document généré automatiquement — Ne nécessite pas de signature.",
+            footer_style,
+        )
+    )
 
     # Build
     doc.build(elements)
@@ -357,24 +380,22 @@ def build_receipt(session: Session, id_don_f: UUID) -> tuple[bytes, str]:
         )
 
     campaign = campaign_repo.get_campaign_by_id(session, donation.id_campaign)
-    donor = (
-        auth_repo.get_user_by_id(session, donation.id_user)
-        if donation.id_user else None
-    )
+    donor = auth_repo.get_user_by_id(session, donation.id_user) if donation.id_user else None
 
-    pdf_bytes = generate_receipt_pdf({
-        "id_don_f": str(donation.id_don_f),
-        "reference": donation.reference_payment or "",
-        "donor_name": f"{donor.firstname} {donor.lastname}" if donor else "Anonyme",
-        "campaign_title": campaign.title if campaign else "N/A",
-        "amount": donation.amount,
-        "paid_at": (
-            donation.paid_at.strftime("%d/%m/%Y à %H:%M")
-            if donation.paid_at else "N/A"
-        ),
-        "status": donation.status,
-        "generated_at": datetime.now(UTC).strftime("%d/%m/%Y à %H:%M"),
-    })
+    pdf_bytes = generate_receipt_pdf(
+        {
+            "id_don_f": str(donation.id_don_f),
+            "reference": donation.reference_payment or "",
+            "donor_name": f"{donor.firstname} {donor.lastname}" if donor else "Anonyme",
+            "campaign_title": campaign.title if campaign else "N/A",
+            "amount": donation.amount,
+            "paid_at": (
+                donation.paid_at.strftime("%d/%m/%Y à %H:%M") if donation.paid_at else "N/A"
+            ),
+            "status": donation.status,
+            "generated_at": datetime.now(UTC).strftime("%d/%m/%Y à %H:%M"),
+        }
+    )
 
     filename = f"recu-{donation.id_don_f}.pdf"
     return pdf_bytes, filename

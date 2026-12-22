@@ -1,0 +1,20 @@
+# Migrations Alembic : Job à usage unique, exécuté avant le démarrage des Deployments.
+# Le schéma de base (non versionné) est reconstruit par scripts/ci_bootstrap_schema.py UNIQUEMENT
+# pour cette démonstration sur base jetable.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: marvel-migrate
+  namespace: marvel
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: marvel-backend:demo
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "python scripts/ci_bootstrap_schema.py && alembic upgrade head"]
+          envFrom:
+            - secretRef: {name: marvel-secret}

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-admin
+  namespace: marvel
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: frontend-admin}
+  template:
+    metadata:
+      labels: {app: frontend-admin}
+    spec:
+      containers:
+        - name: frontend-admin
+          image: marvel-frontend-admin:demo
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: VITE_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef: {name: marvel-config, key: VITE_PUBLIC_URL}
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /, port: 80}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-admin
+  namespace: marvel
+spec:
+  selector: {app: frontend-admin}
+  ports:
+    - port: 80
+      targetPort: 80

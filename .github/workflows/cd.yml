@@ -1,0 +1,226 @@
+name: CD
+
+# Livraison continue (cours Ch.2 §2) :
+#  - staging : automatique dès qu'une CI réussit sur main (ou sur un tag vX.Y.Z)
+#  - production : un tag vX.Y.Z, après staging OK ; l'approbation humaine est portée par
+#    l'environnement GitHub "production" (reviewers à configurer par un administrateur du dépôt)
+#
+# Pas de serveur dédié : le staging est ÉPHÉMÈRE (Docker Compose sur le runner GitHub, base
+# PostgreSQL jetable). La "production" est un livrable versionné : images GHCR + GitHub Release
+# contenant le paquet de déploiement (docker-compose.prod.yml, deploy.sh, smoke-test.sh).
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag d'image à déployer (ex. sha-1a2b3c4 ou 1.0.0)"
+        required: true
+      previous_tag:
+        description: "Dernier tag sain connu (optionnel) : active le rollback automatique en staging"
+        required: false
+      force_failure:
+        description: "Exercice de rollback : déploie un tag inexistant après previous_tag"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.event.workflow_run.head_branch || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  # ==========================================
+  # 1. Résolution de la version à livrer
+  # ==========================================
+  resolve:
+    name: Résoudre la version
+    runs-on: ubuntu-latest
+    # Seulement après une CI réussie, sur un push vers main ou un tag vX.Y.Z (jamais une PR)
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       (github.event.workflow_run.head_branch == 'main' ||
+        startsWith(github.event.workflow_run.head_branch, 'v')))
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      is_release: ${{ steps.v.outputs.is_release }}
+      owner: ${{ steps.v.outputs.owner }}
+    steps:
+      - id: v
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "$HEAD_BRANCH" == v* ]]; then
+            TAG="${HEAD_BRANCH#v}"          # v1.0.0 -> image 1.0.0 (voir metadata-action dans la CI)
+          else
+            TAG="sha-${HEAD_SHA:0:7}"
+          fi
+          if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
+            echo "Tag invalide : '$TAG' (latest est interdit)" >&2; exit 1
+          fi
+          IS_RELEASE=false
+          if [[ "$HEAD_BRANCH" == v* ]]; then IS_RELEASE=true; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_release=$IS_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "### Version à livrer : \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # ==========================================
+  # 2. Staging éphémère : déploiement + smoke tests + rollback
+  # ==========================================
+  deploy-staging:
+    name: Déployer en staging (éphémère)
+    needs: resolve
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: read
+    env:
+      MARVEL_IMAGE_PREFIX: ghcr.io/${{ needs.resolve.outputs.owner }}/marvel
+      MARVEL_PROJECT: marvel-staging
+      MARVEL_STATE_DIR: ${{ github.workspace }}/.deploy-state
+      MARVEL_EXTRA_COMPOSE: ${{ github.workspace }}/infra/docker-compose.staging.yml
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Configuration d'environnement : générée ici, jamais versionnée (cours Ch.2 §8)
+      - name: Generate staging configuration
+        run: |
+          DB_PASSWORD="$(openssl rand -hex 16)"
+          {
+            echo "STAGING_DB_PASSWORD=$DB_PASSWORD"
+            echo "DATABASE_URL=postgresql+psycopg://marvel:${DB_PASSWORD}@db:5432/marvel_staging?sslmode=disable"
+            echo "JWT_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "CORS_ORIGINS=http://localhost:8080,http://localhost:8081"
+            echo "AUTH_COOKIE_SECURE=false"
+            echo "VITE_ADMIN_URL=http://localhost:8081"
+            echo "VITE_PUBLIC_URL=http://localhost:8080"
+            echo "MARVEL_IMAGE_PREFIX=$MARVEL_IMAGE_PREFIX"
+          } > staging.env
+          echo "::add-mask::$DB_PASSWORD"
+
+      - name: Verify images exist in GHCR
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          for c in backend frontend-public frontend-admin; do
+            docker manifest inspect "$MARVEL_IMAGE_PREFIX-$c:$TAG" >/dev/null \
+              || { echo "Image introuvable : $MARVEL_IMAGE_PREFIX-$c:$TAG"; exit 1; }
+          done
+
+      # Base jetable + schéma de base (non versionné dans le dépôt), puis le script de déploiement
+      - name: Prepare ephemeral database
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          c() { MARVEL_TAG="$TAG" docker compose -p "$MARVEL_PROJECT" --env-file staging.env \
+                  -f infra/docker-compose.prod.yml -f infra/docker-compose.staging.yml "$@"; }
+          c up -d --wait db
+          c --profile migrate run --rm --no-deps migrate python scripts/ci_bootstrap_schema.py
+
+      # Rollback : si un tag précédent est fourni, il devient la version "saine" de référence
+      - name: Seed previous healthy version
+        if: inputs.previous_tag != ''
+        env:
+          PREVIOUS: ${{ inputs.previous_tag }}
+        run: |
+          mkdir -p "$MARVEL_STATE_DIR"
+          echo "$PREVIOUS" > "$MARVEL_STATE_DIR/$MARVEL_PROJECT.tag"
+
+      - name: Deploy (pull, migrate, up, smoke tests, rollback on failure)
+        env:
+          TARGET: ${{ inputs.force_failure && 'tag-inexistant-exercice-rollback' || needs.resolve.outputs.tag }}
+        run: bash infra/scripts/deploy.sh "$TARGET" staging.env
+
+      - name: Deployment summary
+        if: always()
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "### Staging : \`$TAG\` -> $JOB_STATUS"
+            echo
+            echo '```'
+            docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -p "$MARVEL_PROJECT" logs --no-color --tail 100 || true
+
+      - name: Tear down staging
+        if: always()
+        run: docker compose -p "$MARVEL_PROJECT" down --volumes --remove-orphans || true
+
+  # ==========================================
+  # 3. Production : release versionnée (tag vX.Y.Z uniquement)
+  # ==========================================
+  release-production:
+    name: Publier la release (production)
+    needs: [resolve, deploy-staging]
+    if: needs.resolve.outputs.is_release == 'true'
+    runs-on: ubuntu-latest
+    # Approbation humaine : l'environnement "production" doit avoir des reviewers requis
+    # (réglage réservé à un administrateur du dépôt, voir docs/CICD.md)
+    environment: production
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.resolve.outputs.tag }}
+      VERSION_TAG: ${{ github.event.workflow_run.head_branch }}
+      PREFIX: ghcr.io/${{ needs.resolve.outputs.owner }}/marvel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Build deployment bundle
+        run: |
+          mkdir bundle
+          cp infra/docker-compose.prod.yml bundle/
+          cp infra/.env.prod.example bundle/.env.example
+          mkdir bundle/scripts
+          cp infra/scripts/deploy.sh infra/scripts/smoke-test.sh bundle/scripts/
+          tar -czf "marvel-deploy-$TAG.tar.gz" -C bundle .
+
+      - name: Create GitHub Release
+        run: |
+          cat > notes.md <<NOTES
+          ## MARVEL $VERSION_TAG
+
+          Images (immuables, tag explicite) :
+          - \`$PREFIX-backend:$TAG\`
+          - \`$PREFIX-frontend-public:$TAG\`
+          - \`$PREFIX-frontend-admin:$TAG\`
+
+          Déploiement : extraire \`marvel-deploy-$TAG.tar.gz\`, renseigner \`.env\`, puis
+          \`bash scripts/deploy.sh $TAG .env\` (migrations, smoke tests, rollback automatique).
+          Cette version a été validée en staging avant publication.
+          NOTES
+          gh release create "$VERSION_TAG" "marvel-deploy-$TAG.tar.gz" \
+            --title "MARVEL $VERSION_TAG" --notes-file notes.md --verify-tag

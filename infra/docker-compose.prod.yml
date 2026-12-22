@@ -1,0 +1,97 @@
+# ============================================================
+# MARVEL - Déploiement (staging / production)
+#
+# Les images ne sont JAMAIS construites ici : elles viennent du registre (GHCR), construites
+# une seule fois par la CI et déployées par tag explicite (cours Ch.2 : "promouvoir telle quelle").
+# L'environnement (staging / production) est défini uniquement par la configuration injectée.
+#
+# Usage direct (le plus simple : scripts/deploy.sh) :
+#   MARVEL_TAG=sha-1a2b3c4 docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d --wait
+# ============================================================
+
+services:
+  # Migrations Alembic : service à usage unique, lancé explicitement par deploy.sh
+  #   docker compose ... run --rm migrate
+  migrate:
+    image: ${MARVEL_IMAGE_PREFIX:-ghcr.io/samimo01/marvel}-backend:${MARVEL_TAG:?MARVEL_TAG manquant (ex. sha-1a2b3c4 ou v1.0.0)}
+    profiles: ["migrate"]
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL manquante}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY manquante}
+    networks:
+      - marvel-network
+
+  backend:
+    image: ${MARVEL_IMAGE_PREFIX:-ghcr.io/samimo01/marvel}-backend:${MARVEL_TAG:?MARVEL_TAG manquant}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL manquante}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY manquante}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS manquante (origines exactes des deux frontends)}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      SUPABASE_URL: ${SUPABASE_URL:-https://mock.supabase.co}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-mock-service-role-key}
+    ports:
+      - "${MARVEL_BIND_ADDR:-127.0.0.1}:${MARVEL_BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      # /ready vérifie aussi la base : le service n'est "healthy" que s'il peut servir les requêtes
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - marvel-network
+
+  frontend-public:
+    image: ${MARVEL_IMAGE_PREFIX:-ghcr.io/samimo01/marvel}-frontend-public:${MARVEL_TAG:?MARVEL_TAG manquant}
+    restart: unless-stopped
+    environment:
+      VITE_ADMIN_URL: ${VITE_ADMIN_URL:?VITE_ADMIN_URL manquante}
+    ports:
+      - "${MARVEL_BIND_ADDR:-127.0.0.1}:${MARVEL_PUBLIC_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - marvel-network
+
+  frontend-admin:
+    image: ${MARVEL_IMAGE_PREFIX:-ghcr.io/samimo01/marvel}-frontend-admin:${MARVEL_TAG:?MARVEL_TAG manquant}
+    restart: unless-stopped
+    environment:
+      VITE_PUBLIC_URL: ${VITE_PUBLIC_URL:?VITE_PUBLIC_URL manquante}
+    ports:
+      - "${MARVEL_BIND_ADDR:-127.0.0.1}:${MARVEL_ADMIN_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - marvel-network
+
+networks:
+  marvel-network:
+    driver: bridge

@@ -32,9 +32,7 @@ def validate_cookie_origin(request: Request) -> None:
 
 def get_access_token(
     request: Request,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None, Depends(security)
-    ],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
 ) -> str:
     if credentials is not None:
         return credentials.credentials
@@ -49,7 +47,6 @@ def get_access_token(
 
     validate_cookie_origin(request)
     return token
-
 
 
 def get_current_user(
@@ -157,15 +154,14 @@ def require_volunteer(
 
     return user
 
+
 def require_treasury_staff(
     user: Annotated[User, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_db)],
 ) -> User:
     """Autorise les trésoriers et les administrateurs."""
     for role_name in ("Treasurer", "Administrator"):
-        assignment = auth_repo.get_latest_role_assignment(
-            session, user.id_user, role_name
-        )
+        assignment = auth_repo.get_latest_role_assignment(session, user.id_user, role_name)
 
         if assignment is not None and assignment.assignment_type == "assigned":
             return user

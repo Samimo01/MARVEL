@@ -640,9 +640,7 @@ def upload_user_image(
             "Vous ne pouvez ajouter une photo qu'à votre propre compte."
         )
     if user.image_url:
-        raise ImageAlreadyExistsError(
-            "Une image existe déjà. Utilisez PATCH /users/{id}/image."
-        )
+        raise ImageAlreadyExistsError("Une image existe déjà. Utilisez PATCH /users/{id}/image.")
 
     user.image_url = _upload_user_image(id_user, image_bytes, replace=False)
     session.commit()

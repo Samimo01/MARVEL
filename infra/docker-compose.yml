@@ -39,8 +39,9 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-}
-        VITE_ADMIN_URL: ${VITE_ADMIN_URL:-http://localhost:8081}
     container_name: marvel-frontend-public
+    environment:
+      VITE_ADMIN_URL: ${VITE_ADMIN_URL:-http://localhost:8081}
     restart: unless-stopped
     ports:
       - "8080:80"
@@ -66,8 +67,9 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-}
-        VITE_PUBLIC_URL: ${VITE_PUBLIC_URL:-http://localhost:8080}
     container_name: marvel-frontend-admin
+    environment:
+      VITE_PUBLIC_URL: ${VITE_PUBLIC_URL:-http://localhost:8080}
     restart: unless-stopped
     ports:
       - "8081:80"

@@ -76,11 +76,7 @@ def list_natural_dons_related_to_user(session: Session, user_id: UUID) -> list[N
 
 
 def list_collects_by_user(session: Session, user_id: UUID) -> list[Collect]:
-    stmt = (
-        select(Collect)
-        .where(Collect.id_user == user_id)
-        .order_by(Collect.planned_at.desc())
-    )
+    stmt = select(Collect).where(Collect.id_user == user_id).order_by(Collect.planned_at.desc())
     return list(session.scalars(stmt).all())
 
 

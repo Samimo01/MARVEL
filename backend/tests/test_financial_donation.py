@@ -219,6 +219,8 @@ def test_get_donation_detail_and_receipt(donations_client) -> None:
     receipt_admin = client.get(f"/api/v1/dons/{don_id}/receipt", headers=admin_headers)
     assert receipt_admin.status_code == 200
     assert receipt_admin.content[:4] == b"%PDF"
+
+
 # ============================================================
 # NOUVEAUX TESTS (DON-04, DON-07, DON-09)
 # ============================================================
