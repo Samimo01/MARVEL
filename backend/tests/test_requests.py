@@ -179,3 +179,51 @@ def test_submit_individual_help_request_requires_authentication(request_client):
     )
 
     assert response.status_code == 401
+
+
+def test_submit_association_help_request_for_authenticated_user(request_client):
+    client, test_session = request_client
+    user_id, token = register_user(client, "association-help-request@example.com")
+    payload = {
+        "denomination": "Association Solidarité",
+        "registration_number": "W751234567",
+        "representative_name": "Samira Benali",
+        "representative_role": "Présidente",
+        "public_support": "Familles en situation de précarité",
+    }
+
+    response = client.post(
+        "/api/v1/requests/help/association",
+        json=payload,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["id_help_req"]
+    assert body["denomination"] == payload["denomination"]
+    assert body["registration_number"] == payload["registration_number"]
+    assert body["representative_name"] == payload["representative_name"]
+    assert body["representative_role"] == payload["representative_role"]
+    assert body["public_support"] == payload["public_support"]
+    assert body["help_request_type"] == "association"
+    assert body["status"] == "Submissive"
+    assert body["id_user_request"] == str(user_id)
+
+    with test_session() as session:
+        saved_request = session.get(HelpRequest, UUID(body["id_help_req"]))
+        assert saved_request is not None
+        assert saved_request.id_user_request == user_id
+        assert saved_request.help_request_type == "association"
+        assert saved_request.status == "Submissive"
+
+
+def test_submit_association_help_request_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.post(
+        "/api/v1/requests/help/association",
+        json={"denomination": "Association Solidarité"},
+    )
+
+    assert response.status_code == 401

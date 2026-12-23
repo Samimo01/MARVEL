@@ -10,6 +10,8 @@ from app.database import get_db
 from app.modules.auth.models import User
 from app.modules.requests import service
 from app.modules.requests.schemas import (
+    AssociationHelpRequestCreate,
+    AssociationHelpRequestResponse,
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
     VolunteerRequestCreate,
@@ -54,6 +56,25 @@ def create_individual_help_request(
 ):
     """Soumet une demande d'aide individuelle pour l'utilisateur authentifié."""
     return service.create_individual_help_request(
+        db,
+        user.id_user,
+        payload.model_dump(),
+    )
+
+
+@router.post(
+    "/help/association",
+    response_model=AssociationHelpRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="REQ-03 Soumettre une demande d'aide d'association",
+)
+def create_association_help_request(
+    payload: AssociationHelpRequestCreate,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Soumet une demande d'aide d'association pour l'utilisateur authentifié."""
+    return service.create_association_help_request(
         db,
         user.id_user,
         payload.model_dump(),

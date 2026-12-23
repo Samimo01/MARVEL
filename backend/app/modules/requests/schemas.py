@@ -51,3 +51,26 @@ class IndividualHelpRequestResponse(BaseModel):
     employment_status: str | None
     income: Decimal | None
     id_user_request: UUID | None
+
+
+class AssociationHelpRequestCreate(BaseModel):
+    denomination: str | None = None
+    registration_number: str | None = None
+    representative_name: str | None = None
+    representative_role: str | None = None
+    public_support: str | None = None
+
+
+class AssociationHelpRequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id_help_req: UUID
+    request_at: datetime
+    status: str
+    help_request_type: str | None
+    denomination: str | None
+    registration_number: str | None
+    representative_name: str | None
+    representative_role: str | None
+    public_support: str | None
+    id_user_request: UUID | None

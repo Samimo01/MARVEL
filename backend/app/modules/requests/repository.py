@@ -16,7 +16,7 @@ def create_volunteer_request(
     return volunteer_request
 
 
-def create_individual_help_request(
+def create_help_request(
     db: Session,
     data: dict,
 ) -> HelpRequest:

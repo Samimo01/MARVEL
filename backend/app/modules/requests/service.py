@@ -26,16 +26,17 @@ def create_volunteer_request(
     return volunteer_request
 
 
-def create_individual_help_request(
+def _create_help_request(
     db: Session,
     user_id: UUID,
     data: dict,
+    request_type: str,
 ) -> HelpRequest:
-    help_request = repo.create_individual_help_request(
+    help_request = repo.create_help_request(
         db,
         {
             **data,
-            "help_request_type": "individual",
+            "help_request_type": request_type,
             "id_user_request": user_id,
             "status": "Submissive",
         },
@@ -43,3 +44,19 @@ def create_individual_help_request(
     db.commit()
     db.refresh(help_request)
     return help_request
+
+
+def create_individual_help_request(
+    db: Session,
+    user_id: UUID,
+    data: dict,
+) -> HelpRequest:
+    return _create_help_request(db, user_id, data, "individual")
+
+
+def create_association_help_request(
+    db: Session,
+    user_id: UUID,
+    data: dict,
+) -> HelpRequest:
+    return _create_help_request(db, user_id, data, "association")
