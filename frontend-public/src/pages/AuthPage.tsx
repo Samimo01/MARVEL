@@ -16,6 +16,18 @@ import { config } from '@/lib/config.ts'
 
 type AuthMode = 'login' | 'register'
 
+function getReturnPath(candidate: string | null): string {
+  if (
+    !candidate ||
+    !candidate.startsWith('/') ||
+    candidate.startsWith('//') ||
+    candidate.includes('\\')
+  ) {
+    return '/'
+  }
+  return candidate
+}
+
 export default function AuthPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -39,7 +51,14 @@ export default function AuthPage() {
   function changeMode(nextMode: AuthMode) {
     setError('')
     setPending(false)
-    setSearchParams({ mode: nextMode }, { replace: true })
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('mode', nextMode)
+        return next
+      },
+      { replace: true },
+    )
   }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +82,7 @@ export default function AuthPage() {
         window.location.assign(config.adminUrl)
         return
       }
-      navigate('/')
+      navigate(getReturnPath(searchParams.get('next')))
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Impossible de se connecter.')
     } finally {
@@ -119,7 +138,7 @@ export default function AuthPage() {
       await register({ firstname, lastname, email, password, tel, image })
       const session = await refreshSession()
       if (!session) throw new Error('La session n’a pas pu être vérifiée après la création du compte.')
-      navigate('/')
+      navigate(getReturnPath(searchParams.get('next')))
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Impossible de créer le compte.')
     } finally {

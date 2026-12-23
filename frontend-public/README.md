@@ -7,7 +7,8 @@ progression**, actualités, formulaire de don et espace donateur. Il est volonta
 back-office (`frontend-admin`) pour que la vitrine reste disponible même si le back-office est
 en cours de déploiement ou en panne.
 
-Il ne parle qu'aux routes **publiques** de l'API (`/api/v1/public/...`).
+Il consomme les routes publiques pour le catalogue et les routes authentifiées pour les dons et
+l'espace donateur. Ces dernières utilisent les cookies de session gérés par le client API commun.
 
 **Stack** : React 19, Vite, TypeScript, Tailwind CSS 4, React Router, Vitest + Testing Library,
 ESLint, Prettier.
@@ -22,8 +23,7 @@ src/
 │   └── feedback/          # Spinner, ErrorMessage, EmptyState
 ├── features/              # Un dossier par domaine métier (composants, hooks, api.ts, types.ts)
 │   ├── campaigns/         # Exemple complet : liste des campagnes depuis l'API
-│   ├── donations/         # Formulaire de don (à faire)
-│   ├── donor-space/       # Historique et reçus du donateur (à faire)
+│   ├── donations/         # Parcours financier et en nature, espace donateur
 │   └── news/              # Actualités (à faire)
 ├── pages/                 # Une page par route : assemble layout + features
 ├── hooks/                 # Hooks génériques (useAsync)
@@ -69,6 +69,20 @@ En production, laisser `VITE_API_URL` vide si le reverse proxy sert le site et l
 domaine, sinon y mettre l'URL publique de l'API.
 
 > Tout ce qui se trouve dans `.env` finit dans le bundle du navigateur : **aucun secret ici**.
+
+## Parcours donateur
+
+- `/don` propose un parcours responsive en cinq étapes pour un don financier vers une campagne ou
+  une déclaration de don en nature. Il reprend la maquette avec son bandeau photo, son indicateur
+  d'étapes et son cœur animé. Les types d'objets, états, quantités, modes de remise et adresses
+  restent ceux acceptés par l'API.
+- `/espace-donateur` affiche uniquement l'historique du compte connecté et permet de consulter les
+  détails et de télécharger le justificatif PDF d'un don financier confirmé.
+- Une connexion est nécessaire pour effectuer ou consulter un don.
+- **Le paiement financier est actuellement simulé par le backend.** Aucun paiement réel n'est
+  traité ; le justificatif PDF indique qu'il s'agit d'une simulation non fiscale.
+- Les photos des objets sont facultatives. Si leur téléversement échoue après l'enregistrement de la
+  proposition, le parcours permet de les envoyer à nouveau sans créer un second don.
 
 ## Commandes utiles
 

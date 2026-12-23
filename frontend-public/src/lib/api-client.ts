@@ -35,11 +35,10 @@ function canRefreshForPath(path: string): boolean {
   return !['/auth/login', '/auth/register', '/auth/refresh'].includes(path)
 }
 
-/**
- * Client API centralisé : c'est le SEUL endroit où l'on appelle `fetch`.
- * Les features l'utilisent via leur fichier `api.ts`.
- */
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function requestApiResponse(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
 
@@ -62,8 +61,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     let message = `Erreur API (${response.status})`
     try {
       const body = (await response.json()) as
-        | { detail?: string | Array<{ msg?: string }> }
-        | undefined
+        { detail?: string | Array<{ msg?: string }> } | undefined
       if (typeof body?.detail === 'string') {
         message = body.detail
       } else if (Array.isArray(body?.detail)) {
@@ -78,9 +76,23 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     }
     throw new ApiError(response.status, message)
   }
+  return response
+}
+
+/**
+ * Client API centralisé : c'est le SEUL endroit où l'on appelle `fetch`.
+ * Les features l'utilisent via leur fichier `api.ts`.
+ */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await requestApiResponse(path, init)
   return (await response.json()) as T
 }
 
 export function apiGet<T>(path: string): Promise<T> {
   return apiRequest<T>(path)
+}
+
+export async function apiDownload(path: string): Promise<Blob> {
+  const response = await requestApiResponse(path)
+  return response.blob()
 }
