@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -55,6 +56,31 @@ class MyHelpRequestResponse(BaseModel):
 class MyRequestsResponse(BaseModel):
     help_requests: list[MyHelpRequestResponse]
     volunteer_requests: list[VolunteerRequestResponse]
+
+
+class SupportingDocumentSummary(BaseModel):
+    id_supp_doc: UUID
+    title: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class HelpRequestDetailResponse(BaseModel):
+    request_type: Literal["help"]
+    request: MyHelpRequestResponse
+    documents: list[SupportingDocumentSummary]
+
+
+class VolunteerRequestDetailResponse(BaseModel):
+    request_type: Literal["volunteer"]
+    request: VolunteerRequestResponse
+    documents: list[SupportingDocumentSummary]
+
+
+RequestDetailResponse = Annotated[
+    HelpRequestDetailResponse | VolunteerRequestDetailResponse,
+    Field(discriminator="request_type"),
+]
 
 
 class IndividualHelpRequestCreate(BaseModel):

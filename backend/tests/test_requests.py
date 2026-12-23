@@ -244,6 +244,122 @@ def test_get_my_requests_requires_authentication(request_client):
     assert response.status_code == 401
 
 
+def test_get_help_request_detail_includes_documents_and_decision(request_client):
+    client, _ = request_client
+    _, owner_token = register_user(client, "request-detail-help@example.com")
+    help_request_id, document = create_uploaded_document(client, owner_token)
+
+    response = client.get(
+        f"/api/v1/requests/{help_request_id}",
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request_type"] == "help"
+    assert body["request"]["id_help_req"] == str(help_request_id)
+    assert body["request"]["status"] == "Submissive"
+    assert body["request"]["reply_at"] is None
+    assert body["request"]["reason"] is None
+    assert body["documents"] == [
+        {
+            "id_supp_doc": document["id_supp_doc"],
+            "title": "justificatif.pdf",
+        }
+    ]
+    assert "document_url" not in body["documents"][0]
+
+
+def test_get_volunteer_request_detail_returns_no_documents(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "request-detail-volunteer@example.com")
+    create_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"availability": "Week-ends", "skills": "Organisation"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    volunteer_request_id = UUID(create_response.json()["id_volunt_req"])
+
+    response = client.get(
+        f"/api/v1/requests/{volunteer_request_id}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request_type"] == "volunteer"
+    assert body["request"]["id_volunt_req"] == str(volunteer_request_id)
+    assert body["request"]["status"] == "Submissive"
+    assert body["documents"] == []
+
+
+@pytest.mark.parametrize("role_name", ["Collection_Manager", "Administrator"])
+def test_get_request_detail_allows_authorized_staff(request_client, role_name):
+    client, test_session = request_client
+    _, owner_token = register_user(
+        client,
+        f"request-detail-staff-owner-{role_name.lower()}@example.com",
+    )
+    staff_id, staff_token = register_user(
+        client,
+        f"request-detail-staff-{role_name.lower()}@example.com",
+    )
+    assign_role(test_session, staff_id, role_name)
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+
+    response = client.get(
+        f"/api/v1/requests/{help_request_id}",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["request"]["id_help_req"] == str(help_request_id)
+
+
+def test_get_request_detail_rejects_another_user(request_client):
+    client, _ = request_client
+    _, owner_token = register_user(client, "request-detail-owner@example.com")
+    _, other_token = register_user(client, "request-detail-other@example.com")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+
+    response = client.get(
+        f"/api/v1/requests/{help_request_id}",
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_get_request_detail_returns_404_when_request_missing(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "request-detail-missing@example.com")
+
+    response = client.get(
+        f"/api/v1/requests/{uuid4()}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_get_request_detail_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.get(f"/api/v1/requests/{uuid4()}")
+
+    assert response.status_code == 401
+
+
 def test_submit_individual_help_request_for_authenticated_user(request_client):
     client, test_session = request_client
     user_id, token = register_user(client, "individual-help-request@example.com")

@@ -17,6 +17,7 @@ from app.modules.requests.schemas import (
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
     MyRequestsResponse,
+    RequestDetailResponse,
     SupportingDocumentResponse,
     VolunteerRequestCreate,
     VolunteerRequestResponse,
@@ -40,6 +41,25 @@ def get_my_requests(
 ):
     """Retourne les demandes d'aide et de bénévolat de l'utilisateur connecté."""
     return service.get_my_requests(db, user.id_user)
+
+
+@router.get(
+    "/{request_id}",
+    response_model=RequestDetailResponse,
+    summary="REQ-08 Consulter le détail d'une demande",
+)
+def get_request_detail(
+    request_id: UUID,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Retourne une demande, sa décision et ses justificatifs éventuels."""
+    try:
+        return service.get_request_detail(db, request_id, user.id_user)
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
 
 
 @router.post(

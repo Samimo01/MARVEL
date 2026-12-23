@@ -51,6 +51,22 @@ class SupportingDocumentDeleteSaveError(Exception):
     pass
 
 
+class RequestNotFoundError(Exception):
+    pass
+
+
+class RequestAccessError(Exception):
+    pass
+
+
+def _has_request_staff_access(db: Session, user_id: UUID) -> bool:
+    for role_name in ("Collection_Manager", "Administrator"):
+        assignment = auth_repo.get_latest_role_assignment(db, user_id, role_name)
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return True
+    return False
+
+
 def create_volunteer_request(
     db: Session,
     user_id: UUID,
@@ -109,6 +125,38 @@ def get_my_requests(db: Session, user_id: UUID) -> dict:
     return {
         "help_requests": repo.list_user_help_requests(db, user_id),
         "volunteer_requests": repo.list_user_volunteer_requests(db, user_id),
+    }
+
+
+def get_request_detail(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+) -> dict:
+    help_request = repo.get_help_request(db, request_id)
+    if help_request is not None:
+        if help_request.id_user_request != user_id and not _has_request_staff_access(
+            db, user_id
+        ):
+            raise RequestAccessError("Vous n'êtes pas autorisé à consulter cette demande.")
+        return {
+            "request_type": "help",
+            "request": help_request,
+            "documents": repo.list_supporting_documents(db, request_id),
+        }
+
+    volunteer_request = repo.get_volunteer_request(db, request_id)
+    if volunteer_request is None:
+        raise RequestNotFoundError("Demande introuvable.")
+    if volunteer_request.id_user_request != user_id and not _has_request_staff_access(
+        db, user_id
+    ):
+        raise RequestAccessError("Vous n'êtes pas autorisé à consulter cette demande.")
+
+    return {
+        "request_type": "volunteer",
+        "request": volunteer_request,
+        "documents": [],
     }
 
 
@@ -177,16 +225,7 @@ def download_supporting_document(
     if help_request is None:
         raise HelpRequestNotFoundError("Demande d'aide introuvable.")
 
-    is_owner = help_request.id_user_request == user_id
-    is_staff = False
-    if not is_owner:
-        for role_name in ("Collection_Manager", "Administrator"):
-            assignment = auth_repo.get_latest_role_assignment(db, user_id, role_name)
-            if assignment is not None and assignment.assignment_type == "assigned":
-                is_staff = True
-                break
-
-    if not is_owner and not is_staff:
+    if help_request.id_user_request != user_id and not _has_request_staff_access(db, user_id):
         raise SupportingDocumentAccessError(
             "Vous n'êtes pas autorisé à consulter ce justificatif."
         )

@@ -61,6 +61,25 @@ def list_user_volunteer_requests(
     return list(db.scalars(statement).all())
 
 
+def get_volunteer_request(
+    db: Session,
+    volunteer_request_id: UUID,
+) -> VolunteerRequest | None:
+    return db.get(VolunteerRequest, volunteer_request_id)
+
+
+def list_supporting_documents(
+    db: Session,
+    help_request_id: UUID,
+) -> list[SupportingDocument]:
+    statement = (
+        select(SupportingDocument)
+        .where(SupportingDocument.id_help_req == help_request_id)
+        .order_by(SupportingDocument.id_supp_doc)
+    )
+    return list(db.scalars(statement).all())
+
+
 def create_supporting_document(
     db: Session,
     data: dict,
