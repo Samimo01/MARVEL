@@ -105,6 +105,13 @@ def create_association_help_request(
     return _create_help_request(db, user_id, data, "association")
 
 
+def get_my_requests(db: Session, user_id: UUID) -> dict:
+    return {
+        "help_requests": repo.list_user_help_requests(db, user_id),
+        "volunteer_requests": repo.list_user_volunteer_requests(db, user_id),
+    }
+
+
 def upload_supporting_document(
     db: Session,
     help_request_id: UUID,

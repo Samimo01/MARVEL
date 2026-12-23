@@ -28,6 +28,35 @@ class VolunteerRequestResponse(BaseModel):
     id_user_request: UUID
 
 
+class MyHelpRequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id_help_req: UUID
+    nature_need: str | None
+    address: str | None
+    request_at: datetime
+    status: str
+    reply_at: datetime | None
+    reason: str | None
+    help_request_type: str | None
+    denomination: str | None
+    registration_number: str | None
+    representative_name: str | None
+    representative_role: str | None
+    public_support: str | None
+    number_of_people: int | None
+    household_composition: str | None
+    employment_status: str | None
+    income: Decimal | None
+    id_user_response: UUID | None
+    id_user_request: UUID | None
+
+
+class MyRequestsResponse(BaseModel):
+    help_requests: list[MyHelpRequestResponse]
+    volunteer_requests: list[VolunteerRequestResponse]
+
+
 class IndividualHelpRequestCreate(BaseModel):
     nature_need: str | None = None
     address: str | None = None

@@ -174,6 +174,76 @@ def test_submit_volunteer_request_requires_authentication(request_client):
     assert response.status_code == 401
 
 
+def test_get_my_requests_returns_only_authenticated_users_requests(request_client):
+    client, _ = request_client
+    _, user_token = register_user(client, "my-requests@example.com")
+    _, other_token = register_user(client, "other-my-requests@example.com")
+
+    volunteer_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"availability": "Week-ends", "skills": "Organisation"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    individual_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    association_response = client.post(
+        "/api/v1/requests/help/association",
+        json={"denomination": "Association Solidarité"},
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    other_request_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"availability": "En semaine"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    response = client.get(
+        "/api/v1/requests/me",
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert {item["id_help_req"] for item in body["help_requests"]} == {
+        individual_response.json()["id_help_req"],
+        association_response.json()["id_help_req"],
+    }
+    assert {item["help_request_type"] for item in body["help_requests"]} == {
+        "individual",
+        "association",
+    }
+    assert [item["id_volunt_req"] for item in body["volunteer_requests"]] == [
+        volunteer_response.json()["id_volunt_req"]
+    ]
+    assert other_request_response.json()["id_volunt_req"] not in {
+        item["id_volunt_req"] for item in body["volunteer_requests"]
+    }
+
+
+def test_get_my_requests_returns_empty_lists_when_user_has_no_requests(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "my-requests-empty@example.com")
+
+    response = client.get(
+        "/api/v1/requests/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"help_requests": [], "volunteer_requests": []}
+
+
+def test_get_my_requests_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.get("/api/v1/requests/me")
+
+    assert response.status_code == 401
+
+
 def test_submit_individual_help_request_for_authenticated_user(request_client):
     client, test_session = request_client
     user_id, token = register_user(client, "individual-help-request@example.com")

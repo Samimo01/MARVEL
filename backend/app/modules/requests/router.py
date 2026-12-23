@@ -16,6 +16,7 @@ from app.modules.requests.schemas import (
     AssociationHelpRequestResponse,
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
+    MyRequestsResponse,
     SupportingDocumentResponse,
     VolunteerRequestCreate,
     VolunteerRequestResponse,
@@ -26,6 +27,19 @@ router = APIRouter(prefix="/requests", tags=["Requests"])
 DbSession = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 MAX_SUPPORTING_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024
+
+
+@router.get(
+    "/me",
+    response_model=MyRequestsResponse,
+    summary="REQ-07 Consulter mes demandes",
+)
+def get_my_requests(
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Retourne les demandes d'aide et de bénévolat de l'utilisateur connecté."""
+    return service.get_my_requests(db, user.id_user)
 
 
 @router.post(

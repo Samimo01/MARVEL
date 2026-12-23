@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.requests.models import HelpRequest, SupportingDocument, VolunteerRequest
@@ -34,6 +35,30 @@ def get_help_request(
     help_request_id: UUID,
 ) -> HelpRequest | None:
     return db.get(HelpRequest, help_request_id)
+
+
+def list_user_help_requests(
+    db: Session,
+    user_id: UUID,
+) -> list[HelpRequest]:
+    statement = (
+        select(HelpRequest)
+        .where(HelpRequest.id_user_request == user_id)
+        .order_by(HelpRequest.request_at.desc())
+    )
+    return list(db.scalars(statement).all())
+
+
+def list_user_volunteer_requests(
+    db: Session,
+    user_id: UUID,
+) -> list[VolunteerRequest]:
+    statement = (
+        select(VolunteerRequest)
+        .where(VolunteerRequest.id_user_request == user_id)
+        .order_by(VolunteerRequest.request_at.desc())
+    )
+    return list(db.scalars(statement).all())
 
 
 def create_supporting_document(
