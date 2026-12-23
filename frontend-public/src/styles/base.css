@@ -1,5 +1,6 @@
 /* Reset léger et styles des balises HTML */
 @layer base {
+
   html,
   body,
   button,
@@ -7,6 +8,16 @@
   textarea,
   select {
     font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {

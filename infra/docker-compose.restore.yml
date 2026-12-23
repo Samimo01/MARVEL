@@ -1,0 +1,22 @@
+﻿services:
+  postgres-restore:
+    image: postgres:17-alpine
+    container_name: marvel-restore-local
+    restart: "no"
+    environment:
+      POSTGRES_DB: marvel_restore
+      POSTGRES_USER: restore_user
+      POSTGRES_PASSWORD: ${MARVEL_RESTORE_DB_PASSWORD:?Mot de passe local requis}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - marvel_restore_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restore_user -d marvel_restore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  marvel_restore_data:
+    name: marvel_restore_data

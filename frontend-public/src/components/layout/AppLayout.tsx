@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-
 import Footer from '@/components/layout/Footer.tsx'
 import Header, { type NavItem } from '@/components/layout/Header.tsx'
 import PageContainer from '@/components/layout/PageContainer.tsx'
@@ -12,9 +11,11 @@ type AppLayoutProps = {
   isAuthenticated?: boolean
   onLogout?: () => void
   logoutPending?: boolean
+  fullWidth?: boolean
+  showFooter?: boolean
+  overlayHeader?: boolean
 }
 
-/** Squelette commun des pages : en-tête, contenu, pied de page. Textes passés en props. */
 export default function AppLayout({
   title,
   navItems,
@@ -23,18 +24,26 @@ export default function AppLayout({
   isAuthenticated,
   onLogout,
   logoutPending,
+  fullWidth = false,
+  showFooter = true,
+  overlayHeader = false,
 }: AppLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
       <Header
         title={title}
         items={navItems}
         isAuthenticated={isAuthenticated}
         onLogout={onLogout}
         logoutPending={logoutPending}
+        overlay={overlayHeader}
       />
-      <PageContainer>{children}</PageContainer>
-      <Footer text={footerText} />
+
+      <PageContainer fullWidth={fullWidth}>
+        {children}
+      </PageContainer>
+
+      {showFooter && <Footer text={footerText} />}
     </div>
   )
 }

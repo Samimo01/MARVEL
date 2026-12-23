@@ -16,6 +16,7 @@ type HeaderProps = {
   isAuthenticated?: boolean
   onLogout?: () => void
   logoutPending?: boolean
+  overlay?: boolean
 }
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -31,16 +32,39 @@ export default function Header({
   isAuthenticated = false,
   onLogout,
   logoutPending = false,
+  overlay = false,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [showMoonIcon, setShowMoonIcon] = useState(false)
-  const toggleThemeIcon = () => setShowMoonIcon((showMoon) => !showMoon)
+
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      return localStorage.getItem('marvel-theme') === 'dark'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    const theme = isDark ? 'dark' : 'light'
+
+    document.documentElement.dataset.theme = theme
+
+    try {
+      localStorage.setItem('marvel-theme', theme)
+    } catch {
+      // Le thème reste fonctionnel même si le stockage est indisponible.
+    }
+  }, [isDark])
+
+  const toggleTheme = () => setIsDark((current) => !current)
 
   useEffect(() => {
     if (!menuOpen) return
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') setMenuOpen(false)
     }
+
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [menuOpen])
@@ -48,7 +72,11 @@ export default function Header({
   const vIndex = title.indexOf('V')
 
   return (
-    <header className="sticky top-0 z-40 px-3 py-3 sm:px-4 lg:px-6">
+    <header
+      className={`sticky top-0 z-40 px-3 py-3 sm:px-4 lg:px-6 ${
+        overlay ? '-mb-20' : ''
+      }`}
+    >
       <div className="mx-auto flex h-14 w-fit max-w-full items-center gap-5 rounded-full border border-foreground/10 bg-foreground/10 pl-5 pr-2 shadow-[0_4px_18px_rgba(0,0,0,.06)] ring-1 ring-inset ring-foreground/5 backdrop-blur-xl">
         <NavLink
           to="/"
@@ -77,10 +105,7 @@ export default function Header({
 
           <span aria-hidden="true" className="h-6 w-px bg-border/70" />
 
-          <HeaderUtilities
-            showMoon={showMoonIcon}
-            onToggleThemeIcon={toggleThemeIcon}
-          />
+          <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
           {isAuthenticated ? (
             <button
@@ -98,10 +123,8 @@ export default function Header({
         </div>
 
         <div className="ml-auto flex items-center gap-2 lg:hidden">
-          <HeaderUtilities
-            showMoon={showMoonIcon}
-            onToggleThemeIcon={toggleThemeIcon}
-          />
+          <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
+
           <button
             type="button"
             className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-foreground transition-colors duration-200 hover:bg-foreground/10 ${focusRing}`}

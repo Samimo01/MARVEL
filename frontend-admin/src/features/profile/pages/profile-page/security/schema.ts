@@ -2,22 +2,22 @@ import { z } from "zod";
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().trim().min(1, "Current password is required"),
+    currentPassword: z.string().trim().min(1, "Le mot de passe actuel est obligatoire"),
     newPassword: z
       .string()
       .trim()
-      .min(8, "Password must be at least 8 characters"),
+      .min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères"),
     confirmPassword: z
       .string()
       .trim()
-      .min(1, "Please confirm your new password"),
+      .min(1, "Veuillez confirmer le nouveau mot de passe"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "Les mots de passe ne correspondent pas",
     path: ["confirmPassword"],
   })
   .refine((data) => data.currentPassword !== data.newPassword, {
-    message: "New password must be different from current password",
+    message: "Le nouveau mot de passe doit être différent du mot de passe actuel",
     path: ["newPassword"],
   });
 
