@@ -1,0 +1,56 @@
+"""Modèles SQLAlchemy du module requests."""
+
+from datetime import datetime
+from uuid import UUID, uuid4
+
+from sqlalchemy import DateTime, ForeignKey, String, Uuid, func, text
+from sqlalchemy.dialects.postgresql import ENUM
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base
+
+request_status_type = ENUM(
+    "Submissive",
+    "In_progress",
+    "Incomplete",
+    "Accept",
+    "Refuse",
+    name="request_status",
+    create_type=False,
+)
+
+
+class VolunteerRequest(Base):
+    __tablename__ = "volunteer_requests"
+
+    id_volunt_req: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    availability: Mapped[str | None] = mapped_column(String)
+    skills: Mapped[str | None] = mapped_column(String)
+    motivations: Mapped[str | None] = mapped_column(String)
+    request_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    status: Mapped[str] = mapped_column(
+        request_status_type,
+        nullable=False,
+        default="Submissive",
+        server_default=text("'Submissive'::request_status"),
+    )
+    reply_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String)
+    id_user_response: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id_user"),
+    )
+    id_user_request: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id_user"),
+        nullable=False,
+    )
