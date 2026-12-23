@@ -80,6 +80,16 @@ def list_supporting_documents(
     return list(db.scalars(statement).all())
 
 
+def update_request_fields(
+    db: Session,
+    request: HelpRequest | VolunteerRequest,
+    data: dict,
+) -> None:
+    for key, value in data.items():
+        setattr(request, key, value)
+    db.flush()
+
+
 def create_supporting_document(
     db: Session,
     data: dict,

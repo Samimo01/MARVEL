@@ -17,6 +17,7 @@ from app.modules.requests.schemas import (
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
     MyRequestsResponse,
+    RequestComplement,
     RequestDetailResponse,
     SupportingDocumentResponse,
     VolunteerRequestCreate,
@@ -60,6 +61,35 @@ def get_request_detail(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except service.RequestAccessError as exc:
         raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+
+
+@router.put(
+    "/{request_id}/complement",
+    response_model=RequestDetailResponse,
+    summary="REQ-09 Fournir les compléments demandés",
+)
+def provide_request_complement(
+    request_id: UUID,
+    payload: RequestComplement,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Complète une demande appartenant à l'utilisateur et la resoumet."""
+    try:
+        return service.provide_request_complement(
+            db,
+            request_id,
+            user.id_user,
+            payload.model_dump(exclude_unset=True),
+        )
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestOwnershipError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.RequestStatusConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except service.InvalidRequestComplementError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
 
 @router.post(

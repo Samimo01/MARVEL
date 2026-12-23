@@ -59,6 +59,18 @@ class RequestAccessError(Exception):
     pass
 
 
+class RequestOwnershipError(Exception):
+    pass
+
+
+class RequestStatusConflictError(Exception):
+    pass
+
+
+class InvalidRequestComplementError(Exception):
+    pass
+
+
 def _has_request_staff_access(db: Session, user_id: UUID) -> bool:
     for role_name in ("Collection_Manager", "Administrator"):
         assignment = auth_repo.get_latest_role_assignment(db, user_id, role_name)
@@ -158,6 +170,78 @@ def get_request_detail(
         "request": volunteer_request,
         "documents": [],
     }
+
+
+def provide_request_complement(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+    data: dict,
+) -> dict:
+    help_request = repo.get_help_request(db, request_id)
+    request = help_request or repo.get_volunteer_request(db, request_id)
+    if request is None:
+        raise RequestNotFoundError("Demande introuvable.")
+    if request.id_user_request != user_id:
+        raise RequestOwnershipError("Vous n'êtes pas propriétaire de cette demande.")
+    if request.status != "Incomplete":
+        raise RequestStatusConflictError(
+            "Seule une demande incomplète peut recevoir des compléments."
+        )
+
+    if isinstance(request, VolunteerRequest):
+        allowed_fields = {"availability", "skills", "motivations"}
+    elif isinstance(request, HelpRequest):
+        help_request_type = (request.help_request_type or "").lower()
+        if help_request_type == "individual":
+            allowed_fields = {
+                "nature_need",
+                "address",
+                "number_of_people",
+                "household_composition",
+                "employment_status",
+                "income",
+            }
+        elif help_request_type == "association":
+            allowed_fields = {
+                "nature_need",
+                "address",
+                "denomination",
+                "registration_number",
+                "representative_name",
+                "representative_role",
+                "public_support",
+            }
+        else:
+            raise InvalidRequestComplementError(
+                "Le type de cette demande ne permet pas de déterminer les champs à compléter."
+            )
+    else:
+        raise InvalidRequestComplementError("Type de demande non pris en charge.")
+
+    unexpected_fields = data.keys() - allowed_fields
+    if unexpected_fields:
+        raise InvalidRequestComplementError(
+            "Les compléments fournis ne correspondent pas au type de cette demande."
+        )
+    if not data:
+        raise InvalidRequestComplementError("Fournissez au moins un complément.")
+
+    try:
+        repo.update_request_fields(
+            db,
+            request,
+            {
+                **data,
+                "status": "Submissive",
+            },
+        )
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    return get_request_detail(db, request_id, user_id)
 
 
 def upload_supporting_document(

@@ -360,6 +360,181 @@ def test_get_request_detail_requires_authentication(request_client):
     assert response.status_code == 401
 
 
+def test_provide_individual_help_request_complement_resubmits_request(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "complement-individual@example.com")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+    with test_session() as session:
+        help_request = session.get(HelpRequest, help_request_id)
+        help_request.status = "Incomplete"
+        session.commit()
+
+    response = client.put(
+        f"/api/v1/requests/{help_request_id}/complement",
+        json={"nature_need": "Aide alimentaire et produits d'hygiène", "income": 950},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request_type"] == "help"
+    assert body["request"]["status"] == "Submissive"
+    assert body["request"]["nature_need"] == "Aide alimentaire et produits d'hygiène"
+    assert float(body["request"]["income"]) == 950
+    with test_session() as session:
+        assert session.get(HelpRequest, help_request_id).status == "Submissive"
+
+
+def test_provide_association_help_request_complement_resubmits_request(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "complement-association@example.com")
+    create_response = client.post(
+        "/api/v1/requests/help/association",
+        json={"denomination": "Association Solidarité"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+    with test_session() as session:
+        help_request = session.get(HelpRequest, help_request_id)
+        help_request.status = "Incomplete"
+        session.commit()
+
+    response = client.put(
+        f"/api/v1/requests/{help_request_id}/complement",
+        json={"public_support": "Familles en situation de précarité"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["request"]["status"] == "Submissive"
+    assert (
+        response.json()["request"]["public_support"]
+        == "Familles en situation de précarité"
+    )
+
+
+def test_provide_volunteer_request_complement_resubmits_request(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "complement-volunteer@example.com")
+    create_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"availability": "Week-ends"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    volunteer_request_id = UUID(create_response.json()["id_volunt_req"])
+    with test_session() as session:
+        volunteer_request = session.get(VolunteerRequest, volunteer_request_id)
+        volunteer_request.status = "Incomplete"
+        session.commit()
+
+    response = client.put(
+        f"/api/v1/requests/{volunteer_request_id}/complement",
+        json={"skills": "Organisation, logistique"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request_type"] == "volunteer"
+    assert body["request"]["status"] == "Submissive"
+    assert body["request"]["skills"] == "Organisation, logistique"
+
+
+def test_provide_request_complement_rejects_non_owner(request_client):
+    client, test_session = request_client
+    _, owner_token = register_user(client, "complement-owner@example.com")
+    _, other_token = register_user(client, "complement-other@example.com")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+    with test_session() as session:
+        help_request = session.get(HelpRequest, help_request_id)
+        help_request.status = "Incomplete"
+        session.commit()
+
+    response = client.put(
+        f"/api/v1/requests/{help_request_id}/complement",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_provide_request_complement_requires_incomplete_status(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "complement-status@example.com")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(create_response.json()["id_help_req"])
+
+    response = client.put(
+        f"/api/v1/requests/{help_request_id}/complement",
+        json={"nature_need": "Aide alimentaire complétée"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_provide_request_complement_rejects_fields_for_wrong_request_type(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "complement-invalid-field@example.com")
+    create_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"availability": "Week-ends"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    volunteer_request_id = UUID(create_response.json()["id_volunt_req"])
+    with test_session() as session:
+        volunteer_request = session.get(VolunteerRequest, volunteer_request_id)
+        volunteer_request.status = "Incomplete"
+        session.commit()
+
+    response = client.put(
+        f"/api/v1/requests/{volunteer_request_id}/complement",
+        json={"income": 800},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 400
+
+
+def test_provide_request_complement_requires_at_least_one_field(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "complement-empty@example.com")
+
+    response = client.put(
+        f"/api/v1/requests/{uuid4()}/complement",
+        json={},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_provide_request_complement_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.put(
+        f"/api/v1/requests/{uuid4()}/complement",
+        json={"nature_need": "Aide alimentaire"},
+    )
+
+    assert response.status_code == 401
+
+
 def test_submit_individual_help_request_for_authenticated_user(request_client):
     client, test_session = request_client
     user_id, token = register_user(client, "individual-help-request@example.com")
