@@ -75,6 +75,26 @@ def register_user(client: TestClient) -> tuple[str, dict[str, str]]:
     return response.json()["id_user"], {"Authorization": f"Bearer {token}"}
 
 
+def create_notification(
+    test_session: sessionmaker[Session],
+    user_id: UUID,
+    *,
+    is_read: bool = False,
+) -> UUID:
+    notification_id = uuid4()
+    notification = Notification(
+        id_notif=notification_id,
+        id_user=user_id,
+        title="Test",
+        message="Notification de test",
+        is_read=is_read,
+    )
+    with test_session() as session:
+        session.add(notification)
+        session.commit()
+    return notification_id
+
+
 def test_get_my_notifications_filters_and_paginates(
     notification_client: tuple[TestClient, sessionmaker[Session]],
 ):
@@ -132,5 +152,177 @@ def test_get_my_notifications_requires_authentication(
     client, _ = notification_client
 
     response = client.get("/api/v1/notifications/me")
+
+    assert response.status_code == 401
+
+
+def test_get_my_unread_notification_count_is_scoped_to_authenticated_user(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    other_user_id, _ = register_user(client)
+
+    create_notification(test_session, UUID(user_id))
+    create_notification(test_session, UUID(user_id))
+    create_notification(test_session, UUID(user_id), is_read=True)
+    create_notification(test_session, UUID(other_user_id))
+
+    response = client.get(
+        "/api/v1/notifications/me/unread-count",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"unread_count": 2}
+
+
+def test_mark_notification_as_read_updates_only_owned_notification(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    notification_id = create_notification(test_session, UUID(user_id))
+
+    response = client.patch(
+        f"/api/v1/notifications/{notification_id}/read",
+        headers=headers,
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["id_notif"] == str(notification_id)
+    assert response.json()["is_read"] is True
+    assert response.json()["updated_at"]
+    with test_session() as session:
+        saved_notification = session.get(Notification, notification_id)
+        assert saved_notification.is_read is True
+
+
+def test_mark_notification_as_read_returns_403_for_another_user(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    owner_id, _ = register_user(client)
+    _, other_user_headers = register_user(client)
+    notification_id = create_notification(test_session, UUID(owner_id))
+
+    response = client.patch(
+        f"/api/v1/notifications/{notification_id}/read",
+        headers=other_user_headers,
+    )
+
+    assert response.status_code == 403
+
+
+def test_mark_notification_as_read_returns_404_when_missing(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, _ = notification_client
+    _, headers = register_user(client)
+
+    response = client.patch(
+        f"/api/v1/notifications/{uuid4()}/read",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_mark_all_my_notifications_as_read_preserves_other_users_notifications(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    other_user_id, _ = register_user(client)
+    unread_ids = [
+        create_notification(test_session, UUID(user_id)),
+        create_notification(test_session, UUID(user_id)),
+    ]
+    read_id = create_notification(test_session, UUID(user_id), is_read=True)
+    other_user_notification_id = create_notification(
+        test_session,
+        UUID(other_user_id),
+    )
+
+    response = client.patch(
+        "/api/v1/notifications/me/read-all",
+        headers=headers,
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"updated_count": 2}
+    with test_session() as session:
+        assert all(
+            session.get(Notification, notification_id).is_read
+            for notification_id in unread_ids
+        )
+        assert session.get(Notification, read_id).is_read is True
+        assert session.get(Notification, other_user_notification_id).is_read is False
+
+
+def test_delete_my_notification_removes_only_owned_notification(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    notification_id = create_notification(test_session, UUID(user_id))
+
+    response = client.delete(
+        f"/api/v1/notifications/{notification_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+    with test_session() as session:
+        assert session.get(Notification, notification_id) is None
+
+
+def test_delete_notification_returns_403_for_another_user(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, test_session = notification_client
+    owner_id, _ = register_user(client)
+    _, other_user_headers = register_user(client)
+    notification_id = create_notification(test_session, UUID(owner_id))
+
+    response = client.delete(
+        f"/api/v1/notifications/{notification_id}",
+        headers=other_user_headers,
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_notification_returns_404_when_missing(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    client, _ = notification_client
+    _, headers = register_user(client)
+
+    response = client.delete(
+        f"/api/v1/notifications/{uuid4()}",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/api/v1/notifications/me/unread-count"),
+        ("PATCH", f"/api/v1/notifications/{uuid4()}/read"),
+        ("PATCH", "/api/v1/notifications/me/read-all"),
+        ("DELETE", f"/api/v1/notifications/{uuid4()}"),
+    ],
+)
+def test_notification_management_endpoints_require_authentication(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+    method: str,
+    path: str,
+):
+    client, _ = notification_client
+
+    response = client.request(method, path)
 
     assert response.status_code == 401

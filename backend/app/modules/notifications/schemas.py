@@ -24,3 +24,11 @@ class NotificationPageResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+class NotificationUnreadCountResponse(BaseModel):
+    unread_count: int
+
+
+class NotificationReadAllResponse(BaseModel):
+    updated_count: int
