@@ -1,5 +1,6 @@
 """Logique métier du module requests."""
 
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -71,12 +72,56 @@ class InvalidRequestComplementError(Exception):
     pass
 
 
+class InvalidRequestFiltersError(Exception):
+    pass
+
+
 def _has_request_staff_access(db: Session, user_id: UUID) -> bool:
     for role_name in ("Collection_Manager", "Administrator"):
         assignment = auth_repo.get_latest_role_assignment(db, user_id, role_name)
         if assignment is not None and assignment.assignment_type == "assigned":
             return True
     return False
+
+
+def list_processing_requests(
+    db: Session,
+    user_id: UUID,
+    *,
+    request_type: str | None,
+    request_status: str | None,
+    date_from: datetime | None,
+    date_to: datetime | None,
+    requester_id: UUID | None,
+    page: int,
+    page_size: int,
+) -> dict:
+    if not _has_request_staff_access(db, user_id):
+        raise RequestAccessError("Réservé au Responsable collecte ou à l'Administrateur.")
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise InvalidRequestFiltersError(
+            "La date de début doit précéder ou être égale à la date de fin."
+        )
+
+    items, total = repo.list_processing_requests(
+        db,
+        request_type=request_type,
+        request_status=request_status,
+        date_from=date_from,
+        date_to=date_to,
+        requester_id=requester_id,
+        limit=page_size,
+        offset=(page - 1) * page_size,
+    )
+    return {
+        "items": [
+            {"request_type": request_type, "request": request}
+            for request_type, request in items
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
 
 
 def create_volunteer_request(

@@ -988,3 +988,166 @@ def test_delete_help_request_document_restores_file_if_database_delete_fails(
             SupportingDocument,
             (help_request_id, UUID(document["id_supp_doc"])),
         ) is not None
+
+
+@pytest.mark.parametrize("role_name", ["Collection_Manager", "Administrator"])
+def test_list_requests_returns_paginated_mixed_request_types(request_client, role_name):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        f"processing-list-{role_name.lower()}@example.com",
+    )
+    staff_id, staff_token = register_user(
+        client,
+        f"processing-staff-{role_name.lower()}@example.com",
+    )
+    assign_role(test_session, staff_id, role_name)
+
+    volunteer_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"skills": "Logistique"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    individual_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    association_response = client.post(
+        "/api/v1/requests/help/association",
+        json={"denomination": "Association Solidarité"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    assert volunteer_response.status_code == 201
+    assert individual_response.status_code == 201
+    assert association_response.status_code == 201
+
+    first_page = client.get(
+        "/api/v1/requests",
+        params={"page": 1, "page_size": 2},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    second_page = client.get(
+        "/api/v1/requests",
+        params={"page": 2, "page_size": 2},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert first_page.status_code == 200, first_page.text
+    assert second_page.status_code == 200, second_page.text
+    first_body = first_page.json()
+    second_body = second_page.json()
+    assert first_body["total"] == 3
+    assert first_body["page"] == 1
+    assert first_body["page_size"] == 2
+    assert len(first_body["items"]) == 2
+    assert len(second_body["items"]) == 1
+    assert {
+        item["request_type"]
+        for item in first_body["items"] + second_body["items"]
+    } == {"individual", "association", "volunteer"}
+    assert all(
+        item["request"]["id_user_request"] == str(requester_id)
+        for item in first_body["items"] + second_body["items"]
+    )
+
+
+def test_list_requests_applies_type_status_date_and_requester_filters(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        "processing-filters-requester@example.com",
+    )
+    other_requester_id, other_token = register_user(
+        client,
+        "processing-filters-other@example.com",
+    )
+    staff_id, staff_token = register_user(client, "processing-filters-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+
+    matching_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    other_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"skills": "Logistique"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+    matching_id = UUID(matching_response.json()["id_help_req"])
+    other_id = UUID(other_response.json()["id_volunt_req"])
+    with test_session() as session:
+        session.get(HelpRequest, matching_id).status = "Incomplete"
+        session.get(VolunteerRequest, other_id).status = "Incomplete"
+        session.commit()
+
+    response = client.get(
+        "/api/v1/requests",
+        params={
+            "type": "individual",
+            "status": "Incomplete",
+            "date_from": "2000-01-01T00:00:00",
+            "date_to": "2999-12-31T23:59:59",
+            "requester_id": str(requester_id),
+        },
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["total"] == 1
+    assert body["items"][0]["request_type"] == "individual"
+    assert body["items"][0]["request"]["id_help_req"] == str(matching_id)
+
+    other_requester_response = client.get(
+        "/api/v1/requests",
+        params={"requester_id": str(other_requester_id)},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    assert other_requester_response.status_code == 200
+    assert [
+        item["request"]["id_volunt_req"]
+        for item in other_requester_response.json()["items"]
+    ] == [str(other_id)]
+
+
+def test_list_requests_rejects_non_staff_and_requires_authentication(request_client):
+    client, _ = request_client
+    _, regular_user_token = register_user(client, "processing-non-staff@example.com")
+
+    client.cookies.delete(ACCESS_TOKEN_COOKIE)
+    unauthenticated_response = client.get("/api/v1/requests")
+    forbidden_response = client.get(
+        "/api/v1/requests",
+        headers={"Authorization": f"Bearer {regular_user_token}"},
+    )
+
+    assert unauthenticated_response.status_code == 401
+    assert forbidden_response.status_code == 403
+
+
+def test_list_requests_rejects_invalid_filters_and_pagination(request_client):
+    client, test_session = request_client
+    staff_id, staff_token = register_user(
+        client,
+        "processing-invalid-filters@example.com",
+    )
+    assign_role(test_session, staff_id, "Collection_Manager")
+
+    invalid_dates = client.get(
+        "/api/v1/requests",
+        params={
+            "date_from": "2026-12-31T00:00:00",
+            "date_to": "2026-01-01T00:00:00",
+        },
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    invalid_page_size = client.get(
+        "/api/v1/requests",
+        params={"page_size": 101},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert invalid_dates.status_code == 422
+    assert invalid_page_size.status_code == 422

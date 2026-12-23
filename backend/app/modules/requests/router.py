@@ -1,10 +1,20 @@
 """Routes REST du module requests."""
 
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -17,6 +27,7 @@ from app.modules.requests.schemas import (
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
     MyRequestsResponse,
+    ProcessingRequestListResponse,
     RequestComplement,
     RequestDetailResponse,
     SupportingDocumentResponse,
@@ -29,6 +40,47 @@ router = APIRouter(prefix="/requests", tags=["Requests"])
 DbSession = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 MAX_SUPPORTING_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024
+
+
+@router.get(
+    "",
+    response_model=ProcessingRequestListResponse,
+    summary="REQ-10 Lister les demandes à traiter",
+)
+def list_processing_requests(
+    db: DbSession,
+    user: CurrentUser,
+    request_type: Annotated[
+        Literal["individual", "association", "volunteer"] | None,
+        Query(alias="type"),
+    ] = None,
+    request_status: Annotated[
+        Literal["Submissive", "In_progress", "Incomplete", "Accept", "Refuse"] | None,
+        Query(alias="status"),
+    ] = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    requester_id: UUID | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    """Liste les demandes paginées accessibles au personnel de collecte."""
+    try:
+        return service.list_processing_requests(
+            db,
+            user.id_user,
+            request_type=request_type,
+            request_status=request_status,
+            date_from=date_from,
+            date_to=date_to,
+            requester_id=requester_id,
+            page=page,
+            page_size=page_size,
+        )
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.InvalidRequestFiltersError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
 @router.get(

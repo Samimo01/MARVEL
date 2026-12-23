@@ -58,6 +58,18 @@ class MyRequestsResponse(BaseModel):
     volunteer_requests: list[VolunteerRequestResponse]
 
 
+class ProcessingRequestListItem(BaseModel):
+    request_type: str
+    request: MyHelpRequestResponse | VolunteerRequestResponse
+
+
+class ProcessingRequestListResponse(BaseModel):
+    items: list[ProcessingRequestListItem]
+    total: int
+    page: int
+    page_size: int
+
+
 class SupportingDocumentSummary(BaseModel):
     id_supp_doc: UUID
     title: str | None
