@@ -39,6 +39,18 @@ class SupportingDocumentDownloadError(Exception):
     pass
 
 
+class InvalidSupportingDocumentStatusError(Exception):
+    pass
+
+
+class SupportingDocumentDeleteError(Exception):
+    pass
+
+
+class SupportingDocumentDeleteSaveError(Exception):
+    pass
+
+
 def create_volunteer_request(
     db: Session,
     user_id: UUID,
@@ -186,3 +198,62 @@ def download_supporting_document(
         ) from exc
 
     return document, bytes(file_bytes)
+
+
+def delete_supporting_document(
+    db: Session,
+    help_request_id: UUID,
+    document_id: UUID,
+    user_id: UUID,
+) -> None:
+    help_request = repo.get_help_request(db, help_request_id)
+    if help_request is None:
+        raise HelpRequestNotFoundError("Demande d'aide introuvable.")
+    if help_request.id_user_request != user_id:
+        raise HelpRequestOwnershipError("Vous n'êtes pas propriétaire de cette demande.")
+
+    document = repo.get_supporting_document(db, help_request_id, document_id)
+    if document is None:
+        raise SupportingDocumentNotFoundError("Justificatif introuvable.")
+    if help_request.status not in ("Submissive", "Incomplete"):
+        raise InvalidSupportingDocumentStatusError(
+            "Un justificatif ne peut être supprimé que si la demande est soumise ou incomplète."
+        )
+
+    storage_path = document.document_url
+    storage = supabase_admin.storage.from_(SUPPORTING_DOCUMENTS_BUCKET)
+    try:
+        file_bytes = bytes(storage.download(storage_path))
+    except Exception as exc:
+        raise SupportingDocumentDownloadError(
+            "Impossible de récupérer le justificatif avant sa suppression."
+        ) from exc
+
+    try:
+        storage.remove([storage_path])
+    except Exception as exc:
+        raise SupportingDocumentDeleteError(
+            "Échec de la suppression du justificatif dans le stockage."
+        ) from exc
+
+    try:
+        repo.delete_supporting_document(db, document)
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        try:
+            storage.upload(
+                path=storage_path,
+                file=file_bytes,
+                file_options={
+                    "content-type": "application/pdf",
+                    "upsert": "true",
+                },
+            )
+        except Exception as restore_exc:
+            raise SupportingDocumentDeleteSaveError(
+                "La suppression en base a échoué et le fichier n'a pas pu être restauré."
+            ) from restore_exc
+        raise SupportingDocumentDeleteSaveError(
+            "La suppression en base a échoué ; le fichier a été restauré."
+        ) from exc

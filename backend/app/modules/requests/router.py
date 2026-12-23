@@ -187,3 +187,41 @@ def download_help_request_document(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.delete(
+    "/{id_help_req}/documents/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="REQ-06 Supprimer un justificatif",
+)
+def delete_help_request_document(
+    id_help_req: UUID,
+    document_id: UUID,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Supprime un justificatif de sa demande si son statut le permet."""
+    try:
+        service.delete_supporting_document(
+            db,
+            id_help_req,
+            document_id,
+            user.id_user,
+        )
+    except service.HelpRequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.HelpRequestOwnershipError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.SupportingDocumentNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.InvalidSupportingDocumentStatusError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except service.SupportingDocumentDownloadError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    except service.SupportingDocumentDeleteError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    except service.SupportingDocumentDeleteSaveError as exc:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, str(exc)) from exc
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

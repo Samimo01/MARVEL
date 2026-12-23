@@ -52,3 +52,11 @@ def get_supporting_document(
     document_id: UUID,
 ) -> SupportingDocument | None:
     return db.get(SupportingDocument, (help_request_id, document_id))
+
+
+def delete_supporting_document(
+    db: Session,
+    document: SupportingDocument,
+) -> None:
+    db.delete(document)
+    db.flush()

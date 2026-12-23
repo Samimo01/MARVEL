@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import String, create_engine
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -491,3 +492,138 @@ def test_download_help_request_document_requires_authentication(request_client):
     )
 
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("request_status", ["Submissive", "Incomplete"])
+def test_delete_help_request_document_for_owner_when_request_allows_it(
+    request_client,
+    request_status,
+):
+    client, test_session = request_client
+    _, token = register_user(
+        client,
+        f"document-delete-{request_status.lower()}@example.com",
+    )
+    help_request_id, document = create_uploaded_document(client, token)
+    with test_session() as session:
+        help_request = session.get(HelpRequest, help_request_id)
+        help_request.status = request_status
+        session.commit()
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        supabase.storage.from_.return_value.download.return_value = b"%PDF-1.7\nrestore"
+        response = client.delete(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 204
+    supabase.storage.from_.return_value.remove.assert_called_once_with(
+        [document["document_url"]]
+    )
+    with test_session() as session:
+        assert session.get(
+            SupportingDocument,
+            (help_request_id, UUID(document["id_supp_doc"])),
+        ) is None
+
+
+def test_delete_help_request_document_rejects_non_owner(request_client):
+    client, _ = request_client
+    _, owner_token = register_user(client, "document-delete-owner@example.com")
+    _, other_token = register_user(client, "document-delete-other@example.com")
+    help_request_id, document = create_uploaded_document(client, owner_token)
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.delete(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {other_token}"},
+        )
+
+    assert response.status_code == 403
+    supabase.storage.from_.assert_not_called()
+
+
+def test_delete_help_request_document_rejects_accepted_request(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "document-delete-accepted@example.com")
+    help_request_id, document = create_uploaded_document(client, token)
+    with test_session() as session:
+        help_request = session.get(HelpRequest, help_request_id)
+        help_request.status = "Accept"
+        session.commit()
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.delete(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 409
+    supabase.storage.from_.assert_not_called()
+
+
+def test_delete_help_request_document_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.delete(
+        f"/api/v1/requests/{uuid4()}/documents/{uuid4()}",
+    )
+
+    assert response.status_code == 401
+
+
+def test_delete_help_request_document_returns_404_for_unknown_document(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "document-delete-missing@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(request_response.json()["id_help_req"])
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.delete(
+            f"/api/v1/requests/{help_request_id}/documents/{uuid4()}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 404
+    supabase.storage.from_.assert_not_called()
+
+
+def test_delete_help_request_document_restores_file_if_database_delete_fails(
+    request_client,
+):
+    client, test_session = request_client
+    _, token = register_user(client, "document-delete-db-failure@example.com")
+    help_request_id, document = create_uploaded_document(client, token)
+    pdf_bytes = b"%PDF-1.7\nrestore after database failure"
+
+    with (
+        patch("app.modules.requests.service.supabase_admin") as supabase,
+        patch(
+            "app.modules.requests.service.repo.delete_supporting_document",
+            side_effect=SQLAlchemyError("database failure"),
+        ),
+    ):
+        storage = supabase.storage.from_.return_value
+        storage.download.return_value = pdf_bytes
+        response = client.delete(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 500
+    storage.remove.assert_called_once_with([document["document_url"]])
+    storage.upload.assert_called_once_with(
+        path=document["document_url"],
+        file=pdf_bytes,
+        file_options={"content-type": "application/pdf", "upsert": "true"},
+    )
+    with test_session() as session:
+        assert session.get(
+            SupportingDocument,
+            (help_request_id, UUID(document["id_supp_doc"])),
+        ) is not None
