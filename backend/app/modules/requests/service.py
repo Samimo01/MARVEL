@@ -1,6 +1,6 @@
 """Logique métier du module requests."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -225,9 +225,7 @@ def review_request(
     if not _has_request_staff_access(db, user_id):
         raise RequestAccessError("Réservé au Responsable collecte ou à l'Administrateur.")
 
-    request = repo.get_help_request(db, request_id)
-    if request is None:
-        request = repo.get_volunteer_request(db, request_id)
+    request = repo.get_processing_request_for_update(db, request_id)
     if request is None:
         raise RequestNotFoundError("Demande introuvable.")
     if request.status != "Submissive":
@@ -250,6 +248,123 @@ def review_request(
         raise
 
     return get_request_detail(db, request_id, user_id)
+
+
+def _process_request_decision(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+    *,
+    status: str,
+    reason: str | None,
+) -> dict:
+    if not _has_request_staff_access(db, user_id):
+        raise RequestAccessError("Réservé au Responsable collecte ou à l'Administrateur.")
+
+    request = repo.get_processing_request_for_update(db, request_id)
+    if request is None:
+        raise RequestNotFoundError("Demande introuvable.")
+    if request.status != "In_progress":
+        raise RequestStatusConflictError(
+            "Seule une demande en cours peut recevoir cette décision."
+        )
+    if request.id_user_request is None:
+        raise RequestStatusConflictError(
+            "La demande ne possède pas de demandeur à notifier."
+        )
+
+    now = datetime.now(UTC)
+    is_volunteer_request = isinstance(request, VolunteerRequest)
+    request_subject = "de bénévolat" if is_volunteer_request else "d'aide"
+    if status == "Accept":
+        notification_title = "Demande acceptée"
+        notification_message = f"Votre demande {request_subject} a été acceptée."
+    elif status == "Refuse":
+        notification_title = "Demande refusée"
+        notification_message = (
+            f"Votre demande {request_subject} a été refusée. Motif : {reason}"
+        )
+    else:
+        notification_title = "Complément demandé"
+        notification_message = (
+            f"Un complément est demandé pour votre demande {request_subject}. "
+            f"Motif : {reason}"
+        )
+
+    try:
+        if status == "Accept":
+            if isinstance(request, HelpRequest):
+                repo.create_beneficiary_file(db, request.id_help_req)
+            else:
+                repo.ensure_beneficiary_role(db, request.id_user_request)
+
+        repo.update_request_fields(
+            db,
+            request,
+            {
+                "status": status,
+                "reason": reason,
+                "reply_at": now,
+                "id_user_response": user_id,
+            },
+        )
+        repo.create_notification(
+            db,
+            {
+                "title": notification_title,
+                "message": notification_message,
+                "sent_at": now,
+                "entity_type": "request",
+                "entity_id": request_id,
+                "id_user": request.id_user_request,
+            },
+        )
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    return get_request_detail(db, request_id, user_id)
+
+
+def approve_request(db: Session, request_id: UUID, user_id: UUID) -> dict:
+    return _process_request_decision(
+        db,
+        request_id,
+        user_id,
+        status="Accept",
+        reason=None,
+    )
+
+
+def reject_request(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+    reason: str,
+) -> dict:
+    return _process_request_decision(
+        db,
+        request_id,
+        user_id,
+        status="Refuse",
+        reason=reason,
+    )
+
+
+def request_complement(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+    reason: str,
+) -> dict:
+    return _process_request_decision(
+        db,
+        request_id,
+        user_id,
+        status="Incomplete",
+        reason=reason,
+    )
 
 
 def provide_request_complement(

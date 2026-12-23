@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class VolunteerRequestCreate(BaseModel):
@@ -118,6 +118,20 @@ class RequestComplement(BaseModel):
         if not self.model_fields_set:
             raise ValueError("Fournissez au moins un complément.")
         return self
+
+
+class RequestReason(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str = Field(min_length=1)
+
+    @field_validator("reason")
+    @classmethod
+    def require_non_blank_reason(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Le motif est obligatoire.")
+        return value
 
 
 class IndividualHelpRequestCreate(BaseModel):

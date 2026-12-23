@@ -1,12 +1,19 @@
 """Accès à la base de données du module requests."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modules.requests.models import HelpRequest, SupportingDocument, VolunteerRequest
+from app.modules.auth.models import Role, RoleAssignment
+from app.modules.requests.models import (
+    BeneficiaryFile,
+    HelpRequest,
+    Notification,
+    SupportingDocument,
+    VolunteerRequest,
+)
 
 
 def create_volunteer_request(
@@ -36,6 +43,27 @@ def get_help_request(
     help_request_id: UUID,
 ) -> HelpRequest | None:
     return db.get(HelpRequest, help_request_id)
+
+
+def get_processing_request_for_update(
+    db: Session,
+    request_id: UUID,
+) -> HelpRequest | VolunteerRequest | None:
+    help_request = db.scalar(
+        select(HelpRequest)
+        .where(HelpRequest.id_help_req == request_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if help_request is not None:
+        return help_request
+
+    return db.scalar(
+        select(VolunteerRequest)
+        .where(VolunteerRequest.id_volunt_req == request_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
 
 
 def list_user_help_requests(
@@ -174,6 +202,53 @@ def update_request_fields(
     for key, value in data.items():
         setattr(request, key, value)
     db.flush()
+
+
+def create_beneficiary_file(db: Session, help_request_id: UUID) -> BeneficiaryFile:
+    beneficiary_file = BeneficiaryFile(id_help_req=help_request_id)
+    db.add(beneficiary_file)
+    db.flush()
+    return beneficiary_file
+
+
+def ensure_beneficiary_role(db: Session, user_id: UUID) -> None:
+    role = db.scalar(select(Role).where(Role.role_name == "Beneficiary"))
+    if role is None:
+        role = Role(role_name="Beneficiary")
+        db.add(role)
+        db.flush()
+
+    assignment = db.scalar(
+        select(RoleAssignment)
+        .where(
+            RoleAssignment.id_user == user_id,
+            RoleAssignment.id_role == role.id_role,
+        )
+        .order_by(
+            RoleAssignment.created_at.desc(),
+            RoleAssignment.id_role_assignment.desc(),
+        )
+        .limit(1)
+    )
+    if assignment is not None and assignment.assignment_type == "assigned":
+        return
+
+    db.add(
+        RoleAssignment(
+            id_user=user_id,
+            id_role=role.id_role,
+            assignment_type="assigned",
+            created_at=datetime.now(UTC),
+        )
+    )
+    db.flush()
+
+
+def create_notification(db: Session, data: dict) -> Notification:
+    notification = Notification(**data)
+    db.add(notification)
+    db.flush()
+    return notification
 
 
 def create_supporting_document(

@@ -30,6 +30,7 @@ from app.modules.requests.schemas import (
     ProcessingRequestListResponse,
     RequestComplement,
     RequestDetailResponse,
+    RequestReason,
     SupportingDocumentResponse,
     VolunteerRequestCreate,
     VolunteerRequestResponse,
@@ -128,6 +129,81 @@ def review_request(
     """Prend en charge une demande soumise et l'affecte au membre du personnel."""
     try:
         return service.review_request(db, request_id, user.id_user)
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.RequestStatusConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post(
+    "/{request_id}/approve",
+    response_model=RequestDetailResponse,
+    summary="REQ-12 Valider une demande",
+)
+def approve_request(
+    request_id: UUID,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Valide une demande en cours et notifie son demandeur."""
+    try:
+        return service.approve_request(db, request_id, user.id_user)
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.RequestStatusConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post(
+    "/{request_id}/reject",
+    response_model=RequestDetailResponse,
+    summary="REQ-13 Refuser une demande",
+)
+def reject_request(
+    request_id: UUID,
+    payload: RequestReason,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Refuse une demande en cours et notifie son demandeur du motif."""
+    try:
+        return service.reject_request(
+            db,
+            request_id,
+            user.id_user,
+            payload.reason,
+        )
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.RequestStatusConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post(
+    "/{request_id}/request-complement",
+    response_model=RequestDetailResponse,
+    summary="REQ-14 Demander un complément",
+)
+def request_request_complement(
+    request_id: UUID,
+    payload: RequestReason,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Demande un complément à l'utilisateur et enregistre le motif."""
+    try:
+        return service.request_complement(
+            db,
+            request_id,
+            user.id_user,
+            payload.reason,
+        )
     except service.RequestNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except service.RequestAccessError as exc:

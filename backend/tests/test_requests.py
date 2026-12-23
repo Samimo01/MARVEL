@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import String, create_engine
+from sqlalchemy import String, create_engine, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -16,7 +16,13 @@ from app.database import Base, get_db
 from app.main import app
 from app.modules.auth.cookies import ACCESS_TOKEN_COOKIE
 from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
-from app.modules.requests.models import HelpRequest, SupportingDocument, VolunteerRequest
+from app.modules.requests.models import (
+    BeneficiaryFile,
+    HelpRequest,
+    Notification,
+    SupportingDocument,
+    VolunteerRequest,
+)
 
 
 @pytest.fixture()
@@ -35,6 +41,8 @@ def request_client(
     monkeypatch.setattr(VolunteerRequest.__table__.c.status, "server_default", None)
     monkeypatch.setattr(HelpRequest.__table__.c.status, "type", String())
     monkeypatch.setattr(HelpRequest.__table__.c.status, "server_default", None)
+    monkeypatch.setattr(BeneficiaryFile.__table__.c.status, "type", String())
+    monkeypatch.setattr(BeneficiaryFile.__table__.c.status, "server_default", None)
 
     engine = create_engine(
         "sqlite://",
@@ -47,8 +55,10 @@ def request_client(
         RoleAssignment.__table__,
         RevokedToken.__table__,
         RefreshToken.__table__,
+        Notification.__table__,
         VolunteerRequest.__table__,
         HelpRequest.__table__,
+        BeneficiaryFile.__table__,
         SupportingDocument.__table__,
     ]
     Base.metadata.create_all(engine, tables=request_tables)
@@ -1264,3 +1274,279 @@ def test_review_request_returns_404_when_request_is_missing(request_client):
     )
 
     assert response.status_code == 404
+
+
+def test_approve_help_request_creates_beneficiary_file_and_notification(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        "approve-help-requester@example.com",
+    )
+    staff_id, staff_token = register_user(client, "approve-help-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_help_req"])
+    review_response = client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    assert review_response.status_code == 200, review_response.text
+
+    response = client.post(
+        f"/api/v1/requests/{request_id}/approve",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["request"]["status"] == "Accept"
+    assert response.json()["request"]["id_user_response"] == str(staff_id)
+    assert response.json()["request"]["reply_at"]
+    with test_session() as session:
+        beneficiary_files = session.scalars(
+            select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
+        ).all()
+        notification = session.scalar(
+            select(Notification).where(
+                Notification.id_user == requester_id,
+                Notification.entity_id == request_id,
+            )
+        )
+        assert len(beneficiary_files) == 1
+        assert beneficiary_files[0].status == "activated"
+        assert notification is not None
+        assert notification.title == "Demande acceptée"
+        assert notification.entity_type == "request"
+        assert notification.is_read is False
+        assert "a été acceptée" in notification.message
+
+
+def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        "approve-volunteer-requester@example.com",
+    )
+    staff_id, staff_token = register_user(client, "approve-volunteer-staff@example.com")
+    assign_role(test_session, staff_id, "Administrator")
+    create_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"skills": "Logistique"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_volunt_req"])
+    review_response = client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    assert review_response.status_code == 200, review_response.text
+
+    response = client.post(
+        f"/api/v1/requests/{request_id}/approve",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["request"]["status"] == "Accept"
+    with test_session() as session:
+        beneficiary_role = session.scalar(
+            select(Role).where(Role.role_name == "Beneficiary")
+        )
+        beneficiary_assignment = session.scalar(
+            select(RoleAssignment).where(
+                RoleAssignment.id_user == requester_id,
+                RoleAssignment.id_role == beneficiary_role.id_role,
+            )
+        )
+        notification = session.scalar(
+            select(Notification).where(
+                Notification.id_user == requester_id,
+                Notification.entity_id == request_id,
+            )
+        )
+        assert beneficiary_assignment is not None
+        assert beneficiary_assignment.assignment_type == "assigned"
+        assert notification is not None
+        assert "bénévolat" in notification.message
+        assert session.scalar(
+            select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
+        ) is None
+
+
+def test_reject_request_stores_reason_and_notifies_requester(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        "reject-requester@example.com",
+    )
+    staff_id, staff_token = register_user(client, "reject-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_help_req"])
+    client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    response = client.post(
+        f"/api/v1/requests/{request_id}/reject",
+        json={"reason": "  Les justificatifs sont insuffisants.  "},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request"]["status"] == "Refuse"
+    assert body["request"]["reason"] == "Les justificatifs sont insuffisants."
+    assert body["request"]["id_user_response"] == str(staff_id)
+    assert body["request"]["reply_at"]
+    with test_session() as session:
+        notification = session.scalar(
+            select(Notification).where(
+                Notification.id_user == requester_id,
+                Notification.entity_id == request_id,
+            )
+        )
+        assert notification is not None
+        assert notification.title == "Demande refusée"
+        assert "Les justificatifs sont insuffisants." in notification.message
+
+
+def test_request_complement_sets_incomplete_reason_and_notifies(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(
+        client,
+        "request-complement-requester@example.com",
+    )
+    staff_id, staff_token = register_user(
+        client,
+        "request-complement-staff@example.com",
+    )
+    assign_role(test_session, staff_id, "Administrator")
+    create_response = client.post(
+        "/api/v1/requests/volunteer",
+        json={"skills": "Logistique"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_volunt_req"])
+    client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    response = client.post(
+        f"/api/v1/requests/{request_id}/request-complement",
+        json={"reason": "Merci de préciser vos disponibilités."},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request"]["status"] == "Incomplete"
+    assert body["request"]["reason"] == "Merci de préciser vos disponibilités."
+    with test_session() as session:
+        notification = session.scalar(
+            select(Notification).where(
+                Notification.id_user == requester_id,
+                Notification.entity_id == request_id,
+            )
+        )
+        assert notification is not None
+        assert notification.title == "Complément demandé"
+        assert "préciser vos disponibilités" in notification.message
+        assert notification.is_read is False
+
+
+@pytest.mark.parametrize("action", ["reject", "request-complement"])
+def test_request_decisions_require_a_non_blank_reason(request_client, action):
+    client, test_session = request_client
+    staff_id, staff_token = register_user(
+        client,
+        f"decision-reason-{action}@example.com",
+    )
+    assign_role(test_session, staff_id, "Collection_Manager")
+
+    missing_reason = client.post(
+        f"/api/v1/requests/{uuid4()}/{action}",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    blank_reason = client.post(
+        f"/api/v1/requests/{uuid4()}/{action}",
+        json={"reason": "   "},
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert missing_reason.status_code == 422
+    assert blank_reason.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("action", "payload"),
+    [
+        ("approve", None),
+        ("reject", {"reason": "Motif"}),
+        ("request-complement", {"reason": "Motif"}),
+    ],
+)
+def test_request_decisions_require_staff_and_in_progress_status(
+    request_client,
+    action,
+    payload,
+):
+    client, _ = request_client
+    _, requester_token = register_user(
+        client,
+        f"decision-access-{action}@example.com",
+    )
+    request_id = uuid4()
+    client.cookies.delete(ACCESS_TOKEN_COOKIE)
+    unauthenticated_response = client.post(
+        f"/api/v1/requests/{request_id}/{action}",
+        json=payload,
+    )
+    forbidden_response = client.post(
+        f"/api/v1/requests/{request_id}/{action}",
+        json=payload,
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+
+    assert unauthenticated_response.status_code == 401
+    assert forbidden_response.status_code == 403
+
+
+def test_request_decision_rejects_request_not_in_progress(request_client):
+    client, test_session = request_client
+    _, requester_token = register_user(
+        client,
+        "decision-status-requester@example.com",
+    )
+    staff_id, staff_token = register_user(client, "decision-status-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_help_req"])
+
+    response = client.post(
+        f"/api/v1/requests/{request_id}/approve",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 409
+    with test_session() as session:
+        assert session.get(HelpRequest, request_id).status == "Submissive"
+        assert session.scalar(
+            select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
+        ) is None
+        assert session.scalar(
+            select(Notification).where(Notification.entity_id == request_id)
+        ) is None
