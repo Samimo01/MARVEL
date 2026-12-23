@@ -217,6 +217,41 @@ def get_request_detail(
     }
 
 
+def review_request(
+    db: Session,
+    request_id: UUID,
+    user_id: UUID,
+) -> dict:
+    if not _has_request_staff_access(db, user_id):
+        raise RequestAccessError("Réservé au Responsable collecte ou à l'Administrateur.")
+
+    request = repo.get_help_request(db, request_id)
+    if request is None:
+        request = repo.get_volunteer_request(db, request_id)
+    if request is None:
+        raise RequestNotFoundError("Demande introuvable.")
+    if request.status != "Submissive":
+        raise RequestStatusConflictError(
+            "Seule une demande soumise peut être prise en charge."
+        )
+
+    try:
+        repo.update_request_fields(
+            db,
+            request,
+            {
+                "status": "In_progress",
+                "id_user_response": user_id,
+            },
+        )
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    return get_request_detail(db, request_id, user_id)
+
+
 def provide_request_complement(
     db: Session,
     request_id: UUID,

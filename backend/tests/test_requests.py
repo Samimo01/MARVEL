@@ -1151,3 +1151,116 @@ def test_list_requests_rejects_invalid_filters_and_pagination(request_client):
 
     assert invalid_dates.status_code == 422
     assert invalid_page_size.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("create_path", "payload", "id_field", "role_name"),
+    [
+        (
+            "/api/v1/requests/help/individual",
+            {"nature_need": "Aide alimentaire"},
+            "id_help_req",
+            "Collection_Manager",
+        ),
+        (
+            "/api/v1/requests/volunteer",
+            {"skills": "Logistique"},
+            "id_volunt_req",
+            "Administrator",
+        ),
+    ],
+)
+def test_staff_can_take_charge_of_submitted_request(
+    request_client,
+    create_path,
+    payload,
+    id_field,
+    role_name,
+):
+    client, test_session = request_client
+    _, requester_token = register_user(client, f"review-requester-{id_field}@example.com")
+    staff_id, staff_token = register_user(client, f"review-staff-{id_field}@example.com")
+    assign_role(test_session, staff_id, role_name)
+    create_response = client.post(
+        create_path,
+        json=payload,
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()[id_field])
+
+    response = client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["request"]["status"] == "In_progress"
+    assert body["request"]["id_user_response"] == str(staff_id)
+    with test_session() as session:
+        if id_field == "id_help_req":
+            reviewed_request = session.get(HelpRequest, request_id)
+        else:
+            reviewed_request = session.get(VolunteerRequest, request_id)
+        assert reviewed_request.status == "In_progress"
+        assert reviewed_request.id_user_response == staff_id
+
+
+def test_review_request_rejects_non_staff_and_requires_authentication(request_client):
+    client, _ = request_client
+    _, regular_user_token = register_user(client, "review-non-staff@example.com")
+
+    client.cookies.delete(ACCESS_TOKEN_COOKIE)
+    unauthenticated_response = client.patch(
+        f"/api/v1/requests/{uuid4()}/review",
+    )
+    forbidden_response = client.patch(
+        f"/api/v1/requests/{uuid4()}/review",
+        headers={"Authorization": f"Bearer {regular_user_token}"},
+    )
+
+    assert unauthenticated_response.status_code == 401
+    assert forbidden_response.status_code == 403
+
+
+def test_review_request_requires_submitted_status(request_client):
+    client, test_session = request_client
+    requester_id, requester_token = register_user(client, "review-status-requester@example.com")
+    staff_id, staff_token = register_user(client, "review-status-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_help_req"])
+
+    first_response = client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    second_response = client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert first_response.status_code == 200, first_response.text
+    assert second_response.status_code == 409
+    assert first_response.json()["request"]["id_user_request"] == str(requester_id)
+    with test_session() as session:
+        reviewed_request = session.get(HelpRequest, request_id)
+        assert reviewed_request.status == "In_progress"
+        assert reviewed_request.id_user_response == staff_id
+
+
+def test_review_request_returns_404_when_request_is_missing(request_client):
+    client, test_session = request_client
+    staff_id, staff_token = register_user(client, "review-missing-staff@example.com")
+    assign_role(test_session, staff_id, "Administrator")
+
+    response = client.patch(
+        f"/api/v1/requests/{uuid4()}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    assert response.status_code == 404

@@ -115,6 +115,27 @@ def get_request_detail(
         raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
 
 
+@router.patch(
+    "/{request_id}/review",
+    response_model=RequestDetailResponse,
+    summary="REQ-11 Prendre en charge une demande",
+)
+def review_request(
+    request_id: UUID,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Prend en charge une demande soumise et l'affecte au membre du personnel."""
+    try:
+        return service.review_request(db, request_id, user.id_user)
+    except service.RequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.RequestAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.RequestStatusConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
 @router.put(
     "/{request_id}/complement",
     response_model=RequestDetailResponse,
