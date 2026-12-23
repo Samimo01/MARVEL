@@ -74,3 +74,12 @@ class AssociationHelpRequestResponse(BaseModel):
     representative_role: str | None
     public_support: str | None
     id_user_request: UUID | None
+
+
+class SupportingDocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id_help_req: UUID
+    id_supp_doc: UUID
+    document_url: str
+    title: str | None

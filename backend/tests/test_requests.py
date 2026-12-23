@@ -1,7 +1,8 @@
-"""Tests de la soumission d'une demande de bénévolat : REQ-01."""
+"""Tests des demandes : REQ-01 à REQ-04."""
 
 from collections.abc import Iterator
-from uuid import UUID
+from unittest.mock import patch
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,7 +15,7 @@ from app.database import Base, get_db
 from app.main import app
 from app.modules.auth.cookies import ACCESS_TOKEN_COOKIE
 from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
-from app.modules.requests.models import HelpRequest, VolunteerRequest
+from app.modules.requests.models import HelpRequest, SupportingDocument, VolunteerRequest
 
 
 @pytest.fixture()
@@ -47,6 +48,7 @@ def request_client(
         RefreshToken.__table__,
         VolunteerRequest.__table__,
         HelpRequest.__table__,
+        SupportingDocument.__table__,
     ]
     Base.metadata.create_all(engine, tables=request_tables)
     test_session = sessionmaker(bind=engine, autoflush=False)
@@ -227,3 +229,118 @@ def test_submit_association_help_request_requires_authentication(request_client)
     )
 
     assert response.status_code == 401
+
+
+def test_upload_help_request_document_for_owner(request_client):
+    client, test_session = request_client
+    user_id, token = register_user(client, "document-owner@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert request_response.status_code == 201, request_response.text
+    help_request_id = UUID(request_response.json()["id_help_req"])
+    pdf_bytes = b"%PDF-1.7\nJustificatif de test"
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.post(
+            f"/api/v1/requests/{help_request_id}/documents",
+            files={"file": ("justificatif.pdf", pdf_bytes, "application/pdf")},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["id_help_req"] == str(help_request_id)
+    assert body["title"] == "justificatif.pdf"
+    assert body["document_url"].startswith(f"{help_request_id}/")
+    storage = supabase.storage.from_.return_value
+    storage.upload.assert_called_once_with(
+        path=body["document_url"],
+        file=pdf_bytes,
+        file_options={"content-type": "application/pdf", "upsert": "false"},
+    )
+
+    with test_session() as session:
+        document = session.get(
+            SupportingDocument,
+            (help_request_id, UUID(body["id_supp_doc"])),
+        )
+        assert document is not None
+        assert document.document_url == body["document_url"]
+        assert document.title == "justificatif.pdf"
+
+
+def test_upload_help_request_document_rejects_non_owner(request_client):
+    client, _ = request_client
+    owner_id, owner_token = register_user(client, "document-owner-2@example.com")
+    _, other_token = register_user(client, "document-other@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
+    help_request_id = UUID(request_response.json()["id_help_req"])
+
+    response = client.post(
+        f"/api/v1/requests/{help_request_id}/documents",
+        files={"file": ("justificatif.pdf", b"%PDF-1.7\nJustificatif", "application/pdf")},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_upload_help_request_document_returns_404_for_unknown_request(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "document-unknown@example.com")
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.post(
+            f"/api/v1/requests/{uuid4()}/documents",
+            files={"file": ("justificatif.pdf", b"%PDF-1.7\nJustificatif", "application/pdf")},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 404
+    supabase.storage.from_.assert_not_called()
+
+
+def test_upload_help_request_document_rejects_invalid_pdf(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "document-invalid@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(request_response.json()["id_help_req"])
+
+    response = client.post(
+        f"/api/v1/requests/{help_request_id}/documents",
+        files={"file": ("not-a-pdf.pdf", b"not a PDF", "application/pdf")},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 400
+
+
+def test_upload_help_request_document_rejects_files_over_5_mib(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "document-large@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(request_response.json()["id_help_req"])
+    oversized_pdf = b"%PDF-1.7\n" + b"x" * (5 * 1024 * 1024)
+
+    response = client.post(
+        f"/api/v1/requests/{help_request_id}/documents",
+        files={"file": ("large.pdf", oversized_pdf, "application/pdf")},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 413

@@ -99,3 +99,21 @@ class HelpRequest(Base):
         Uuid(as_uuid=True),
         ForeignKey("users.id_user"),
     )
+
+
+class SupportingDocument(Base):
+    __tablename__ = "supporting_documents"
+
+    id_help_req: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("help_requests.id_help_req", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    id_supp_doc: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    document_url: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str | None] = mapped_column(String)

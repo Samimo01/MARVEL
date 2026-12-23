@@ -1,8 +1,9 @@
 """Routes REST du module requests."""
 
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -14,6 +15,7 @@ from app.modules.requests.schemas import (
     AssociationHelpRequestResponse,
     IndividualHelpRequestCreate,
     IndividualHelpRequestResponse,
+    SupportingDocumentResponse,
     VolunteerRequestCreate,
     VolunteerRequestResponse,
 )
@@ -22,6 +24,7 @@ router = APIRouter(prefix="/requests", tags=["Requests"])
 
 DbSession = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
+MAX_SUPPORTING_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024
 
 
 @router.post(
@@ -79,3 +82,63 @@ def create_association_help_request(
         user.id_user,
         payload.model_dump(),
     )
+
+
+@router.post(
+    "/{id_help_req}/documents",
+    response_model=SupportingDocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="REQ-04 Téléverser un justificatif",
+)
+async def upload_help_request_document(
+    id_help_req: UUID,
+    db: DbSession,
+    user: CurrentUser,
+    file: Annotated[UploadFile, File(description="Justificatif au format PDF (5 Mio maximum)")],
+):
+    """Téléverse un justificatif PDF pour une demande appartenant à l'utilisateur."""
+    filename = (file.filename or "").replace("\\", "/").rsplit("/", maxsplit=1)[-1].strip()
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Seuls les fichiers PDF sont autorisés.",
+        )
+    if file.content_type not in (None, "application/pdf", "application/octet-stream"):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Le type du fichier doit être PDF.",
+        )
+
+    file_bytes = await file.read(MAX_SUPPORTING_DOCUMENT_SIZE_BYTES + 1)
+    if not file_bytes:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Le fichier est vide.",
+        )
+    if len(file_bytes) > MAX_SUPPORTING_DOCUMENT_SIZE_BYTES:
+        raise HTTPException(
+            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            "Le fichier ne doit pas dépasser 5 Mio.",
+        )
+    if b"%PDF-" not in file_bytes[:1024]:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Le contenu du fichier n'est pas un PDF valide.",
+        )
+
+    try:
+        return service.upload_supporting_document(
+            db,
+            id_help_req,
+            user.id_user,
+            file_bytes,
+            filename,
+        )
+    except service.HelpRequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.HelpRequestOwnershipError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.SupportingDocumentUploadError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    except service.SupportingDocumentSaveError as exc:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, str(exc)) from exc

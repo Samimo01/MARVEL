@@ -138,7 +138,7 @@ Sous Linux / macOS, remplacer `Copy-Item` par `cp`.
 | `CORS_ORIGINS` | Origines exactes autorisées (schéma, hôte, port) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Durée de vie du jeton (30 jours par défaut en local) |
 | `AUTH_COOKIE_SECURE` | `false` en HTTP local, **`true` en HTTPS** |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Stockage des images (buckets `campaigns`, `natural_donations`, `users`, `treasury_justificatives`) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Stockage des images et justificatifs (buckets `campaigns`, `natural_donations`, `users`, `treasury_justificatives`, `supporting_documents` privé) |
 | `VITE_API_URL` | URL de l'API pour les frontends (vide = proxy `/api`) |
 | `VITE_ADMIN_URL`, `VITE_PUBLIC_URL` | Redirections entre vitrine et back-office selon le rôle |
 
