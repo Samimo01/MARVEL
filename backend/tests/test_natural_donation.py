@@ -252,11 +252,11 @@ def test_nat02_create_natural_don(natural_client) -> None:
     assert data["status"] == "Declare"
     assert len(data["items"]) == 2
 
-    quantities = sorted(float(item["declared_quantity"]) for item in data["items"])
-    assert quantities == [5.0, 10.0]
+    quantities = [float(item["declared_quantity"]) for item in data["items"]]
+    assert quantities == [10.0, 5.0]
 
-    states = {item["declared_state"] for item in data["items"]}
-    assert states == {"New", "Good"}
+    states = [item["declared_state"] for item in data["items"]]
+    assert states == ["New", "Good"]
 
 
 def test_nat04_cancel_natural_don(natural_client) -> None:
@@ -287,6 +287,52 @@ def test_nat05_and_nat06_list_and_detail(natural_client) -> None:
     res_detail = client.get(f"/api/v1/donations/natural/{don_id}", headers=headers)
     assert res_detail.status_code == 200
     assert len(res_detail.json()["items"]) == 1
+
+
+def test_natural_donor_can_only_list_and_view_own_donations(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "admin_nat_owner@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    _, owner_token = _register_test_user(client, "natural_owner@example.com")
+    _, stranger_token = _register_test_user(client, "natural_stranger@example.com")
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    stranger_headers = {"Authorization": f"Bearer {stranger_token}"}
+    object_id = _create_test_object_type(client, admin_headers)
+    created = client.post(
+        "/api/v1/donations/natural",
+        json={
+            "recovery_mode": "Deposit",
+            "items": [
+                {
+                    "id_object": object_id,
+                    "declared_quantity": 2,
+                    "declared_state": "Good",
+                }
+            ],
+        },
+        headers=owner_headers,
+    )
+    donation_id = created.json()["id_don_n"]
+
+    owner_list = client.get("/api/v1/donations/natural/me", headers=owner_headers)
+    stranger_list = client.get("/api/v1/donations/natural/me", headers=stranger_headers)
+    assert owner_list.status_code == 200
+    assert [donation["id_don_n"] for donation in owner_list.json()] == [donation_id]
+    assert stranger_list.status_code == 200
+    assert stranger_list.json() == []
+
+    owner_detail = client.get(
+        f"/api/v1/donations/natural/{donation_id}",
+        headers=owner_headers,
+    )
+    stranger_detail = client.get(
+        f"/api/v1/donations/natural/{donation_id}",
+        headers=stranger_headers,
+    )
+    assert owner_detail.status_code == 200
+    assert len(owner_detail.json()["items"]) == 1
+    assert stranger_detail.status_code == 403
 
 
 def test_nat07_and_nat08_validate_and_reject(natural_client) -> None:

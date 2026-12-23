@@ -18,6 +18,7 @@ from app.modules.financial_donations.schemas import (
     PaymentStatusOut,
 )
 from app.modules.financial_donations.service import (
+    DonationAccessDeniedError,
     CampaignNotFoundError,
     DonationAlreadyPaidError,
     DonationNotFoundError,
@@ -93,6 +94,8 @@ def don02_pay_financial_donation(
         return don_service.pay_donation(session, user=user, id_don_f=id_don_f)
     except DonationNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except DonationAccessDeniedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
     except DonationAlreadyPaidError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
@@ -108,9 +111,11 @@ def don03_get_payment_status(
 ):
     """DON-03 : Statut du paiement."""
     try:
-        return don_service.get_payment_status(session, id_don_f)
+        return don_service.get_payment_status(session, user=user, id_don_f=id_don_f)
     except DonationNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except DonationAccessDeniedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
 
 
 @router.get("", response_model=list[FinancialDonOut])
@@ -144,9 +149,11 @@ def don05_get_donation_detail(
 ):
     """DON-05 : Détail d'un don."""
     try:
-        return don_service.get_donation_detail(session, id_don_f)
+        return don_service.get_donation_detail(session, user=user, id_don_f=id_don_f)
     except DonationNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except DonationAccessDeniedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
 
 
 # ============================================================
@@ -166,12 +173,18 @@ def don06_download_receipt(
 
     - Aucun fichier n'est stocké sur le disque.
     - Le don doit être au statut 'Success'.
-    - Accessible à tout utilisateur authentifié (donateur ou admin).
+    - Accessible au propriétaire du don et aux administrateurs.
     """
     try:
-        pdf_bytes, filename = don_service.build_receipt(session, id_don_f)
+        pdf_bytes, filename = don_service.build_receipt(
+            session,
+            user=user,
+            id_don_f=id_don_f,
+        )
     except DonationNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except DonationAccessDeniedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
     except DonationNotSuccessfulError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
