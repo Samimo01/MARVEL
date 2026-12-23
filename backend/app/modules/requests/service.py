@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.modules.requests import repository as repo
-from app.modules.requests.models import VolunteerRequest
+from app.modules.requests.models import HelpRequest, VolunteerRequest
 
 
 def create_volunteer_request(
@@ -24,3 +24,22 @@ def create_volunteer_request(
     db.commit()
     db.refresh(volunteer_request)
     return volunteer_request
+
+
+def create_individual_help_request(
+    db: Session,
+    user_id: UUID,
+    data: dict,
+) -> HelpRequest:
+    help_request = repo.create_individual_help_request(
+        db,
+        {
+            **data,
+            "help_request_type": "individual",
+            "id_user_request": user_id,
+            "status": "Submissive",
+        },
+    )
+    db.commit()
+    db.refresh(help_request)
+    return help_request

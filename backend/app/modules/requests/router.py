@@ -9,7 +9,12 @@ from app.core.dependencies import get_current_user
 from app.database import get_db
 from app.modules.auth.models import User
 from app.modules.requests import service
-from app.modules.requests.schemas import VolunteerRequestCreate, VolunteerRequestResponse
+from app.modules.requests.schemas import (
+    IndividualHelpRequestCreate,
+    IndividualHelpRequestResponse,
+    VolunteerRequestCreate,
+    VolunteerRequestResponse,
+)
 
 router = APIRouter(prefix="/requests", tags=["Requests"])
 
@@ -30,6 +35,25 @@ def create_volunteer_request(
 ):
     """Soumet une demande de bénévolat pour l'utilisateur authentifié."""
     return service.create_volunteer_request(
+        db,
+        user.id_user,
+        payload.model_dump(),
+    )
+
+
+@router.post(
+    "/help/individual",
+    response_model=IndividualHelpRequestResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="REQ-02 Soumettre une demande d'aide individuelle",
+)
+def create_individual_help_request(
+    payload: IndividualHelpRequestCreate,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Soumet une demande d'aide individuelle pour l'utilisateur authentifié."""
+    return service.create_individual_help_request(
         db,
         user.id_user,
         payload.model_dump(),

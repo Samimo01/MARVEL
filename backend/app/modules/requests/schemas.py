@@ -1,9 +1,10 @@
 """Schémas Pydantic du module requests."""
 
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class VolunteerRequestCreate(BaseModel):
@@ -25,3 +26,28 @@ class VolunteerRequestResponse(BaseModel):
     reason: str | None
     id_user_response: UUID | None
     id_user_request: UUID
+
+
+class IndividualHelpRequestCreate(BaseModel):
+    nature_need: str | None = None
+    address: str | None = None
+    number_of_people: int | None = Field(default=None, ge=1)
+    household_composition: str | None = None
+    employment_status: str | None = None
+    income: Decimal | None = Field(default=None, ge=0)
+
+
+class IndividualHelpRequestResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id_help_req: UUID
+    nature_need: str | None
+    address: str | None
+    request_at: datetime
+    status: str
+    help_request_type: str | None
+    number_of_people: int | None
+    household_composition: str | None
+    employment_status: str | None
+    income: Decimal | None
+    id_user_request: UUID | None

@@ -14,7 +14,7 @@ from app.database import Base, get_db
 from app.main import app
 from app.modules.auth.cookies import ACCESS_TOKEN_COOKIE
 from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
-from app.modules.requests.models import VolunteerRequest
+from app.modules.requests.models import HelpRequest, VolunteerRequest
 
 
 @pytest.fixture()
@@ -31,6 +31,8 @@ def request_client(
     monkeypatch.setattr(settings, "auth_cookie_secure", False)
     monkeypatch.setattr(VolunteerRequest.__table__.c.status, "type", String())
     monkeypatch.setattr(VolunteerRequest.__table__.c.status, "server_default", None)
+    monkeypatch.setattr(HelpRequest.__table__.c.status, "type", String())
+    monkeypatch.setattr(HelpRequest.__table__.c.status, "server_default", None)
 
     engine = create_engine(
         "sqlite://",
@@ -44,6 +46,7 @@ def request_client(
         RevokedToken.__table__,
         RefreshToken.__table__,
         VolunteerRequest.__table__,
+        HelpRequest.__table__,
     ]
     Base.metadata.create_all(engine, tables=request_tables)
     test_session = sessionmaker(bind=engine, autoflush=False)
@@ -123,6 +126,56 @@ def test_submit_volunteer_request_requires_authentication(request_client):
             "skills": "Organisation",
             "motivations": "Aider.",
         },
+    )
+
+    assert response.status_code == 401
+
+
+def test_submit_individual_help_request_for_authenticated_user(request_client):
+    client, test_session = request_client
+    user_id, token = register_user(client, "individual-help-request@example.com")
+    payload = {
+        "nature_need": "Aide alimentaire",
+        "address": "10 rue des Fleurs",
+        "number_of_people": 4,
+        "household_composition": "Deux adultes et deux enfants",
+        "employment_status": "Sans emploi",
+        "income": 1200.50,
+    }
+
+    response = client.post(
+        "/api/v1/requests/help/individual",
+        json=payload,
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["id_help_req"]
+    assert body["nature_need"] == payload["nature_need"]
+    assert body["address"] == payload["address"]
+    assert body["number_of_people"] == payload["number_of_people"]
+    assert body["household_composition"] == payload["household_composition"]
+    assert body["employment_status"] == payload["employment_status"]
+    assert float(body["income"]) == payload["income"]
+    assert body["help_request_type"] == "individual"
+    assert body["status"] == "Submissive"
+    assert body["id_user_request"] == str(user_id)
+
+    with test_session() as session:
+        saved_request = session.get(HelpRequest, UUID(body["id_help_req"]))
+        assert saved_request is not None
+        assert saved_request.id_user_request == user_id
+        assert saved_request.help_request_type == "individual"
+        assert saved_request.status == "Submissive"
+
+
+def test_submit_individual_help_request_requires_authentication(request_client):
+    client, _ = request_client
+
+    response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
     )
 
     assert response.status_code == 401

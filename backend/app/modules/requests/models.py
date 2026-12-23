@@ -1,9 +1,10 @@
 """Modèles SQLAlchemy du module requests."""
 
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String, Uuid, func, text
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, Uuid, func, text
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -53,4 +54,48 @@ class VolunteerRequest(Base):
         Uuid(as_uuid=True),
         ForeignKey("users.id_user"),
         nullable=False,
+    )
+
+
+class HelpRequest(Base):
+    __tablename__ = "help_requests"
+
+    id_help_req: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid4,
+        server_default=text("gen_random_uuid()"),
+    )
+    nature_need: Mapped[str | None] = mapped_column(String)
+    address: Mapped[str | None] = mapped_column(String)
+    request_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    status: Mapped[str] = mapped_column(
+        request_status_type,
+        nullable=False,
+        default="Submissive",
+        server_default=text("'Submissive'::request_status"),
+    )
+    reply_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String)
+    help_request_type: Mapped[str | None] = mapped_column(String)
+    denomination: Mapped[str | None] = mapped_column(String)
+    registration_number: Mapped[str | None] = mapped_column(String)
+    representative_name: Mapped[str | None] = mapped_column(String)
+    representative_role: Mapped[str | None] = mapped_column(String)
+    public_support: Mapped[str | None] = mapped_column(String)
+    number_of_people: Mapped[int | None] = mapped_column(Integer)
+    household_composition: Mapped[str | None] = mapped_column(String)
+    employment_status: Mapped[str | None] = mapped_column(String)
+    income: Mapped[Decimal | None] = mapped_column(Numeric)
+    id_user_response: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id_user"),
+    )
+    id_user_request: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id_user"),
     )
