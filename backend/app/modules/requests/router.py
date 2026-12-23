@@ -1,9 +1,10 @@
 """Routes REST du module requests."""
 
 from typing import Annotated
+from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
@@ -142,3 +143,47 @@ async def upload_help_request_document(
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
     except service.SupportingDocumentSaveError as exc:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, str(exc)) from exc
+
+
+@router.get(
+    "/{id_help_req}/documents/{document_id}",
+    response_class=Response,
+    summary="REQ-05 Télécharger un justificatif",
+    responses={
+        status.HTTP_200_OK: {
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}
+        }
+    },
+)
+def download_help_request_document(
+    id_help_req: UUID,
+    document_id: UUID,
+    db: DbSession,
+    user: CurrentUser,
+):
+    """Télécharge un justificatif pour son propriétaire ou le personnel autorisé."""
+    try:
+        document, file_bytes = service.download_supporting_document(
+            db,
+            id_help_req,
+            document_id,
+            user.id_user,
+        )
+    except service.HelpRequestNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.SupportingDocumentNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except service.SupportingDocumentAccessError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except service.SupportingDocumentDownloadError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+
+    filename = quote(document.title or "justificatif.pdf", safe="")
+    return Response(
+        content=file_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{filename}",
+            "Cache-Control": "private, no-store",
+        },
+    )

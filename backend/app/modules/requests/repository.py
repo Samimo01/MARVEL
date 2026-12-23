@@ -44,3 +44,11 @@ def create_supporting_document(
     db.add(document)
     db.flush()
     return document
+
+
+def get_supporting_document(
+    db: Session,
+    help_request_id: UUID,
+    document_id: UUID,
+) -> SupportingDocument | None:
+    return db.get(SupportingDocument, (help_request_id, document_id))

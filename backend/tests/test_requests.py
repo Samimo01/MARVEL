@@ -86,6 +86,46 @@ def register_user(client: TestClient, email: str) -> tuple[UUID, str]:
     return UUID(response.json()["id_user"]), token
 
 
+def assign_role(test_session, user_id: UUID, role_name: str) -> None:
+    with test_session() as session:
+        role = Role(role_name=role_name)
+        session.add(role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=user_id,
+                id_role=role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+
+
+def create_uploaded_document(client: TestClient, token: str) -> tuple[UUID, dict]:
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert request_response.status_code == 201, request_response.text
+    help_request_id = UUID(request_response.json()["id_help_req"])
+
+    with patch("app.modules.requests.service.supabase_admin"):
+        upload_response = client.post(
+            f"/api/v1/requests/{help_request_id}/documents",
+            files={
+                "file": (
+                    "justificatif.pdf",
+                    b"%PDF-1.7\nJustificatif de test",
+                    "application/pdf",
+                )
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    assert upload_response.status_code == 201, upload_response.text
+    return help_request_id, upload_response.json()
+
+
 def test_submit_volunteer_request_for_authenticated_user(request_client):
     client, test_session = request_client
     user_id, token = register_user(client, "volunteer-request@example.com")
@@ -344,3 +384,110 @@ def test_upload_help_request_document_rejects_files_over_5_mib(request_client):
     )
 
     assert response.status_code == 413
+
+
+def test_download_help_request_document_for_owner(request_client):
+    client, test_session = request_client
+    _, token = register_user(client, "document-download-owner@example.com")
+    help_request_id, document = create_uploaded_document(client, token)
+    pdf_bytes = b"%PDF-1.7\nDownloaded test document"
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        supabase.storage.from_.return_value.download.return_value = pdf_bytes
+        response = client.get(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    assert response.content == pdf_bytes
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"] == (
+        "attachment; filename*=UTF-8''justificatif.pdf"
+    )
+    assert response.headers["cache-control"] == "private, no-store"
+    supabase.storage.from_.return_value.download.assert_called_once_with(
+        document["document_url"]
+    )
+
+    with test_session() as session:
+        saved_document = session.get(
+            SupportingDocument,
+            (help_request_id, UUID(document["id_supp_doc"])),
+        )
+        assert saved_document is not None
+
+
+@pytest.mark.parametrize("role_name", ["Collection_Manager", "Administrator"])
+def test_download_help_request_document_for_authorized_staff(request_client, role_name):
+    client, test_session = request_client
+    owner_id, owner_token = register_user(
+        client,
+        f"document-owner-{role_name.lower()}@example.com",
+    )
+    staff_id, staff_token = register_user(
+        client,
+        f"document-staff-{role_name.lower()}@example.com",
+    )
+    assign_role(test_session, staff_id, role_name)
+    help_request_id, document = create_uploaded_document(client, owner_token)
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        supabase.storage.from_.return_value.download.return_value = b"%PDF-1.7\nstaff"
+        response = client.get(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {staff_token}"},
+        )
+
+    assert response.status_code == 200, response.text
+    supabase.storage.from_.return_value.download.assert_called_once_with(
+        document["document_url"]
+    )
+
+
+def test_download_help_request_document_rejects_other_user(request_client):
+    client, _ = request_client
+    _, owner_token = register_user(client, "document-download-owner-2@example.com")
+    _, other_token = register_user(client, "document-download-other@example.com")
+    help_request_id, document = create_uploaded_document(client, owner_token)
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.get(
+            f"/api/v1/requests/{help_request_id}/documents/{document['id_supp_doc']}",
+            headers={"Authorization": f"Bearer {other_token}"},
+        )
+
+    assert response.status_code == 403
+    supabase.storage.from_.assert_not_called()
+
+
+def test_download_help_request_document_returns_404_when_document_missing(request_client):
+    client, _ = request_client
+    _, token = register_user(client, "document-download-missing@example.com")
+    request_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    help_request_id = UUID(request_response.json()["id_help_req"])
+
+    with patch("app.modules.requests.service.supabase_admin") as supabase:
+        response = client.get(
+            f"/api/v1/requests/{help_request_id}/documents/{uuid4()}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 404
+    supabase.storage.from_.assert_not_called()
+
+
+def test_download_help_request_document_requires_authentication(request_client):
+    client, _ = request_client
+    help_request_id = uuid4()
+    document_id = uuid4()
+
+    response = client.get(
+        f"/api/v1/requests/{help_request_id}/documents/{document_id}",
+    )
+
+    assert response.status_code == 401

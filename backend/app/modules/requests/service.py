@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.supabase_client import SUPPORTING_DOCUMENTS_BUCKET, supabase_admin
+from app.modules.auth import repository as auth_repo
 from app.modules.requests import repository as repo
 from app.modules.requests.models import HelpRequest, SupportingDocument, VolunteerRequest
 
@@ -23,6 +24,18 @@ class SupportingDocumentUploadError(Exception):
 
 
 class SupportingDocumentSaveError(Exception):
+    pass
+
+
+class SupportingDocumentNotFoundError(Exception):
+    pass
+
+
+class SupportingDocumentAccessError(Exception):
+    pass
+
+
+class SupportingDocumentDownloadError(Exception):
     pass
 
 
@@ -133,3 +146,43 @@ def upload_supporting_document(
         ) from exc
 
     return document
+
+
+def download_supporting_document(
+    db: Session,
+    help_request_id: UUID,
+    document_id: UUID,
+    user_id: UUID,
+) -> tuple[SupportingDocument, bytes]:
+    help_request = repo.get_help_request(db, help_request_id)
+    if help_request is None:
+        raise HelpRequestNotFoundError("Demande d'aide introuvable.")
+
+    is_owner = help_request.id_user_request == user_id
+    is_staff = False
+    if not is_owner:
+        for role_name in ("Collection_Manager", "Administrator"):
+            assignment = auth_repo.get_latest_role_assignment(db, user_id, role_name)
+            if assignment is not None and assignment.assignment_type == "assigned":
+                is_staff = True
+                break
+
+    if not is_owner and not is_staff:
+        raise SupportingDocumentAccessError(
+            "Vous n'êtes pas autorisé à consulter ce justificatif."
+        )
+
+    document = repo.get_supporting_document(db, help_request_id, document_id)
+    if document is None:
+        raise SupportingDocumentNotFoundError("Justificatif introuvable.")
+
+    try:
+        file_bytes = supabase_admin.storage.from_(SUPPORTING_DOCUMENTS_BUCKET).download(
+            document.document_url
+        )
+    except Exception as exc:
+        raise SupportingDocumentDownloadError(
+            "Échec du téléchargement du justificatif depuis le stockage."
+        ) from exc
+
+    return document, bytes(file_bytes)
