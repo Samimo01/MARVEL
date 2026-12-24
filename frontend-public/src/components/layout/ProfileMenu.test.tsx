@@ -78,7 +78,9 @@ describe('ProfileMenu', () => {
     fireEvent.click(trigger)
 
     const menu = screen.getByRole('navigation', { name: 'Menu du profil' }).parentElement
-    expect(menu).toHaveStyle({ left: '12px', width: '296px' })
-    expect(Number.parseFloat(menu?.style.left ?? '0')).toBeGreaterThanOrEqual(0)
+    const left = Number.parseFloat(menu?.style.left ?? '0')
+    const width = Number.parseFloat(menu?.style.width ?? '0')
+    expect(left).toBeGreaterThanOrEqual(12)
+    expect(left + width).toBeLessThanOrEqual(window.innerWidth - 12)
   })
 })

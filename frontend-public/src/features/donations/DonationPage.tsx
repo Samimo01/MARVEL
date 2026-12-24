@@ -453,7 +453,7 @@ export default function DonationPage() {
                       }}
                     />
                   ) : (
-                    <div key={`${method}-${step}`} className="donation-panel-enter">
+                    <div key={step} className="donation-panel-enter">
                       {step === 'type' && (
                         <DonationTypeStep
                           value={method}

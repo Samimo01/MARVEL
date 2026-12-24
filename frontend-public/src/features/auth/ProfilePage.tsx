@@ -290,9 +290,10 @@ function ProfileEditor({ user }: { user: AuthSession['user'] }) {
                 className="min-h-12 rounded-xl border border-border bg-surface-muted px-4 text-foreground transition outline-none focus:border-secondary focus:ring-4 focus:ring-secondary/15"
               />
             </label>
-            <label className="grid gap-2 text-sm font-semibold text-foreground">
-              Pseudo
+            <div className="grid gap-2 text-sm font-semibold text-foreground">
+              <label htmlFor="profile-nickname">Pseudo</label>
               <input
+                id="profile-nickname"
                 readOnly
                 value={user.nickname ?? '—'}
                 aria-describedby="profile-nickname-help"
@@ -301,7 +302,7 @@ function ProfileEditor({ user }: { user: AuthSession['user'] }) {
               <span id="profile-nickname-help" className="text-xs font-normal text-muted">
                 Généré automatiquement et non modifiable.
               </span>
-            </label>
+            </div>
             <label className="grid gap-2 text-sm font-semibold text-foreground sm:col-span-2">
               Adresse e-mail
               <input
