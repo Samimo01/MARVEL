@@ -25,6 +25,7 @@ from app.modules.natural_donations.router import (
     router as natural_donations_router,
 )
 from app.modules.receipts.router import router as receipts_router
+from app.modules.requests.router import router as requests_router
 from app.modules.stock.router import router as stock_router
 from app.modules.treasury.router import router as treasury_router
 from app.modules.volunteers.router import router as volunteers_router
@@ -47,6 +48,7 @@ for module_router in (
     stock_router,
     beneficiaries_router,
     distributions_router,
+    requests_router,
     treasury_router,
     volunteers_router,
     dashboard_router,
