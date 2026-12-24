@@ -455,7 +455,11 @@ export default function DonationPage() {
                   ) : (
                     <div key={`${method}-${step}`} className="donation-panel-enter">
                       {step === 'type' && (
-                        <DonationTypeStep value={method} onChange={selectMethod} />
+                        <DonationTypeStep
+                          value={method}
+                          onChange={selectMethod}
+                          onDoubleClick={continueStep}
+                        />
                       )}
                       {step === 'campaign' && (
                         <CampaignStep
@@ -464,6 +468,7 @@ export default function DonationPage() {
                           error={campaignsError}
                           selectedId={campaignIdForFlow}
                           onSelect={setCampaignId}
+                          onDoubleClick={continueStep}
                         />
                       )}
                       {step === 'amount' && (
@@ -472,6 +477,7 @@ export default function DonationPage() {
                             amount={amount}
                             onAmountChange={setAmount}
                             campaign={campaign}
+                            onDoubleClick={continueStep}
                           />
                           <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
                             <input

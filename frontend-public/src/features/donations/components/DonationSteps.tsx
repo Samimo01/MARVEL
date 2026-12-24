@@ -36,9 +36,14 @@ function StepHeading({ number, title, description }: StepHeadingProps) {
 type DonationTypeStepProps = {
   value: DonationMethod | null
   onChange: (method: DonationMethod) => void
+  onDoubleClick: () => void
 }
 
-export function DonationTypeStep({ value, onChange }: DonationTypeStepProps) {
+export function DonationTypeStep({
+  value,
+  onChange,
+  onDoubleClick,
+}: DonationTypeStepProps) {
   const options: {
     id: DonationMethod
     title: string
@@ -76,6 +81,7 @@ export function DonationTypeStep({ value, onChange }: DonationTypeStepProps) {
           return (
             <label
               key={option.id}
+              onDoubleClick={onDoubleClick}
               className={`donation-choice-card group relative flex min-h-[245px] cursor-pointer flex-col items-start gap-2 overflow-hidden rounded-[22px] border-[1.5px] p-5 transition duration-300 sm:p-6 ${
                 selected
                   ? 'border-primary shadow-[0_0_0_4px_var(--color-primary-soft),0_16px_40px_rgba(27,15,59,.12)]'
@@ -133,6 +139,7 @@ type CampaignStepProps = {
   error: string | null
   selectedId: string
   onSelect: (campaignId: string) => void
+  onDoubleClick: () => void
 }
 
 export function CampaignStep({
@@ -141,6 +148,7 @@ export function CampaignStep({
   error,
   selectedId,
   onSelect,
+  onDoubleClick,
 }: CampaignStepProps) {
   return (
     <>
@@ -180,6 +188,7 @@ export function CampaignStep({
             return (
               <label
                 key={campaign.id_campaign}
+                onDoubleClick={onDoubleClick}
                 className={`group relative flex cursor-pointer items-center gap-3 rounded-[20px] border-[1.5px] bg-surface p-3 pr-12 transition duration-300 hover:translate-x-1 hover:shadow-md sm:gap-4 ${
                   selected
                     ? 'border-primary shadow-[0_0_0_4px_var(--color-primary-soft)]'
@@ -259,11 +268,17 @@ type AmountStepProps = {
   amount: string
   onAmountChange: (amount: string) => void
   campaign: Campaign | undefined
+  onDoubleClick: () => void
 }
 
 const suggestedAmounts = ['500', '1000', '2500', '5000']
 
-export function AmountStep({ amount, onAmountChange, campaign }: AmountStepProps) {
+export function AmountStep({
+  amount,
+  onAmountChange,
+  campaign,
+  onDoubleClick,
+}: AmountStepProps) {
   const numericAmount = Number(amount) || 0
   const goal = Number(campaign?.goal) || 0
   const collected = Number(campaign?.collected_amount) || 0
@@ -288,7 +303,11 @@ export function AmountStep({ amount, onAmountChange, campaign }: AmountStepProps
         <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-2 border-0 p-0 sm:grid-cols-4">
           <legend className="sr-only">Montants suggérés</legend>
           {suggestedAmounts.map((suggestion) => (
-            <label key={suggestion} className="cursor-pointer">
+            <label
+              key={suggestion}
+              onDoubleClick={onDoubleClick}
+              className="cursor-pointer"
+            >
               <input
                 className="peer sr-only"
                 type="radio"

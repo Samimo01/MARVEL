@@ -169,6 +169,36 @@ describe('DonationPage', () => {
     expect(getFinancialPaymentStatus).toHaveBeenCalledWith('donation-1')
   })
 
+  it('advances to the next step when a donation choice is double-clicked', async () => {
+    render(
+      <MemoryRouter>
+        <DonationPage />
+      </MemoryRouter>,
+    )
+
+    const financialMethod = screen.getByRole('radio', { name: /Don financier/i })
+    fireEvent.click(financialMethod)
+    fireEvent.click(financialMethod)
+    fireEvent.doubleClick(financialMethod)
+    expect(
+      screen.getByRole('heading', { name: 'Quelle campagne soutenir ?' }),
+    ).toBeInTheDocument()
+
+    const campaign = await screen.findByRole('radio', {
+      name: /Campagne solidaire/i,
+    })
+    fireEvent.click(campaign)
+    fireEvent.click(campaign)
+    fireEvent.doubleClick(campaign)
+    expect(screen.getByRole('heading', { name: 'Quel montant ?' })).toBeInTheDocument()
+
+    const suggestedAmount = screen.getByRole('radio', { name: /1.*000,00 Da/ })
+    fireEvent.click(suggestedAmount)
+    fireEvent.click(suggestedAmount)
+    fireEvent.doubleClick(suggestedAmount)
+    expect(screen.getByRole('heading', { name: 'Et vous ?' })).toBeInTheDocument()
+  })
+
   it('submits a natural donation only after the user confirms the proposal', async () => {
     vi.mocked(listActiveObjectTypes).mockResolvedValue([
       {
