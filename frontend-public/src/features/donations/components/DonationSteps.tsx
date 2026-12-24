@@ -464,21 +464,35 @@ export function NaturalItemsStep({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Catégorie" htmlFor={`donation-object-${item.localId}`}>
-                  <select
-                    id={`donation-object-${item.localId}`}
-                    value={item.id_object}
-                    onChange={(event) =>
-                      onUpdate(item.localId, { id_object: event.target.value })
-                    }
-                    className={inputClass}
-                  >
-                    <option value="">Choisir une catégorie</option>
-                    {objectTypes.map((type) => (
-                      <option key={type.id_object} value={type.id_object}>
-                        {type.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id={`donation-object-${item.localId}`}
+                      value={item.id_object}
+                      onChange={(event) =>
+                        onUpdate(item.localId, { id_object: event.target.value })
+                      }
+                      className={`${inputClass} appearance-none pr-12`}
+                    >
+                      <option value="">Choisir une catégorie</option>
+                      {objectTypes.map((type) => (
+                        <option key={type.id_object} value={type.id_object}>
+                          {type.name}
+                        </option>
+                      ))}
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
                 </Field>
                 <Field label="Quantité" htmlFor={`donation-quantity-${item.localId}`}>
                   <input
@@ -491,26 +505,40 @@ export function NaturalItemsStep({
                     onChange={(event) =>
                       onUpdate(item.localId, { declared_quantity: event.target.value })
                     }
-                    className={inputClass}
+                    className={`${inputClass} donation-quantity-input`}
                   />
                 </Field>
                 <Field label="État de l’objet" htmlFor={`donation-state-${item.localId}`}>
-                  <select
-                    id={`donation-state-${item.localId}`}
-                    value={item.declared_state}
-                    onChange={(event) =>
-                      onUpdate(item.localId, {
-                        declared_state: event.target.value as ObjectState,
-                      })
-                    }
-                    className={inputClass}
-                  >
-                    {Object.entries(objectStateLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id={`donation-state-${item.localId}`}
+                      value={item.declared_state}
+                      onChange={(event) =>
+                        onUpdate(item.localId, {
+                          declared_state: event.target.value as ObjectState,
+                        })
+                      }
+                      className={`${inputClass} appearance-none pr-12`}
+                    >
+                      {Object.entries(objectStateLabels).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
                 </Field>
                 <Field
                   label="Photo (facultative)"
@@ -546,7 +574,7 @@ export function NaturalItemsStep({
                     onUpdate(item.localId, { description: event.target.value })
                   }
                   placeholder="Ex. vêtements d’hiver pour enfants, produits encore emballés…"
-                  className={`${inputClass} h-auto min-h-24 resize-y py-3`}
+                  className={`${inputClass} h-auto min-h-24 resize-none py-3`}
                 />
               </Field>
             </section>

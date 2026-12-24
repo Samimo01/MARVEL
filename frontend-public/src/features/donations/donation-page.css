@@ -99,6 +99,16 @@
   color: var(--color-secondary-foreground);
 }
 
+.donation-quantity-input {
+  appearance: textfield;
+}
+
+.donation-quantity-input::-webkit-inner-spin-button,
+.donation-quantity-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .donation-heart-card {
   position: relative;
   isolation: isolate;
