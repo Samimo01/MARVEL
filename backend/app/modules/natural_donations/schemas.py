@@ -41,7 +41,6 @@ class NaturalDonItemCreate(BaseModel):
     declared_quantity: Decimal = Field(..., gt=0)
     declared_state: str
     description: str | None = None
-    id_stock: str | None = None
 
 
 class NaturalDonItemReception(BaseModel):
@@ -63,7 +62,7 @@ class NaturalDonItemOut(BaseModel):
     received_state: str | None
     is_compliant: bool | None
     non_compliant_reason: str | None
-    id_stock: str | None
+    id_stock: UUID | None
     model_config = ConfigDict(from_attributes=True)
 
 

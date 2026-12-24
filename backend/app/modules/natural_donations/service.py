@@ -1,8 +1,10 @@
 """Logique métier du module natural_donations."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.image_utils import convert_image_to_webp
@@ -29,6 +31,7 @@ from app.modules.natural_donations.schemas import (
     ObjectTypeOut,
     ObjectTypeUpdate,
 )
+from app.modules.stock.models import Stock
 
 
 class NaturalDonNotFoundError(Exception):
@@ -402,12 +405,58 @@ def stock_in_natural_don(session: Session, id_don_n: UUID, user: User) -> Natura
     if don.status not in ["valid", "Collection_Planned"]:
         raise InvalidStatusTransitionError("Le don doit être validé ou planifié.")
 
+    compliant_items = [item for item in don.items if item.is_compliant]
+    for item in compliant_items:
+        if item.id_object is None or item.received_quantity is None:
+            raise InvalidStatusTransitionError(
+                "Chaque article conforme doit avoir un type d'objet et une quantité reçue."
+            )
+
+    object_ids = sorted(
+        {item.id_object for item in compliant_items if item.id_object is not None}
+    )
+    if object_ids:
+        object_types = session.scalars(
+            select(ObjectType)
+            .where(ObjectType.id_object.in_(object_ids))
+            .order_by(ObjectType.id_object)
+            .with_for_update()
+        ).all()
+        object_types_by_id = {object_type.id_object: object_type for object_type in object_types}
+        if len(object_types_by_id) != len(object_ids):
+            raise InvalidStatusTransitionError(
+                "Le type d'objet d'un article conforme est introuvable."
+            )
+
+        stocks = session.scalars(
+            select(Stock)
+            .where(Stock.id_object.in_(object_ids))
+            .order_by(Stock.id_object)
+            .with_for_update()
+        ).all()
+        stocks_by_object_id = {
+            stock.id_object: stock for stock in stocks if stock.id_object is not None
+        }
+
+        for object_id in object_ids:
+            if object_id not in stocks_by_object_id:
+                stock = Stock(
+                    title=object_types_by_id[object_id].name,
+                    available_quantity=Decimal("0"),
+                    id_object=object_id,
+                )
+                session.add(stock)
+                session.flush()
+                stocks_by_object_id[object_id] = stock
+
+        for item in compliant_items:
+            stock = stocks_by_object_id[item.id_object]
+            stock.available_quantity += item.received_quantity
+            item.id_stock = stock.id_stock
+
     don.status = "In_Stock"
     don.received_by = user.id_user
     don.received_at = datetime.now(UTC)
-    for item in don.items:
-        if item.is_compliant:
-            item.id_stock = f"STOCK-{item.id_nat.hex[:6].upper()}"
 
     session.commit()
     session.refresh(don)
