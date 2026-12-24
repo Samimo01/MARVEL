@@ -609,7 +609,9 @@ def _upload_user_image(
             "upsert": "true" if replace else "false",
         },
     )
-    return supabase_admin.storage.from_(USERS_BUCKET).get_public_url(path)
+    public_url = supabase_admin.storage.from_(USERS_BUCKET).get_public_url(path)
+    separator = "&" if "?" in public_url else "?"
+    return f"{public_url}{separator}v={uuid4().hex}"
 
 
 def _is_administrator(session: Session, user_id: UUID) -> bool:
@@ -676,3 +678,13 @@ def replace_user_image(
     session.commit()
     session.refresh(target)
     return target
+
+
+def remove_user_image(session: Session, *, user: User) -> User:
+    """Supprime la photo de profil de l'utilisateur connecté."""
+    if user.image_url:
+        supabase_admin.storage.from_(USERS_BUCKET).remove([f"{user.id_user}/avatar.webp"])
+        user.image_url = None
+        session.commit()
+        session.refresh(user)
+    return user

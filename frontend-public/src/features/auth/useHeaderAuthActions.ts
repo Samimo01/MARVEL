@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth.ts'
 
 export default function useHeaderAuthActions() {
-  const { isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
   const [logoutPending, setLogoutPending] = useState(false)
 
@@ -18,5 +18,5 @@ export default function useHeaderAuthActions() {
     }
   }
 
-  return { isAuthenticated, logoutPending, handleLogout }
+  return { isAuthenticated, user, logoutPending, handleLogout }
 }

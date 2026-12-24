@@ -293,6 +293,17 @@ def change_current_user_password(
     return AuthResponse(message="Mot de passe modifié avec succès.")
 
 
+@users_router.delete("/me/image", response_model=UserOut)
+def remove_current_user_image(
+    request: Request,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> UserOut:
+    validate_cookie_origin(request)
+    user = service.remove_user_image(db, user=current_user)
+    return UserOut.model_validate(user)
+
+
 @router.post(
     "/register",
     response_model=RegistrationResponse,
