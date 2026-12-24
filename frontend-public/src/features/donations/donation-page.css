@@ -31,6 +31,55 @@
     linear-gradient(0deg, rgb(17 10 31 / 70%) 0%, transparent 60%);
 }
 
+:root[data-theme='light'] .donation-hero {
+  background-color: var(--color-surface-muted);
+  color: var(--color-foreground);
+}
+
+:root[data-theme='light'] .donation-hero__image {
+  filter: brightness(1.08) saturate(0.9);
+}
+
+:root[data-theme='light'] .donation-hero__overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(250 247 252 / 78%) 0%,
+      rgb(250 247 252 / 58%) 50%,
+      rgb(250 247 252 / 34%) 100%
+    ),
+    linear-gradient(0deg, rgb(250 247 252 / 54%) 0%, transparent 60%);
+}
+
+:root[data-theme='light'] .donation-hero__breadcrumb {
+  color: var(--color-muted);
+}
+
+:root[data-theme='light'] .donation-hero__breadcrumb-link:hover,
+:root[data-theme='light'] .donation-hero__breadcrumb-current {
+  color: var(--color-foreground);
+}
+
+:root[data-theme='light'] .donation-hero__eyebrow,
+:root[data-theme='light'] .donation-hero__description,
+:root[data-theme='light'] .donation-hero__scroll {
+  color: var(--color-muted);
+}
+
+:root[data-theme='light'] .donation-hero__badge {
+  border-color: var(--color-border);
+  background-color: rgb(255 255 255 / 65%);
+  color: var(--color-foreground);
+}
+
+:root[data-theme='light'] .donation-hero__scroll:hover {
+  color: var(--color-foreground);
+}
+
+:root[data-theme='light'] .donation-hero__scroll:focus-visible {
+  outline-color: var(--color-secondary);
+}
+
 .donation-hero__ring {
   position: absolute;
   top: -18%;
@@ -47,6 +96,13 @@
   pointer-events: none;
 }
 
+:root[data-theme='light'] .donation-hero__ring {
+  border-color: rgb(27 15 59 / 14%);
+  box-shadow:
+    0 0 0 60px rgb(99 55 209 / 5%),
+    0 0 0 130px rgb(99 55 209 / 3%);
+}
+
 .donation-hero__ring::after {
   position: absolute;
   top: 12%;
@@ -57,6 +113,11 @@
   background: var(--color-champagne);
   box-shadow: 0 0 18px var(--color-champagne);
   content: '';
+}
+
+:root[data-theme='light'] .donation-hero__ring::after {
+  background: var(--color-primary);
+  box-shadow: 0 0 18px rgb(255 107 74 / 55%);
 }
 
 .donation-stepper-fill {

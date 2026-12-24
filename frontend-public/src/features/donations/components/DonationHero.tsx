@@ -15,27 +15,30 @@ export default function DonationHero() {
         <div className="max-w-[760px]">
           <nav
             aria-label="Fil d’Ariane"
-            className="mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/70"
+            className="donation-hero__breadcrumb mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-white/70"
           >
             <a
               href="/"
-              className="transition hover:text-white hover:underline hover:underline-offset-4"
+              className="donation-hero__breadcrumb-link transition hover:text-white hover:underline hover:underline-offset-4"
             >
               Accueil
             </a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page" className="text-white">
+            <span
+              aria-current="page"
+              className="donation-hero__breadcrumb-current text-white"
+            >
               Faire un don
             </span>
           </nav>
-          <p className="mb-4 flex items-center gap-3 text-xs font-bold tracking-[0.14em] text-white/80 uppercase">
+          <p className="donation-hero__eyebrow mb-4 flex items-center gap-3 text-xs font-bold tracking-[0.14em] text-white/80 uppercase">
             <span className="h-0.5 w-6 rounded bg-primary" aria-hidden="true" />
             Le geste qui fait la différence
           </p>
           <h1 className="max-w-[680px] text-[clamp(2.5rem,5.5vw,4.6rem)] leading-[.98] font-extrabold tracking-[-.035em]">
             Donner, <span className="text-primary">à votre façon.</span>
           </h1>
-          <p className="mt-5 max-w-[550px] text-base leading-relaxed text-white/85 sm:text-lg">
+          <p className="donation-hero__description mt-5 max-w-[550px] text-base leading-relaxed text-white/85 sm:text-lg">
             Un montant pour une campagne, ou des objets utiles au quotidien. Vous
             choisissez, l’équipe MARVEL vous accompagne.
           </p>
@@ -43,7 +46,7 @@ export default function DonationHero() {
             {['2 façons de donner', '5 étapes courtes', 'Paiement simulé'].map((item) => (
               <span
                 key={item}
-                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur"
+                className="donation-hero__badge inline-flex min-h-8 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white backdrop-blur"
               >
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-champagne" />
                 {item}
@@ -52,7 +55,7 @@ export default function DonationHero() {
           </div>
           <a
             href="#donation-wizard"
-            className="mt-6 flex items-center gap-2 text-sm font-semibold text-white/75 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="donation-hero__scroll mt-6 flex items-center gap-2 text-sm font-semibold text-white/75 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <svg
               aria-hidden="true"
