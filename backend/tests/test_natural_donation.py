@@ -1,12 +1,13 @@
 """Tests du module natural_donations."""
 
 from collections.abc import Iterator
+from decimal import Decimal
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -22,6 +23,7 @@ from app.modules.natural_donations.models import (
     NaturalDonItem,
     ObjectType,
 )
+from app.modules.stock.models import Stock
 
 
 # ============================================================
@@ -55,6 +57,7 @@ def natural_client(
         Collect.__table__,
         NaturalDon.__table__,
         NaturalDonItem.__table__,
+        Stock.__table__,
     ]
     Base.metadata.create_all(engine, tables=test_tables)
 
@@ -106,6 +109,25 @@ def _assign_administrator_role(test_session, user_id: UUID) -> None:
             RoleAssignment(
                 id_user=user.id_user,
                 id_role=role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+
+
+def _assign_stock_manager_role(test_session, user_id: UUID) -> None:
+    with test_session() as session:
+        stock_role = session.scalar(
+            select(Role).where(Role.role_name == "Stock_Manager")
+        )
+        if stock_role is None:
+            stock_role = Role(role_name="Stock_Manager")
+            session.add(stock_role)
+            session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=user_id,
+                id_role=stock_role.id_role,
                 assignment_type="assigned",
             )
         )
@@ -421,6 +443,627 @@ def test_nat10_and_nat11_reception_and_stock_in(natural_client) -> None:
     assert res_stock.json()["status"] == "In_Stock"
     items = res_stock.json()["items"]
     assert len(items) >= 1
+    assert items[0]["id_stock"] is None
+    with test_session() as session:
+        assert session.scalars(select(Stock)).all() == []
+
+
+def test_nat11_stock_in_links_only_compliant_items_and_updates_stock_quantity(
+    natural_client,
+) -> None:
+    client, test_session = natural_client
+    admin_id, token = _register_test_user(client, "nat11_stock_in@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    headers = {"Authorization": f"Bearer {token}"}
+    object_type_id = _create_test_object_type(client, headers, "Couvertures")
+
+    donation = client.post(
+        "/api/v1/donations/natural",
+        json={
+            "recovery_mode": "Deposit",
+            "items": [
+                {
+                    "id_object": object_type_id,
+                    "declared_quantity": 5,
+                    "declared_state": "New",
+                    "description": "Couverture 1",
+                },
+                {
+                    "id_object": object_type_id,
+                    "declared_quantity": 5,
+                    "declared_state": "New",
+                    "description": "Couverture 2",
+                },
+            ],
+        },
+        headers=headers,
+    )
+    assert donation.status_code == 201
+    donation_data = donation.json()
+    donation_id = donation_data["id_don_n"]
+    item_ids = [item["id_nat"] for item in donation_data["items"]]
+
+    assert (
+        client.post(
+            f"/api/v1/donations/natural/{donation_id}/validate",
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    for item_id, received_quantity, is_compliant in (
+        (item_ids[0], 4, True),
+        (item_ids[1], 3, False),
+    ):
+        reception = client.put(
+            f"/api/v1/donations/natural/{donation_id}/items/{item_id}/reception",
+            json={
+                "received_quantity": received_quantity,
+                "received_state": "Good",
+                "is_compliant": is_compliant,
+                "non_compliant_reason": None if is_compliant else "Article abîmé",
+            },
+            headers=headers,
+        )
+        assert reception.status_code == 200
+
+    stock_in = client.post(
+        f"/api/v1/donations/natural/{donation_id}/stock-in",
+        headers=headers,
+    )
+    assert stock_in.status_code == 200
+    stocked_items = stock_in.json()["items"]
+    stock_id = UUID(stocked_items[0]["id_stock"])
+    assert stocked_items[1]["id_stock"] is None
+
+    with test_session() as session:
+        stock = session.get(Stock, stock_id)
+        assert stock is not None
+        assert stock.id_object == UUID(object_type_id)
+        assert stock.title == "Couvertures"
+        assert stock.available_quantity == 4
+        assert len(session.scalars(select(Stock)).all()) == 1
+
+    second_donation = client.post(
+        "/api/v1/donations/natural",
+        json={
+            "recovery_mode": "Deposit",
+            "items": [
+                {
+                    "id_object": object_type_id,
+                    "declared_quantity": 5,
+                    "declared_state": "New",
+                }
+            ],
+        },
+        headers=headers,
+    )
+    assert second_donation.status_code == 201
+    second_donation_data = second_donation.json()
+    second_donation_id = second_donation_data["id_don_n"]
+    second_item_id = second_donation_data["items"][0]["id_nat"]
+    assert (
+        client.post(
+            f"/api/v1/donations/natural/{second_donation_id}/validate",
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.put(
+            f"/api/v1/donations/natural/{second_donation_id}/items/{second_item_id}/reception",
+            json={
+                "received_quantity": 2,
+                "received_state": "Good",
+                "is_compliant": True,
+            },
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    second_stock_in = client.post(
+        f"/api/v1/donations/natural/{second_donation_id}/stock-in",
+        headers=headers,
+    )
+    assert second_stock_in.status_code == 200
+    assert UUID(second_stock_in.json()["items"][0]["id_stock"]) == stock_id
+
+    repeated_stock_in = client.post(
+        f"/api/v1/donations/natural/{second_donation_id}/stock-in",
+        headers=headers,
+    )
+    assert repeated_stock_in.status_code == 400
+    with test_session() as session:
+        stock = session.get(Stock, stock_id)
+        assert stock is not None
+        assert stock.available_quantity == 6
+
+
+def test_nat11_stock_in_uses_a_separate_stock_for_each_object_type(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, token = _register_test_user(client, "nat11_object_stock@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    headers = {"Authorization": f"Bearer {token}"}
+    object_type_ids = [
+        _create_test_object_type(client, headers, "Couvertures"),
+        _create_test_object_type(client, headers, "Manteaux"),
+    ]
+
+    donation = client.post(
+        "/api/v1/donations/natural",
+        json={
+            "recovery_mode": "Deposit",
+            "items": [
+                {
+                    "id_object": object_type_id,
+                    "declared_quantity": 5,
+                    "declared_state": "New",
+                }
+                for object_type_id in object_type_ids
+            ],
+        },
+        headers=headers,
+    )
+    assert donation.status_code == 201
+    donation_data = donation.json()
+    donation_id = donation_data["id_don_n"]
+    item_ids = [item["id_nat"] for item in donation_data["items"]]
+    expected_quantity_by_object_id = {
+        UUID(item["id_object"]): received_quantity
+        for item, received_quantity in zip(
+            donation_data["items"], (3, 2), strict=True
+        )
+    }
+    assert (
+        client.post(
+            f"/api/v1/donations/natural/{donation_id}/validate",
+            headers=headers,
+        ).status_code
+        == 200
+    )
+
+    for item_id, received_quantity in zip(item_ids, (3, 2), strict=True):
+        reception = client.put(
+            f"/api/v1/donations/natural/{donation_id}/items/{item_id}/reception",
+            json={
+                "received_quantity": received_quantity,
+                "received_state": "Good",
+                "is_compliant": True,
+            },
+            headers=headers,
+        )
+        assert reception.status_code == 200
+
+    stock_in = client.post(
+        f"/api/v1/donations/natural/{donation_id}/stock-in",
+        headers=headers,
+    )
+    assert stock_in.status_code == 200
+    stocked_items = stock_in.json()["items"]
+    stock_ids_by_object_id = {
+        UUID(item["id_object"]): UUID(item["id_stock"]) for item in stocked_items
+    }
+    assert len(stock_ids_by_object_id) == 2
+    assert len(set(stock_ids_by_object_id.values())) == 2
+
+    with test_session() as session:
+        for object_type_id, stock_id in stock_ids_by_object_id.items():
+            stock = session.get(Stock, stock_id)
+            assert stock is not None
+            assert stock.id_object == object_type_id
+            assert stock.available_quantity == expected_quantity_by_object_id[object_type_id]
+
+
+def test_stk01_lists_stock_items_with_filters_and_role_access(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk01_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    rice_type_id = _create_test_object_type(client, admin_headers, "Riz")
+    clothes_type_id = _create_test_object_type(client, admin_headers, "Vêtements")
+    books_type_id = _create_test_object_type(client, admin_headers, "Livres")
+    with test_session() as session:
+        session.add_all(
+            [
+                Stock(
+                    title="Sac de céréales",
+                    id_object=UUID(rice_type_id),
+                    available_quantity=Decimal("7"),
+                    limit_alert=Decimal("2"),
+                ),
+                Stock(
+                    title="Manteau",
+                    id_object=UUID(clothes_type_id),
+                    available_quantity=Decimal("3"),
+                    limit_alert=Decimal("1"),
+                ),
+                Stock(
+                    title="Livres",
+                    id_object=UUID(books_type_id),
+                    available_quantity=Decimal("0"),
+                ),
+            ]
+        )
+        session.commit()
+
+    manager_id, manager_token = _register_test_user(client, "stk01_manager@example.com")
+    volunteer_id, volunteer_token = _register_test_user(client, "stk01_volunteer@example.com")
+    with test_session() as session:
+        stock_role = Role(role_name="Stock_Manager")
+        volunteer_role = Role(role_name="Volunteer")
+        session.add_all([stock_role, volunteer_role])
+        session.flush()
+        session.add_all(
+            [
+                RoleAssignment(
+                    id_user=manager_id,
+                    id_role=stock_role.id_role,
+                    assignment_type="assigned",
+                ),
+                RoleAssignment(
+                    id_user=volunteer_id,
+                    id_role=volunteer_role.id_role,
+                    assignment_type="assigned",
+                ),
+            ]
+        )
+        session.commit()
+
+    manager_headers = {"Authorization": f"Bearer {manager_token}"}
+    volunteer_headers = {"Authorization": f"Bearer {volunteer_token}"}
+
+    listed = client.get("/api/v1/stocks", headers=admin_headers)
+    by_type = client.get(
+        f"/api/v1/stocks?object_type_id={rice_type_id}",
+        headers=admin_headers,
+    )
+    by_category = client.get(
+        "/api/v1/stocks?category=Vêtements",
+        headers=admin_headers,
+    )
+    by_search = client.get("/api/v1/stocks?search=céréales", headers=admin_headers)
+
+    assert listed.status_code == 200
+    assert len(listed.json()) == 3
+    assert {item["object_type"] for item in listed.json()} == {
+        "Riz",
+        "Vêtements",
+        "Livres",
+    }
+    assert next(
+        item for item in listed.json() if item["object_type"] == "Livres"
+    )["available_quantity"] == "0.00"
+    assert len(by_type.json()) == 1
+    assert len(by_category.json()) == 1
+    assert by_category.json()[0]["category"] == "Vêtements"
+    assert len(by_search.json()) == 1
+    assert by_search.json()[0]["available_quantity"] == "7.00"
+    assert client.get("/api/v1/stocks", headers=manager_headers).status_code == 200
+    assert client.get("/api/v1/stocks", headers=volunteer_headers).status_code == 403
+    assert (
+        client.get(
+            "/api/v1/stocks",
+            headers={"Authorization": "Bearer invalid"},
+        ).status_code
+        == 401
+    )
+
+
+def test_stk02_creates_stock_for_object_type_and_rejects_duplicates(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk02_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Couvertures")
+
+    manager_id, manager_token = _register_test_user(client, "stk02_manager@example.com")
+    with test_session() as session:
+        stock_role = Role(role_name="Stock_Manager")
+        session.add(stock_role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=manager_id,
+                id_role=stock_role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+    manager_headers = {"Authorization": f"Bearer {manager_token}"}
+
+    payload = {
+        "id_object": object_type_id,
+        "title": "Couverture",
+        "limit_alert": 2,
+    }
+    created = client.post("/api/v1/stocks", json=payload, headers=manager_headers)
+
+    assert created.status_code == 201
+    stock_data = created.json()
+    stock_id = UUID(stock_data["id_stock"])
+    assert stock_data["id_object"] == object_type_id
+    assert stock_data["title"] == "Couverture"
+    assert stock_data["object_type"] == "Couvertures"
+    assert stock_data["category"] == "Couvertures"
+    assert stock_data["available_quantity"] == "0.00"
+    assert stock_data["limit_alert"] == "2.00"
+
+    with test_session() as session:
+        stock = session.get(Stock, stock_id)
+        assert stock is not None
+        assert stock.id_object == UUID(object_type_id)
+        assert stock.available_quantity == Decimal("0")
+
+    duplicate = client.post("/api/v1/stocks", json=payload, headers=manager_headers)
+    assert duplicate.status_code == 409
+    assert (
+        client.post(
+            "/api/v1/stocks",
+            json={**payload, "id_object": str(uuid4())},
+            headers=manager_headers,
+        ).status_code
+        == 404
+    )
+    with test_session() as session:
+        assert len(session.scalars(select(Stock)).all()) == 1
+
+
+def test_stk03_06_stock_detail_update_quantity_and_delete(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk03_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Couvertures")
+
+    created = client.post(
+        "/api/v1/stocks",
+        json={
+            "id_object": object_type_id,
+            "title": "Couvertures hiver",
+            "limit_alert": 3,
+        },
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    stock_id = created.json()["id_stock"]
+
+    detail = client.get(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert detail.status_code == 200
+    assert detail.json()["available_quantity"] == "0.00"
+
+    updated = client.put(
+        f"/api/v1/stocks/{stock_id}",
+        json={"title": "Couvertures enfants", "limit_alert": 5},
+        headers=admin_headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["title"] == "Couvertures enfants"
+    assert updated.json()["limit_alert"] == "5.00"
+
+    adjusted = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "12.50", "reason": "Inventaire physique"},
+        headers=admin_headers,
+    )
+    assert adjusted.status_code == 200
+    assert adjusted.json()["available_quantity"] == "12.50"
+
+    with test_session() as session:
+        connection = session.connection()
+        connection.exec_driver_sql(
+            "CREATE TABLE distribution_lines (id_stock CHAR(32) NOT NULL)"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO distribution_lines (id_stock) VALUES (?)",
+            (UUID(stock_id).hex,),
+        )
+        session.commit()
+
+    blocked_delete = client.delete(
+        f"/api/v1/stocks/{stock_id}",
+        headers=admin_headers,
+    )
+    assert blocked_delete.status_code == 409
+    with test_session() as session:
+        assert session.get(Stock, UUID(stock_id)) is not None
+        session.connection().exec_driver_sql("DROP TABLE distribution_lines")
+
+    missing = client.get(
+        f"/api/v1/stocks/{uuid4()}",
+        headers=admin_headers,
+    )
+    assert missing.status_code == 404
+
+    deleted = client.delete(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert deleted.status_code == 204
+    with test_session() as session:
+        assert session.get(Stock, UUID(stock_id)) is None
+
+
+def test_stk03_06_stock_error_cases_and_role_access(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk_roles_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    manager_id, manager_token = _register_test_user(
+        client,
+        "stk_roles_manager@example.com",
+    )
+    _assign_stock_manager_role(test_session, manager_id)
+    manager_headers = {"Authorization": f"Bearer {manager_token}"}
+
+    volunteer_id, volunteer_token = _register_test_user(
+        client,
+        "stk_roles_volunteer@example.com",
+    )
+    with test_session() as session:
+        volunteer_role = Role(role_name="Volunteer")
+        session.add(volunteer_role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=volunteer_id,
+                id_role=volunteer_role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+    volunteer_headers = {"Authorization": f"Bearer {volunteer_token}"}
+
+    blankets_id = _create_test_object_type(client, admin_headers, "Couvertures")
+    books_id = _create_test_object_type(client, admin_headers, "Livres")
+
+    blankets = client.post(
+        "/api/v1/stocks",
+        json={"id_object": blankets_id, "title": "Stock couvertures", "limit_alert": 4},
+        headers=manager_headers,
+    )
+    books = client.post(
+        "/api/v1/stocks",
+        json={"id_object": books_id, "title": "Stock livres", "limit_alert": 2},
+        headers=manager_headers,
+    )
+    assert blankets.status_code == 201
+    assert books.status_code == 201
+    blankets_id_stock = blankets.json()["id_stock"]
+    books_id_stock = books.json()["id_stock"]
+
+    assert (
+        client.get(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers={"Authorization": "Bearer invalid"},
+        ).status_code
+        == 401
+    )
+    assert (
+        client.get(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.put(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            json={"title": "Couvertures hiver"},
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+
+    duplicate_update = client.put(
+        f"/api/v1/stocks/{blankets_id_stock}",
+        json={"id_object": books_id},
+        headers=manager_headers,
+    )
+    assert duplicate_update.status_code == 409
+
+    unknown_update = client.put(
+        f"/api/v1/stocks/{blankets_id_stock}",
+        json={"id_object": str(uuid4())},
+        headers=manager_headers,
+    )
+    assert unknown_update.status_code == 404
+
+    negative_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"quantity": "-1", "reason": "Correction erronée"},
+        headers=manager_headers,
+    )
+    assert negative_adjustment.status_code == 422
+
+    missing_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"reason": "Inventaire"},
+        headers=manager_headers,
+    )
+    assert missing_adjustment.status_code == 422
+
+    alias_adjustment = client.patch(
+        f"/api/v1/stocks/{blankets_id_stock}/quantity",
+        json={"available_quantity": "7.25", "motif": "Inventaire physique"},
+        headers=manager_headers,
+    )
+    assert alias_adjustment.status_code == 200
+    assert alias_adjustment.json()["available_quantity"] == "7.25"
+
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=manager_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=volunteer_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=admin_headers,
+        ).status_code
+        == 204
+    )
+    assert (
+        client.delete(
+            f"/api/v1/stocks/{blankets_id_stock}",
+            headers=admin_headers,
+        ).status_code
+        == 404
+    )
+
+    remaining = client.get("/api/v1/stocks", headers=manager_headers)
+    assert remaining.status_code == 200
+    assert len(remaining.json()) == 1
+    assert remaining.json()[0]["id_stock"] == books_id_stock
+
+
+def test_stk05_reason_is_required_and_quantity_is_persisted(natural_client) -> None:
+    client, test_session = natural_client
+    admin_id, admin_token = _register_test_user(client, "stk_adjust_admin@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    object_type_id = _create_test_object_type(client, admin_headers, "Aliments")
+
+    created = client.post(
+        "/api/v1/stocks",
+        json={
+            "id_object": object_type_id,
+            "title": "Réserve alimentaire",
+            "limit_alert": 10,
+        },
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    stock_id = created.json()["id_stock"]
+
+    missing_reason = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "20"},
+        headers=admin_headers,
+    )
+    assert missing_reason.status_code == 422
+
+    corrected = client.patch(
+        f"/api/v1/stocks/{stock_id}/quantity",
+        json={"quantity": "18.50", "reason": "Perte constatée"},
+        headers=admin_headers,
+    )
+    assert corrected.status_code == 200
+
+    with test_session() as session:
+        stock = session.get(Stock, UUID(stock_id))
+        assert stock is not None
+        assert stock.available_quantity == Decimal("18.50")
+
+    detail = client.get(f"/api/v1/stocks/{stock_id}", headers=admin_headers)
+    assert detail.status_code == 200
+    assert detail.json()["available_quantity"] == "18.50"
 
 
 # ============================================================
