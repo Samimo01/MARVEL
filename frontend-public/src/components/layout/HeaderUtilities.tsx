@@ -1,22 +1,19 @@
 import { HandHeartIcon, MoonIcon, SunIcon } from '@/components/icons/index.tsx'
+import { focusRing } from '@/components/layout/classes.ts'
+import { Link } from 'react-router-dom'
 
 type HeaderUtilitiesProps = {
   isDark: boolean
   onToggleTheme: () => void
 }
 
-export default function HeaderUtilities({
-  isDark,
-  onToggleTheme,
-}: HeaderUtilitiesProps) {
+export default function HeaderUtilities({ isDark, onToggleTheme }: HeaderUtilitiesProps) {
   return (
     <div className="flex items-center gap-2">
       <button
         type="button"
         className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-muted transition-colors duration-200 hover:bg-foreground/10 hover:text-foreground"
-        aria-label={
-          isDark ? 'Activer le mode clair' : 'Activer le mode sombre'
-        }
+        aria-label={isDark ? 'Activer le mode clair' : 'Activer le mode sombre'}
         aria-pressed={isDark}
         title={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
         onClick={onToggleTheme}
@@ -31,16 +28,15 @@ export default function HeaderUtilities({
         </span>
       </button>
 
-      <button
-        type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary disabled:cursor-not-allowed disabled:opacity-100"
-        aria-label="Faire un don, bientôt disponible"
-        title="Faire un don — bientôt disponible"
-        disabled
+      <Link
+        to="/don"
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary transition-colors duration-200 hover:bg-primary/20 ${focusRing}`}
+        aria-label="Faire un don"
+        title="Faire un don"
       >
         <HandHeartIcon className="h-5 w-5" />
         <span className="sr-only">Faire un don</span>
-      </button>
+      </Link>
     </div>
   )
 }

@@ -75,6 +75,16 @@ def list_natural_dons_related_to_user(session: Session, user_id: UUID) -> list[N
     return list(session.scalars(stmt).all())
 
 
+def list_user_natural_dons(session: Session, user_id: UUID) -> list[NaturalDon]:
+    stmt = (
+        select(NaturalDon)
+        .options(selectinload(NaturalDon.items))
+        .where(NaturalDon.id_user == user_id)
+        .order_by(NaturalDon.created_at.desc())
+    )
+    return list(session.scalars(stmt).all())
+
+
 def list_collects_by_user(session: Session, user_id: UUID) -> list[Collect]:
     stmt = (
         select(Collect)

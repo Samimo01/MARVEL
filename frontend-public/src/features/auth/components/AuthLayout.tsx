@@ -36,7 +36,8 @@ const tabClass = (active: boolean) =>
   }`
 
 export default function AuthLayout({ mode, onModeChange, children }: AuthLayoutProps) {
-  const { isAuthenticated, logoutPending, handleLogout } = useHeaderAuthActions()
+  const { isAuthenticated, user, logoutPending, handleLogout } =
+    useHeaderAuthActions()
   const isRegister = mode === 'register'
 
   return (
@@ -51,6 +52,7 @@ export default function AuthLayout({ mode, onModeChange, children }: AuthLayoutP
         title="MARVEL"
         items={publicNavigationItems}
         isAuthenticated={isAuthenticated}
+        user={user}
         onLogout={handleLogout}
         logoutPending={logoutPending}
       />

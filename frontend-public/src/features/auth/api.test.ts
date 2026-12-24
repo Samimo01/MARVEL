@@ -1,4 +1,12 @@
-import { getCurrentSession, login, register } from '@/features/auth/api.ts'
+import {
+  getCurrentSession,
+  login,
+  register,
+  changeCurrentUserPassword,
+  removeCurrentUserImage,
+  updateCurrentUserProfile,
+  uploadCurrentUserImage,
+} from '@/features/auth/api.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -96,5 +104,88 @@ describe('auth api', () => {
     })
     expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/users/me')
     expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe('include')
+  })
+
+  it('met à jour les informations personnelles avec PATCH JSON', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id_user: 'user-id' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await updateCurrentUserProfile({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.com',
+      tel: '0612345678',
+    })
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/users/me')
+    expect(init.method).toBe('PATCH')
+    expect(new Headers(init.headers).get('Content-Type')).toBe('application/json')
+    expect(JSON.parse(String(init.body))).toEqual({
+      firstname: 'Ada',
+      lastname: 'Lovelace',
+      email: 'ada@example.com',
+      tel: '0612345678',
+    })
+  })
+
+  it('ajoute ou remplace la photo de profil avec la méthode correspondante', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id_user: 'user-id' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const image = new File(['image'], 'avatar.png', { type: 'image/png' })
+
+    await uploadCurrentUserImage('user-id', image, false)
+    await uploadCurrentUserImage('user-id', image, true)
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/auth/user-id/image')
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('POST')
+    expect(
+      ((fetchMock.mock.calls[0][1] as RequestInit).body as FormData).get('image'),
+    ).toBe(image)
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/v1/users/user-id/image')
+    expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe('PATCH')
+  })
+
+  it('retire la photo du compte connecté avec une requête authentifiée', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ image_url: null }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await removeCurrentUserImage()
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/users/me/image')
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('DELETE')
+    expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe('include')
+  })
+
+  it('envoie les trois champs requis pour changer le mot de passe', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ message: 'Mot de passe modifié.' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await changeCurrentUserPassword({
+      current_password: 'old-password',
+      new_password: 'new-password-123',
+      confirm_new_password: 'new-password-123',
+    })
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/users/me/password')
+    expect(init.method).toBe('PATCH')
+    expect(JSON.parse(String(init.body))).toEqual({
+      current_password: 'old-password',
+      new_password: 'new-password-123',
+      confirm_new_password: 'new-password-123',
+    })
   })
 })

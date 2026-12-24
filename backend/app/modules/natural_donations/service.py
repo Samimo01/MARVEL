@@ -50,6 +50,10 @@ class ItemNotFoundError(Exception):
     pass
 
 
+class NaturalDonAccessDeniedError(Exception):
+    pass
+
+
 def _get_don_or_raise(session: Session, id_don_n: UUID) -> NaturalDon:
     don = don_repo.get_natural_don_by_id(session, id_don_n)
     if not don:
@@ -143,18 +147,22 @@ def create_natural_don(
     )
     don_repo.add_natural_don(session, don)
 
+    created_items: list[NaturalDonItem] = []
     for item_data in payload.items:
         item = NaturalDonItem(
             id_don_n=don.id_don_n,
             **item_data.model_dump(),
         )
         session.add(item)
+        created_items.append(item)
 
     session.commit()
     session.refresh(don)
 
-    don = don_repo.get_natural_don_by_id(session, don.id_don_n)
-    return NaturalDonWithItemsOut.model_validate(don)
+    return NaturalDonWithItemsOut(
+        **NaturalDonOut.model_validate(don).model_dump(),
+        items=[NaturalDonItemOut.model_validate(item) for item in created_items],
+    )
 
 
 def upload_item_image(
@@ -236,8 +244,19 @@ def list_natural_dons(session: Session, status: str | None = None) -> list[Natur
     return [NaturalDonOut.model_validate(d) for d in dons]
 
 
-def get_natural_don_detail(session: Session, id_don_n: UUID) -> NaturalDonWithItemsOut:
+def list_my_natural_dons(
+    session: Session, user: User
+) -> list[NaturalDonWithItemsOut]:
+    donations = don_repo.list_user_natural_dons(session, user.id_user)
+    return [NaturalDonWithItemsOut.model_validate(donation) for donation in donations]
+
+
+def get_natural_don_detail(
+    session: Session, id_don_n: UUID, user: User
+) -> NaturalDonWithItemsOut:
     don = _get_don_or_raise(session, id_don_n)
+    if don.id_user != user.id_user and not _is_staff(session, user):
+        raise NaturalDonAccessDeniedError("Vous n'êtes pas autorisé à consulter ce don.")
     return NaturalDonWithItemsOut.model_validate(don)
 
 

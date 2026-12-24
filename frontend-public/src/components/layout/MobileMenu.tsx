@@ -9,8 +9,6 @@ type MobileMenuProps = {
   open: boolean
   items: NavItem[]
   isAuthenticated: boolean
-  onLogout: () => void
-  logoutPending: boolean
   onNavigate: () => void
 }
 
@@ -21,8 +19,6 @@ export default function MobileMenu({
   open,
   items,
   isAuthenticated,
-  onLogout,
-  logoutPending,
   onNavigate,
 }: MobileMenuProps) {
   const itemMotion = (index: number) =>
@@ -74,19 +70,11 @@ export default function MobileMenu({
               </NavLink>
             ))}
 
-            <div aria-hidden="true" className="my-1 h-px bg-border/60" />
-
-            {isAuthenticated ? (
-              <button
-                type="button"
-                className={`min-h-12 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 font-semibold text-danger transition duration-300 hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${focusRing} ${itemMotion(items.length)}`}
-                onClick={onLogout}
-                disabled={logoutPending}
-              >
-                {logoutPending ? 'Déconnexion...' : 'Déconnexion'}
-              </button>
-            ) : (
-              <JoinButton compact onClick={onNavigate} />
+            {!isAuthenticated && (
+              <>
+                <div aria-hidden="true" className="my-1 h-px bg-border/60" />
+                <JoinButton compact onClick={onNavigate} />
+              </>
             )}
           </nav>
         </div>

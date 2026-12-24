@@ -48,11 +48,35 @@ class DonationNotSuccessfulError(Exception):
     pass
 
 
+class DonationAccessDeniedError(Exception):
+    pass
+
+
 def _get_or_raise(session: Session, id_don_f: UUID) -> FinancialDon:
     don = don_repo.get_donation_by_id(session, id_don_f)
     if don is None:
         raise DonationNotFoundError(f"Don {id_don_f} introuvable")
     return don
+
+
+def _require_owner(
+    session: Session,
+    donation: FinancialDon,
+    user: User,
+    *,
+    allow_administrator: bool = False,
+) -> None:
+    if donation.id_user == user.id_user:
+        return
+
+    if allow_administrator:
+        assignment = auth_repo.get_latest_role_assignment(
+            session, user.id_user, "Administrator"
+        )
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return
+
+    raise DonationAccessDeniedError("Vous n'êtes pas autorisé à accéder à ce don.")
 
 
 def create_financial_donation(
@@ -63,7 +87,7 @@ def create_financial_donation(
         raise CampaignNotFoundError("Campagne introuvable")
 
     donation = FinancialDon(
-        id_user=user.id_user if not payload.is_anonymous else None,
+        id_user=user.id_user,
         id_campaign=payload.id_campaign,
         amount=payload.amount,
         is_anonymous=payload.is_anonymous,
@@ -77,6 +101,7 @@ def create_financial_donation(
 
 def pay_donation(session: Session, *, user: User, id_don_f: UUID) -> PaymentInitOut:
     donation = _get_or_raise(session, id_don_f)
+    _require_owner(session, donation, user)
 
     if donation.status == "Success":
         raise DonationAlreadyPaidError("Ce don a déjà été payé.")
@@ -95,8 +120,11 @@ def pay_donation(session: Session, *, user: User, id_don_f: UUID) -> PaymentInit
     )
 
 
-def get_payment_status(session: Session, id_don_f: UUID) -> PaymentStatusOut:
+def get_payment_status(
+    session: Session, *, user: User, id_don_f: UUID
+) -> PaymentStatusOut:
     donation = _get_or_raise(session, id_don_f)
+    _require_owner(session, donation, user)
 
     if donation.reference_payment and donation.status != "Success":
         donation.status = "Success"
@@ -125,8 +153,11 @@ def list_my_donations(session: Session, *, user: User) -> list[FinancialDonOut]:
     return [FinancialDonOut.model_validate(d) for d in dons]
 
 
-def get_donation_detail(session: Session, id_don_f: UUID) -> FinancialDonOut:
+def get_donation_detail(
+    session: Session, *, user: User, id_don_f: UUID
+) -> FinancialDonOut:
     donation = _get_or_raise(session, id_don_f)
+    _require_owner(session, donation, user)
     return FinancialDonOut.model_validate(donation)
 
 
@@ -218,9 +249,9 @@ def generate_receipt_pdf(data: dict) -> bytes:
         pagesize=A4,
         leftMargin=2*cm, rightMargin=2*cm,
         topMargin=2*cm, bottomMargin=2*cm,
-        title=f"Reçu de don {data['reference']}",
+        title=f"Justificatif de simulation {data['reference']}",
         author="MARVEL",
-        subject="Reçu de don financier",
+        subject="Simulation de don financier — document non fiscal",
     )
 
     styles = getSampleStyleSheet()
@@ -278,7 +309,7 @@ def generate_receipt_pdf(data: dict) -> bytes:
     # ── HEADER ──
     header = Table(
         [[
-            Paragraph("REÇU DE DON", title_style),
+            Paragraph("SIMULATION DE DON", title_style),
             Paragraph(
                 f"Réf : <b>{data['reference'] or 'N/A'}</b><br/>"
                 f"Généré le {data['generated_at']}",
@@ -293,7 +324,20 @@ def generate_receipt_pdf(data: dict) -> bytes:
         ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
     ]))
     elements.append(header)
-    elements.append(Spacer(1, 30))
+    elements.append(Spacer(1, 14))
+    elements.append(Paragraph(
+        "<b>Document de simulation uniquement.</b> Aucun paiement réel n'a été "
+        "effectué. Ce document n'est pas un reçu fiscal.",
+        ParagraphStyle(
+            "SimulationNotice",
+            parent=styles["Normal"],
+            fontName="Helvetica-Bold",
+            fontSize=9,
+            leading=13,
+            textColor=ORANGE,
+        ),
+    ))
+    elements.append(Spacer(1, 24))
 
     # ── BODY ──
     body_rows = [
@@ -301,9 +345,9 @@ def generate_receipt_pdf(data: dict) -> bytes:
          Paragraph(data["donor_name"] or "Anonyme", value_style)],
         [Paragraph("Campagne :", label_style),
          Paragraph(data["campaign_title"] or "N/A", value_style)],
-        [Paragraph("Date du paiement :", label_style),
+        [Paragraph("Date de simulation :", label_style),
          Paragraph(data["paid_at"], value_style)],
-        [Paragraph("Statut :", label_style),
+        [Paragraph("Statut de simulation :", label_style),
          Paragraph(f'<font color="#15803D"><b>{data["status"]}</b></font>', value_style)],
     ]
     body = Table(body_rows, colWidths=[5*cm, 12*cm])
@@ -316,7 +360,7 @@ def generate_receipt_pdf(data: dict) -> bytes:
 
     # ── MONTANT ──
     amount = Decimal(str(data["amount"]))
-    amount_paragraph = Paragraph(f"{amount:,.2f} DZD".replace(",", " "), amount_style)
+    amount_paragraph = Paragraph(f"{amount:,.2f} Da".replace(",", " "), amount_style)
     amount_box = Table([[amount_paragraph]], colWidths=[16*cm])
     amount_box.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BLUE),
@@ -330,8 +374,9 @@ def generate_receipt_pdf(data: dict) -> bytes:
 
     # ── FOOTER ──
     elements.append(Paragraph(
-        "Ce reçu atteste de la réception du don mentionné ci-dessus.<br/>"
-        "Document généré automatiquement — Ne nécessite pas de signature.",
+        "Ce document récapitule une simulation de don ; aucun transfert financier "
+        "n'a été effectué.<br/>"
+        "Document non fiscal généré automatiquement.",
         footer_style,
     ))
 
@@ -340,7 +385,9 @@ def generate_receipt_pdf(data: dict) -> bytes:
     return output.getvalue()
 
 
-def build_receipt(session: Session, id_don_f: UUID) -> tuple[bytes, str]:
+def build_receipt(
+    session: Session, *, user: User, id_don_f: UUID
+) -> tuple[bytes, str]:
     """
     DON-06 : Génère le reçu PDF EN MÉMOIRE.
 
@@ -350,6 +397,7 @@ def build_receipt(session: Session, id_don_f: UUID) -> tuple[bytes, str]:
         (pdf_bytes, filename)
     """
     donation = _get_or_raise(session, id_don_f)
+    _require_owner(session, donation, user, allow_administrator=True)
 
     if donation.status != "Success":
         raise DonationNotSuccessfulError(
@@ -365,7 +413,11 @@ def build_receipt(session: Session, id_don_f: UUID) -> tuple[bytes, str]:
     pdf_bytes = generate_receipt_pdf({
         "id_don_f": str(donation.id_don_f),
         "reference": donation.reference_payment or "",
-        "donor_name": f"{donor.firstname} {donor.lastname}" if donor else "Anonyme",
+        "donor_name": (
+            "Anonyme"
+            if donation.is_anonymous or donor is None
+            else f"{donor.firstname} {donor.lastname}"
+        ),
         "campaign_title": campaign.title if campaign else "N/A",
         "amount": donation.amount,
         "paid_at": (
@@ -376,5 +428,5 @@ def build_receipt(session: Session, id_don_f: UUID) -> tuple[bytes, str]:
         "generated_at": datetime.now(UTC).strftime("%d/%m/%Y à %H:%M"),
     })
 
-    filename = f"recu-{donation.id_don_f}.pdf"
+    filename = f"justificatif-simulation-{donation.id_don_f}.pdf"
     return pdf_bytes, filename

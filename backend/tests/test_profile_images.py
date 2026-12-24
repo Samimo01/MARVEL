@@ -35,7 +35,8 @@ def test_registration_uploads_optional_profile_image(
     )
 
     assert response.status_code == 201
-    assert response.json()["image_url"] == fake_url
+    image_url = response.json()["image_url"]
+    assert image_url.startswith(f"{fake_url}?v=")
     user_id = UUID(response.json()["id_user"])
     mock_supabase.storage.from_().upload.assert_called_once_with(
         path=f"{user_id}/avatar.webp",
@@ -48,7 +49,7 @@ def test_registration_uploads_optional_profile_image(
 
     with test_session() as session:
         user = session.get(User, user_id)
-        assert user.image_url == fake_url
+        assert user.image_url == image_url
 
 
 @patch("app.modules.auth.service.supabase_admin")
@@ -132,7 +133,7 @@ def test_aut09_user_can_add_first_image_after_registration(
     )
 
     assert uploaded.status_code == 200
-    assert uploaded.json()["image_url"] == image_url
+    assert uploaded.json()["image_url"].startswith(f"{image_url}?v=")
 
 
 def test_aut09_rejects_adding_image_to_another_user(auth_client) -> None:
@@ -176,7 +177,7 @@ def test_aut09_administrator_can_add_first_image_to_another_user(
     )
 
     assert response.status_code == 200
-    assert response.json()["image_url"] == image_url
+    assert response.json()["image_url"].startswith(f"{image_url}?v=")
 
 
 @patch("app.modules.auth.service.convert_image_to_webp")
@@ -213,7 +214,7 @@ def test_aut10_user_can_replace_own_image_on_users_route(
     )
 
     assert response.status_code == 200
-    assert response.json()["image_url"] == new_url
+    assert response.json()["image_url"].startswith(f"{new_url}?v=")
 
     auth_route_response = client.patch(
         f"/api/v1/auth/{user_id}/image",
@@ -262,3 +263,37 @@ def test_aut10_rejects_other_user(auth_client) -> None:
     )
 
     assert response.status_code == 403
+
+
+@patch("app.modules.auth.service.supabase_admin")
+def test_user_can_remove_own_profile_image(
+    mock_supabase,
+    auth_client,
+) -> None:
+    client, test_session = auth_client
+    user_id, token = _register_test_user(client, "remove-image@example.com")
+    image_url = "https://mock.supabase.co/storage/v1/object/public/users/avatar.webp"
+
+    with test_session() as session:
+        user = session.get(User, user_id)
+        assert user is not None
+        user.image_url = image_url
+        session.commit()
+
+    response = client.delete(
+        "/api/v1/users/me/image",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Origin": "http://localhost:5173",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["image_url"] is None
+    mock_supabase.storage.from_().remove.assert_called_once_with(
+        [f"{user_id}/avatar.webp"]
+    )
+    with test_session() as session:
+        user = session.get(User, user_id)
+        assert user is not None
+        assert user.image_url is None
