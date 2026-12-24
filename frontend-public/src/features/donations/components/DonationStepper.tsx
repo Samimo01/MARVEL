@@ -102,7 +102,7 @@ export default function DonationStepper({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="3"
-                        className="size-5"
+                        className="donation-step-check size-5"
                         aria-hidden="true"
                       >
                         <path d="m5 12 4 4L19 6" />

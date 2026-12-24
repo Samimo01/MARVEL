@@ -95,6 +95,10 @@
   content: '';
 }
 
+:root[data-theme='dark'] .donation-step-check {
+  color: var(--color-secondary-foreground);
+}
+
 .donation-heart-card {
   position: relative;
   isolation: isolate;
