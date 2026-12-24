@@ -511,9 +511,13 @@ def test_nat11_stock_in_links_only_compliant_items_and_updates_stock_quantity(
         headers=headers,
     )
     assert stock_in.status_code == 200
-    stocked_items = stock_in.json()["items"]
-    stock_id = UUID(stocked_items[0]["id_stock"])
-    assert stocked_items[1]["id_stock"] is None
+    stocked_items_by_id = {
+        item["id_nat"]: item for item in stock_in.json()["items"]
+    }
+    compliant_item = stocked_items_by_id[item_ids[0]]
+    non_compliant_item = stocked_items_by_id[item_ids[1]]
+    stock_id = UUID(compliant_item["id_stock"])
+    assert non_compliant_item["id_stock"] is None
 
     with test_session() as session:
         stock = session.get(Stock, stock_id)
