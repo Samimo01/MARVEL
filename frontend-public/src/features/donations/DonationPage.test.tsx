@@ -126,6 +126,11 @@ describe('DonationPage', () => {
       screen.getByRole('heading', { name: 'Comment souhaitez-vous donner ?' }),
     ).toBeInTheDocument()
     expect(
+      screen.getByRole('link', {
+        name: 'Faites défiler pour choisir votre type de don',
+      }),
+    ).toHaveAttribute('href', '#donation-wizard')
+    expect(
       screen.queryByRole('heading', { name: 'Par où commencer ?' }),
     ).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))

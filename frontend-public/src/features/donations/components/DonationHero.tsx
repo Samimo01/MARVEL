@@ -50,7 +50,10 @@ export default function DonationHero() {
               </span>
             ))}
           </div>
-          <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-white/75">
+          <a
+            href="#donation-wizard"
+            className="mt-6 flex items-center gap-2 text-sm font-semibold text-white/75 transition hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -62,7 +65,7 @@ export default function DonationHero() {
               <path d="M12 5v14m-7-7 7 7 7-7" />
             </svg>
             Faites défiler pour choisir votre type de don
-          </p>
+          </a>
         </div>
       </div>
     </header>
