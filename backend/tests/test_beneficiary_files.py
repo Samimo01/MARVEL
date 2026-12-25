@@ -25,7 +25,6 @@ from app.modules.natural_donations.models import ObjectType
 from app.modules.requests.models import BeneficiaryFile, HelpRequest
 from app.modules.stock.models import Stock
 
-
 # ============================================================
 # FIXTURE
 # ============================================================
@@ -145,9 +144,7 @@ def _assign_role(
     role_name: str,
 ) -> None:
     with test_session() as session:
-        role = session.scalar(
-            select(Role).where(Role.role_name == role_name)
-        )
+        role = session.scalar(select(Role).where(Role.role_name == role_name))
 
         if role is None:
             role = Role(role_name=role_name)
