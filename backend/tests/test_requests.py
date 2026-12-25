@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import String, create_engine, select
+from sqlalchemy import String, create_engine, event, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -49,6 +49,16 @@ def request_client(
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    # Enregistre gen_random_uuid() pour assurer la compatibilité avec SQLite
+    @event.listens_for(engine, "connect")
+    def register_sqlite_functions(dbapi_connection, _connection_record):
+        dbapi_connection.create_function(
+            "gen_random_uuid",
+            0,
+            lambda: uuid4().hex,
+        )
+
     request_tables = [
         User.__table__,
         Role.__table__,
@@ -61,6 +71,7 @@ def request_client(
         BeneficiaryFile.__table__,
         SupportingDocument.__table__,
     ]
+
     Base.metadata.create_all(engine, tables=request_tables)
     test_session = sessionmaker(bind=engine, autoflush=False)
     monkeypatch.setattr("app.main.SessionLocal", test_session)
