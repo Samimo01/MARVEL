@@ -9,6 +9,7 @@ MODULES = [
     "receipts",
     "stock",
     "beneficiaries",
+    "requests",
     "distributions",
     "treasury",
     "volunteers",
