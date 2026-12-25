@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DistributionLineCreate(BaseModel):
@@ -20,14 +20,17 @@ class DistributionLineCreate(BaseModel):
 class DistributionCreate(BaseModel):
     id_ben_file: UUID
     distribution_date: datetime | None = None
-    lines: list[DistributionLineCreate] = Field(..., min_length=1)
+    lines: list[DistributionLineCreate] = Field(
+        ...,
+        min_length=1,
+    )
 
 
 class DistributionUpdate(BaseModel):
     id_ben_file: UUID | None = None
     distribution_date: datetime | None = None
     lines: list[DistributionLineCreate] | None = Field(
-        None,
+        default=None,
         min_length=1,
     )
 
@@ -49,20 +52,14 @@ class DistributionOut(BaseModel):
     distribution_date: datetime | None
     created_by: UUID | None
     created_at: datetime
-    updated_at: datetime
     lines: list[DistributionLineOut]
 
 
 class DistributionListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id_distribution: UUID
     id_ben_file: UUID
     status: str
     distribution_date: datetime | None
     created_at: datetime
-
-
-class DistributionFilters(BaseModel):
-    status: str | None = None
-    id_ben_file: UUID | None = None
-    date_from: datetime | None = None
-    date_to: datetime | None = None
