@@ -31,6 +31,7 @@ from app.modules.stock.models import Stock
 # FIXTURE
 # ============================================================
 
+
 @pytest.fixture()
 def distribution_client(
     monkeypatch: pytest.MonkeyPatch,
@@ -135,6 +136,7 @@ def distribution_client(
 # HELPERS
 # ============================================================
 
+
 def _register_test_user(
     client: TestClient,
     email: str,
@@ -160,9 +162,7 @@ def _register_test_user(
 
 def _assign_administrator_role(test_session, user_id: UUID) -> None:
     with test_session() as session:
-        role = session.scalar(
-            select(Role).where(Role.role_name == "Administrator")
-        )
+        role = session.scalar(select(Role).where(Role.role_name == "Administrator"))
 
         if role is None:
             role = Role(role_name="Administrator")
@@ -181,9 +181,7 @@ def _assign_administrator_role(test_session, user_id: UUID) -> None:
 
 def _assign_stock_manager_role(test_session, user_id: UUID) -> None:
     with test_session() as session:
-        role = session.scalar(
-            select(Role).where(Role.role_name == "Stock_Manager")
-        )
+        role = session.scalar(select(Role).where(Role.role_name == "Stock_Manager"))
 
         if role is None:
             role = Role(role_name="Stock_Manager")
@@ -202,9 +200,7 @@ def _assign_stock_manager_role(test_session, user_id: UUID) -> None:
 
 def _assign_volunteer_role(test_session, user_id: UUID) -> None:
     with test_session() as session:
-        role = session.scalar(
-            select(Role).where(Role.role_name == "Volunteer")
-        )
+        role = session.scalar(select(Role).where(Role.role_name == "Volunteer"))
 
         if role is None:
             role = Role(role_name="Volunteer")
@@ -293,6 +289,7 @@ def _create_distribution(
 # ============================================================
 # DIS-01 : CRÉATION D'UNE DISTRIBUTION
 # ============================================================
+
 
 def test_dis01_create_distribution(distribution_client) -> None:
     client, test_session = distribution_client
@@ -465,6 +462,7 @@ def test_dis01_rejects_invalid_quantities(distribution_client) -> None:
 # DIS-02 ET DIS-03 : LISTE, FILTRES ET DÉTAIL
 # ============================================================
 
+
 def test_dis02_and_dis03_list_filters_and_detail(
     distribution_client,
 ) -> None:
@@ -520,9 +518,7 @@ def test_dis02_and_dis03_list_filters_and_detail(
     assert len(by_beneficiary.json()) == 2
 
     by_date = client.get(
-        "/api/v1/distributions"
-        "?date_from=2020-01-01T00:00:00Z"
-        "&date_to=2035-12-31T23:59:59Z",
+        "/api/v1/distributions?date_from=2020-01-01T00:00:00Z&date_to=2035-12-31T23:59:59Z",
         headers=headers,
     )
     assert by_date.status_code == 200
@@ -549,9 +545,7 @@ def test_dis02_rejects_invalid_date_range(distribution_client) -> None:
     _assign_administrator_role(test_session, user_id)
 
     response = client.get(
-        "/api/v1/distributions"
-        "?date_from=2026-12-31T00:00:00Z"
-        "&date_to=2026-01-01T00:00:00Z",
+        "/api/v1/distributions?date_from=2026-12-31T00:00:00Z&date_to=2026-01-01T00:00:00Z",
         headers={"Authorization": f"Bearer {token}"},
     )
 
@@ -580,6 +574,7 @@ def test_dis03_returns_404_for_unknown_distribution(
 # ============================================================
 # DIS-04 : MODIFICATION D'UNE DISTRIBUTION
 # ============================================================
+
 
 def test_dis04_update_planned_distribution(distribution_client) -> None:
     client, test_session = distribution_client
@@ -673,6 +668,7 @@ def test_dis04_rejects_update_after_stock_out(distribution_client) -> None:
 # ============================================================
 # DIS-05 : SORTIE DU STOCK
 # ============================================================
+
 
 def test_dis05_stock_out_decreases_stock_quantity(
     distribution_client,
@@ -876,6 +872,7 @@ def test_dis05_rejects_repeated_stock_out(distribution_client) -> None:
 # DIS-06 : CONFIRMATION DE LIVRAISON
 # ============================================================
 
+
 def test_dis06_confirm_delivery_and_create_notification(
     distribution_client,
 ) -> None:
@@ -967,6 +964,7 @@ def test_dis06_rejects_confirmation_before_stock_out(
 # ============================================================
 # DIS-07 : ANNULATION ET RÉINTÉGRATION DU STOCK
 # ============================================================
+
 
 def test_dis07_cancel_planned_distribution(distribution_client) -> None:
     client, test_session = distribution_client
@@ -1146,6 +1144,7 @@ def test_dis07_rejects_repeated_cancel(distribution_client) -> None:
 # ============================================================
 # PERMISSIONS ET AUTHENTIFICATION
 # ============================================================
+
 
 def test_distributions_role_access(distribution_client) -> None:
     client, test_session = distribution_client

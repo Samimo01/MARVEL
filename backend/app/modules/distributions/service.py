@@ -55,9 +55,7 @@ def _get_distribution(
     )
 
     if distribution is None:
-        raise DistributionNotFoundError(
-            "Distribution introuvable."
-        )
+        raise DistributionNotFoundError("Distribution introuvable.")
 
     return distribution
 
@@ -72,14 +70,10 @@ def _validate_beneficiary_file(
     )
 
     if beneficiary_file is None:
-        raise DistributionNotFoundError(
-            "Dossier bénéficiaire introuvable."
-        )
+        raise DistributionNotFoundError("Dossier bénéficiaire introuvable.")
 
     if beneficiary_file.status != "activated":
-        raise DistributionConflictError(
-            "Le dossier bénéficiaire n'est pas actif."
-        )
+        raise DistributionConflictError("Le dossier bénéficiaire n'est pas actif.")
 
 
 def _get_line_value(line, field: str):
@@ -95,25 +89,19 @@ def _validate_lines(
     lines,
 ) -> None:
     if not lines:
-        raise DistributionValidationError(
-            "Une distribution doit contenir au moins une ligne."
-        )
+        raise DistributionValidationError("Une distribution doit contenir au moins une ligne.")
 
     for line in lines:
         stock_id = _get_line_value(line, "id_stock")
         quantity = _get_line_value(line, "quantity")
 
         if quantity <= 0:
-            raise DistributionValidationError(
-                "La quantité doit être strictement positive."
-            )
+            raise DistributionValidationError("La quantité doit être strictement positive.")
 
         stock = repo.get_stock(session, stock_id)
 
         if stock is None:
-            raise DistributionNotFoundError(
-                f"Stock {stock_id} introuvable."
-            )
+            raise DistributionNotFoundError(f"Stock {stock_id} introuvable.")
 
 
 def create_distribution(
@@ -168,9 +156,7 @@ def get_distributions(
     date_to: datetime | None = None,
 ) -> list[Distribution]:
     if date_from and date_to and date_from > date_to:
-        raise DistributionValidationError(
-            "La date de début doit précéder la date de fin."
-        )
+        raise DistributionValidationError("La date de début doit précéder la date de fin.")
 
     return repo.list_distributions(
         session,
@@ -243,9 +229,7 @@ def stock_out(
             "La sortie du stock est possible uniquement pour une distribution planifiée."
         )
 
-    required_quantities: dict[UUID, Decimal] = defaultdict(
-        lambda: Decimal("0")
-    )
+    required_quantities: dict[UUID, Decimal] = defaultdict(lambda: Decimal("0"))
 
     for line in distribution.lines:
         required_quantities[line.id_stock] += line.quantity
@@ -260,9 +244,7 @@ def stock_out(
         )
 
         if stock is None:
-            raise DistributionNotFoundError(
-                f"Stock {stock_id} introuvable."
-            )
+            raise DistributionNotFoundError(f"Stock {stock_id} introuvable.")
 
         locked_stocks[stock_id] = stock
 
@@ -336,19 +318,13 @@ def cancel_distribution(
     )
 
     if distribution.status == "Canceled":
-        raise DistributionConflictError(
-            "Cette distribution est déjà annulée."
-        )
+        raise DistributionConflictError("Cette distribution est déjà annulée.")
 
     if distribution.status == "Delivered_confirmed":
-        raise DistributionConflictError(
-            "Une distribution déjà remise ne peut pas être annulée."
-        )
+        raise DistributionConflictError("Une distribution déjà remise ne peut pas être annulée.")
 
     if distribution.status == "Exited":
-        restored_quantities: dict[UUID, Decimal] = defaultdict(
-            lambda: Decimal("0")
-        )
+        restored_quantities: dict[UUID, Decimal] = defaultdict(lambda: Decimal("0"))
 
         for line in distribution.lines:
             restored_quantities[line.id_stock] += line.quantity
@@ -361,9 +337,7 @@ def cancel_distribution(
             )
 
             if stock is None:
-                raise DistributionNotFoundError(
-                    f"Stock {stock_id} introuvable."
-                )
+                raise DistributionNotFoundError(f"Stock {stock_id} introuvable.")
 
             stock.available_quantity += restored_quantities[stock_id]
 
