@@ -8,7 +8,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
-    get_current_user,
     require_natural_donation_staff,
     require_stock_manager_or_admin,
 )
@@ -60,6 +59,7 @@ def _handle_error(exc: Exception) -> None:
 # DIS-01 : créer une distribution.
 @router.post(
     "",
+    summary="Dis01 Create Distribution",
     response_model=DistributionOut,
     status_code=status.HTTP_201_CREATED,
 )
@@ -85,6 +85,7 @@ def create_distribution(
 # DIS-02 : lister les distributions.
 @router.get(
     "",
+    summary="Dis02 List Distributions",
     response_model=list[DistributionListItem],
 )
 def list_distributions(
@@ -113,6 +114,7 @@ def list_distributions(
 # DIS-03 : consulter une distribution.
 @router.get(
     "/{distribution_id}",
+    summary="Dis03 Get Distribution",
     response_model=DistributionOut,
 )
 def get_distribution(
@@ -132,6 +134,7 @@ def get_distribution(
 # DIS-04 : modifier une distribution planifiée.
 @router.put(
     "/{distribution_id}",
+    summary="Dis04 Update Distribution",
     response_model=DistributionOut,
 )
 def update_distribution(
@@ -157,6 +160,7 @@ def update_distribution(
 # DIS-05 : effectuer la sortie du stock.
 @router.post(
     "/{distribution_id}/stock-out",
+    summary="Dis05 Distribution Stock Out",
     response_model=DistributionOut,
 )
 def distribution_stock_out(
@@ -179,6 +183,7 @@ def distribution_stock_out(
 # DIS-06 : confirmer la remise au bénéficiaire.
 @router.post(
     "/{distribution_id}/confirm-delivery",
+    summary="Dis06 Distribution Confirm Delivery",
     response_model=DistributionOut,
 )
 def distribution_confirm_delivery(
@@ -201,6 +206,7 @@ def distribution_confirm_delivery(
 # DIS-07 : annuler une distribution.
 @router.post(
     "/{distribution_id}/cancel",
+    summary="Dis07 Distribution Cancel",
     response_model=DistributionOut,
 )
 def distribution_cancel(
