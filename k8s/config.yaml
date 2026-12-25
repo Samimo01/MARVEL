@@ -1,0 +1,13 @@
+# Configuration non sensible. Les secrets sont dans secret.example.yaml (modèle, jamais de vraies valeurs).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: marvel-config
+  namespace: marvel
+data:
+  CORS_ORIGINS: "http://localhost:8080,http://localhost:8081"
+  AUTH_COOKIE_SECURE: "false"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "15"
+  REFRESH_TOKEN_EXPIRE_DAYS: "30"
+  VITE_ADMIN_URL: "http://localhost:8081"
+  VITE_PUBLIC_URL: "http://localhost:8080"

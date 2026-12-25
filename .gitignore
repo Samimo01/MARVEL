@@ -30,3 +30,6 @@ backups/
 tmp/
 temp/
 *.tmp
+
+# Etat des deploiements (dernier tag sain)
+infra/.deploy-state/

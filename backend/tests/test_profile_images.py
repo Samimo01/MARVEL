@@ -290,9 +290,7 @@ def test_user_can_remove_own_profile_image(
 
     assert response.status_code == 200
     assert response.json()["image_url"] is None
-    mock_supabase.storage.from_().remove.assert_called_once_with(
-        [f"{user_id}/avatar.webp"]
-    )
+    mock_supabase.storage.from_().remove.assert_called_once_with([f"{user_id}/avatar.webp"])
     with test_session() as session:
         user = session.get(User, user_id)
         assert user is not None

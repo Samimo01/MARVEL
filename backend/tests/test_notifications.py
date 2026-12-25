@@ -253,8 +253,7 @@ def test_mark_all_my_notifications_as_read_preserves_other_users_notifications(
     assert response.json() == {"updated_count": 2}
     with test_session() as session:
         assert all(
-            session.get(Notification, notification_id).is_read
-            for notification_id in unread_ids
+            session.get(Notification, notification_id).is_read for notification_id in unread_ids
         )
         assert session.get(Notification, read_id).is_read is True
         assert session.get(Notification, other_user_notification_id).is_read is False

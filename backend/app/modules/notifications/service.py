@@ -29,9 +29,7 @@ def mark_notification_as_read(
     if notification is None:
         raise NotificationNotFoundError("Notification introuvable.")
     if notification.id_user != user_id:
-        raise NotificationAccessError(
-            "Vous n'êtes pas autorisé à modifier cette notification."
-        )
+        raise NotificationAccessError("Vous n'êtes pas autorisé à modifier cette notification.")
 
     if not notification.is_read:
         try:
@@ -64,9 +62,7 @@ def delete_my_notification(
     if notification is None:
         raise NotificationNotFoundError("Notification introuvable.")
     if notification.id_user != user_id:
-        raise NotificationAccessError(
-            "Vous n'êtes pas autorisé à supprimer cette notification."
-        )
+        raise NotificationAccessError("Vous n'êtes pas autorisé à supprimer cette notification.")
 
     try:
         repository.delete_notification(db, notification)

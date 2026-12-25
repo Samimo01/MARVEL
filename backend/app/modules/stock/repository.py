@@ -11,9 +11,7 @@ from app.modules.stock.models import Stock
 
 def get_object_type_for_update(session: Session, object_type_id: UUID) -> ObjectType | None:
     return session.scalar(
-        select(ObjectType)
-        .where(ObjectType.id_object == object_type_id)
-        .with_for_update()
+        select(ObjectType).where(ObjectType.id_object == object_type_id).with_for_update()
     )
 
 
@@ -38,11 +36,7 @@ def get_stock_by_id(session: Session, stock_id: UUID) -> tuple[Stock, str | None
 
 
 def get_stock_for_update(session: Session, stock_id: UUID) -> Stock | None:
-    return session.scalar(
-        select(Stock)
-        .where(Stock.id_stock == stock_id)
-        .with_for_update()
-    )
+    return session.scalar(select(Stock).where(Stock.id_stock == stock_id).with_for_update())
 
 
 def delete_stock(session: Session, stock: Stock) -> None:

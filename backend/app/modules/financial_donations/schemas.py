@@ -54,4 +54,3 @@ class PaymentStatusOut(BaseModel):
     status: str
     reference_payment: str | None
     paid_at: datetime | None = None
-

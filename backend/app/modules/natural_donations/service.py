@@ -244,16 +244,12 @@ def list_natural_dons(session: Session, status: str | None = None) -> list[Natur
     return [NaturalDonOut.model_validate(d) for d in dons]
 
 
-def list_my_natural_dons(
-    session: Session, user: User
-) -> list[NaturalDonWithItemsOut]:
+def list_my_natural_dons(session: Session, user: User) -> list[NaturalDonWithItemsOut]:
     donations = don_repo.list_user_natural_dons(session, user.id_user)
     return [NaturalDonWithItemsOut.model_validate(donation) for donation in donations]
 
 
-def get_natural_don_detail(
-    session: Session, id_don_n: UUID, user: User
-) -> NaturalDonWithItemsOut:
+def get_natural_don_detail(session: Session, id_don_n: UUID, user: User) -> NaturalDonWithItemsOut:
     don = _get_don_or_raise(session, id_don_n)
     if don.id_user != user.id_user and not _is_staff(session, user):
         raise NaturalDonAccessDeniedError("Vous n'êtes pas autorisé à consulter ce don.")
@@ -431,9 +427,7 @@ def stock_in_natural_don(session: Session, id_don_n: UUID, user: User) -> Natura
                 "Chaque article conforme doit avoir un type d'objet et une quantité reçue."
             )
 
-    object_ids = sorted(
-        {item.id_object for item in compliant_items if item.id_object is not None}
-    )
+    object_ids = sorted({item.id_object for item in compliant_items if item.id_object is not None})
     if object_ids:
         object_types = session.scalars(
             select(ObjectType)

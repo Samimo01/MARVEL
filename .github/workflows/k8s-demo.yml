@@ -1,0 +1,91 @@
+name: Kubernetes - Démo (Kind)
+
+# Phase 2 : valide et démontre le déploiement Kubernetes (cours Ch.3) sur un cluster Kind éphémère,
+# sans serveur ni cloud. Lancement manuel uniquement.
+#   1. build des 3 images, chargement dans Kind
+#   2. apply des manifestes k8s/ : base, migrations (Job), Deployments, Services
+#   3. smoke tests via port-forward
+#   4. mise à jour défaillante volontaire -> kubectl rollout undo -> smoke tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind-demo:
+    name: Déploiement Kind + rollback
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build images
+        run: |
+          docker build -t marvel-backend:demo ./backend
+          docker build -t marvel-frontend-public:demo ./frontend-public
+          docker build -t marvel-frontend-admin:demo ./frontend-admin
+
+      - name: Create Kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: marvel
+
+      - name: Load images into Kind
+        run: |
+          kind load docker-image --name marvel \
+            marvel-backend:demo marvel-frontend-public:demo marvel-frontend-admin:demo
+
+      - name: Deploy database
+        run: |
+          kubectl apply -f k8s/namespace.yaml -f k8s/config.yaml -f k8s/secret.example.yaml
+          kubectl apply -f k8s/postgres.yaml
+          kubectl -n marvel rollout status statefulset/postgres --timeout=180s
+
+      - name: Run migrations
+        run: |
+          kubectl apply -f k8s/migrate-job.yaml
+          kubectl -n marvel wait --for=condition=complete job/marvel-migrate --timeout=180s
+
+      - name: Deploy applications
+        run: |
+          kubectl apply -f k8s/backend.yaml -f k8s/frontend-public.yaml -f k8s/frontend-admin.yaml
+          for d in backend frontend-public frontend-admin; do
+            kubectl -n marvel rollout status deployment/$d --timeout=180s
+          done
+
+      - name: Port-forward services
+        run: |
+          kubectl -n marvel port-forward svc/backend 8000:8000 >/tmp/pf-backend.log 2>&1 &
+          kubectl -n marvel port-forward svc/frontend-public 8080:80 >/tmp/pf-public.log 2>&1 &
+          kubectl -n marvel port-forward svc/frontend-admin 8081:80 >/tmp/pf-admin.log 2>&1 &
+          sleep 5
+
+      - name: Smoke tests
+        run: bash infra/scripts/smoke-test.sh
+
+      # Mise à jour défaillante : image inexistante. Avec maxUnavailable: 0, les anciens Pods
+      # continuent de servir ; on constate l'échec puis on revient en arrière (cours Ch.3).
+      - name: Failed rollout then rollback
+        run: |
+          kubectl -n marvel set image deployment/backend backend=marvel-backend:version-inexistante
+          if kubectl -n marvel rollout status deployment/backend --timeout=60s; then
+            echo "Le rollout défaillant aurait dû échouer"; exit 1
+          fi
+          echo "Rollout en échec comme prévu, retour arrière :"
+          kubectl -n marvel rollout undo deployment/backend
+          kubectl -n marvel rollout status deployment/backend --timeout=120s
+          kubectl -n marvel rollout history deployment/backend
+
+      - name: Smoke tests after rollback
+        run: bash infra/scripts/smoke-test.sh
+
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl -n marvel get all
+          kubectl -n marvel describe pods | tail -80
+          kubectl -n marvel logs deployment/backend --tail=80 || true

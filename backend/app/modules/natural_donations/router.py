@@ -163,7 +163,7 @@ async def nat03_upload_item_image(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except ItemNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    except InvalidImageError as exc:                          # ← AJOUT
+    except InvalidImageError as exc:  # ← AJOUT
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
     except InvalidStatusTransitionError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
@@ -201,7 +201,7 @@ async def nat19_replace_item_image(
         )
     except NaturalDonNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    except InvalidImageError as exc:                          # ← AJOUT
+    except InvalidImageError as exc:  # ← AJOUT
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
     except ItemNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc

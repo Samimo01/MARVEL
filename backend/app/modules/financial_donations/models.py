@@ -58,6 +58,6 @@ class FinancialDon(Base):
         Uuid(as_uuid=True), ForeignKey("campaigns.id_campaign", ondelete="CASCADE"), nullable=False
     )
     id_ben_file: Mapped[UUID | None] = mapped_column(
-    Uuid(as_uuid=True),
-    nullable=True,
+        Uuid(as_uuid=True),
+        nullable=True,
     )

@@ -63,11 +63,7 @@ def get_my_notifications(
             effective_is_read = False
 
     effective_page_size = size or limit or page_size
-    effective_page = (
-        (offset // effective_page_size) + 1
-        if offset
-        else page
-    )
+    effective_page = (offset // effective_page_size) + 1 if offset else page
     effective_offset = offset if offset else None
 
     return service.list_my_notifications(

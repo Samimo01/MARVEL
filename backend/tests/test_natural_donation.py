@@ -117,9 +117,7 @@ def _assign_administrator_role(test_session, user_id: UUID) -> None:
 
 def _assign_stock_manager_role(test_session, user_id: UUID) -> None:
     with test_session() as session:
-        stock_role = session.scalar(
-            select(Role).where(Role.role_name == "Stock_Manager")
-        )
+        stock_role = session.scalar(select(Role).where(Role.role_name == "Stock_Manager"))
         if stock_role is None:
             stock_role = Role(role_name="Stock_Manager")
             session.add(stock_role)
@@ -511,9 +509,7 @@ def test_nat11_stock_in_links_only_compliant_items_and_updates_stock_quantity(
         headers=headers,
     )
     assert stock_in.status_code == 200
-    stocked_items_by_id = {
-        item["id_nat"]: item for item in stock_in.json()["items"]
-    }
+    stocked_items_by_id = {item["id_nat"]: item for item in stock_in.json()["items"]}
     compliant_item = stocked_items_by_id[item_ids[0]]
     non_compliant_item = stocked_items_by_id[item_ids[1]]
     stock_id = UUID(compliant_item["id_stock"])
@@ -613,9 +609,7 @@ def test_nat11_stock_in_uses_a_separate_stock_for_each_object_type(natural_clien
     item_ids = [item["id_nat"] for item in donation_data["items"]]
     expected_quantity_by_object_id = {
         UUID(item["id_object"]): received_quantity
-        for item, received_quantity in zip(
-            donation_data["items"], (3, 2), strict=True
-        )
+        for item, received_quantity in zip(donation_data["items"], (3, 2), strict=True)
     }
     assert (
         client.post(
@@ -734,9 +728,12 @@ def test_stk01_lists_stock_items_with_filters_and_role_access(natural_client) ->
         "Vêtements",
         "Livres",
     }
-    assert next(
-        item for item in listed.json() if item["object_type"] == "Livres"
-    )["available_quantity"] == "0.00"
+    assert (
+        next(item for item in listed.json() if item["object_type"] == "Livres")[
+            "available_quantity"
+        ]
+        == "0.00"
+    )
     assert len(by_type.json()) == 1
     assert len(by_category.json()) == 1
     assert by_category.json()[0]["category"] == "Vêtements"
@@ -854,9 +851,7 @@ def test_stk03_06_stock_detail_update_quantity_and_delete(natural_client) -> Non
 
     with test_session() as session:
         connection = session.connection()
-        connection.exec_driver_sql(
-            "CREATE TABLE distribution_lines (id_stock CHAR(32) NOT NULL)"
-        )
+        connection.exec_driver_sql("CREATE TABLE distribution_lines (id_stock CHAR(32) NOT NULL)")
         connection.exec_driver_sql(
             "INSERT INTO distribution_lines (id_stock) VALUES (?)",
             (UUID(stock_id).hex,),

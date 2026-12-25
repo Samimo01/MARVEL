@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import String, create_engine, select
+from sqlalchemy import String, create_engine, event, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -16,10 +16,10 @@ from app.database import Base, get_db
 from app.main import app
 from app.modules.auth.cookies import ACCESS_TOKEN_COOKIE
 from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
+from app.modules.notifications.models import Notification
 from app.modules.requests.models import (
     BeneficiaryFile,
     HelpRequest,
-    Notification,
     SupportingDocument,
     VolunteerRequest,
 )
@@ -49,6 +49,16 @@ def request_client(
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    # Enregistre gen_random_uuid() pour assurer la compatibilité avec SQLite
+    @event.listens_for(engine, "connect")
+    def register_sqlite_functions(dbapi_connection, _connection_record):
+        dbapi_connection.create_function(
+            "gen_random_uuid",
+            0,
+            lambda: uuid4().hex,
+        )
+
     request_tables = [
         User.__table__,
         Role.__table__,
@@ -61,6 +71,7 @@ def request_client(
         BeneficiaryFile.__table__,
         SupportingDocument.__table__,
     ]
+
     Base.metadata.create_all(engine, tables=request_tables)
     test_session = sessionmaker(bind=engine, autoflush=False)
     monkeypatch.setattr("app.main.SessionLocal", test_session)
@@ -422,10 +433,7 @@ def test_provide_association_help_request_complement_resubmits_request(request_c
 
     assert response.status_code == 200, response.text
     assert response.json()["request"]["status"] == "Submissive"
-    assert (
-        response.json()["request"]["public_support"]
-        == "Familles en situation de précarité"
-    )
+    assert response.json()["request"]["public_support"] == "Familles en situation de précarité"
 
 
 def test_provide_volunteer_request_complement_resubmits_request(request_client):
@@ -778,9 +786,7 @@ def test_download_help_request_document_for_owner(request_client):
         "attachment; filename*=UTF-8''justificatif.pdf"
     )
     assert response.headers["cache-control"] == "private, no-store"
-    supabase.storage.from_.return_value.download.assert_called_once_with(
-        document["document_url"]
-    )
+    supabase.storage.from_.return_value.download.assert_called_once_with(document["document_url"])
 
     with test_session() as session:
         saved_document = session.get(
@@ -812,9 +818,7 @@ def test_download_help_request_document_for_authorized_staff(request_client, rol
         )
 
     assert response.status_code == 200, response.text
-    supabase.storage.from_.return_value.download.assert_called_once_with(
-        document["document_url"]
-    )
+    supabase.storage.from_.return_value.download.assert_called_once_with(document["document_url"])
 
 
 def test_download_help_request_document_rejects_other_user(request_client):
@@ -889,14 +893,15 @@ def test_delete_help_request_document_for_owner_when_request_allows_it(
         )
 
     assert response.status_code == 204
-    supabase.storage.from_.return_value.remove.assert_called_once_with(
-        [document["document_url"]]
-    )
+    supabase.storage.from_.return_value.remove.assert_called_once_with([document["document_url"]])
     with test_session() as session:
-        assert session.get(
-            SupportingDocument,
-            (help_request_id, UUID(document["id_supp_doc"])),
-        ) is None
+        assert (
+            session.get(
+                SupportingDocument,
+                (help_request_id, UUID(document["id_supp_doc"])),
+            )
+            is None
+        )
 
 
 def test_delete_help_request_document_rejects_non_owner(request_client):
@@ -994,10 +999,13 @@ def test_delete_help_request_document_restores_file_if_database_delete_fails(
         file_options={"content-type": "application/pdf", "upsert": "true"},
     )
     with test_session() as session:
-        assert session.get(
-            SupportingDocument,
-            (help_request_id, UUID(document["id_supp_doc"])),
-        ) is not None
+        assert (
+            session.get(
+                SupportingDocument,
+                (help_request_id, UUID(document["id_supp_doc"])),
+            )
+            is not None
+        )
 
 
 @pytest.mark.parametrize("role_name", ["Collection_Manager", "Administrator"])
@@ -1052,10 +1060,11 @@ def test_list_requests_returns_paginated_mixed_request_types(request_client, rol
     assert first_body["page_size"] == 2
     assert len(first_body["items"]) == 2
     assert len(second_body["items"]) == 1
-    assert {
-        item["request_type"]
-        for item in first_body["items"] + second_body["items"]
-    } == {"individual", "association", "volunteer"}
+    assert {item["request_type"] for item in first_body["items"] + second_body["items"]} == {
+        "individual",
+        "association",
+        "volunteer",
+    }
     assert all(
         item["request"]["id_user_request"] == str(requester_id)
         for item in first_body["items"] + second_body["items"]
@@ -1117,8 +1126,7 @@ def test_list_requests_applies_type_status_date_and_requester_filters(request_cl
     )
     assert other_requester_response.status_code == 200
     assert [
-        item["request"]["id_volunt_req"]
-        for item in other_requester_response.json()["items"]
+        item["request"]["id_volunt_req"] for item in other_requester_response.json()["items"]
     ] == [str(other_id)]
 
 
@@ -1352,9 +1360,7 @@ def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request
     assert response.status_code == 200, response.text
     assert response.json()["request"]["status"] == "Accept"
     with test_session() as session:
-        beneficiary_role = session.scalar(
-            select(Role).where(Role.role_name == "Beneficiary")
-        )
+        beneficiary_role = session.scalar(select(Role).where(Role.role_name == "Beneficiary"))
         beneficiary_assignment = session.scalar(
             select(RoleAssignment).where(
                 RoleAssignment.id_user == requester_id,
@@ -1371,9 +1377,10 @@ def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request
         assert beneficiary_assignment.assignment_type == "assigned"
         assert notification is not None
         assert "bénévolat" in notification.message
-        assert session.scalar(
-            select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
-        ) is None
+        assert (
+            session.scalar(select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id))
+            is None
+        )
 
 
 def test_reject_request_stores_reason_and_notifies_requester(request_client):
@@ -1544,9 +1551,10 @@ def test_request_decision_rejects_request_not_in_progress(request_client):
     assert response.status_code == 409
     with test_session() as session:
         assert session.get(HelpRequest, request_id).status == "Submissive"
-        assert session.scalar(
-            select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
-        ) is None
-        assert session.scalar(
-            select(Notification).where(Notification.entity_id == request_id)
-        ) is None
+        assert (
+            session.scalar(select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id))
+            is None
+        )
+        assert (
+            session.scalar(select(Notification).where(Notification.entity_id == request_id)) is None
+        )

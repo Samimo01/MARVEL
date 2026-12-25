@@ -115,8 +115,7 @@ def list_processing_requests(
     )
     return {
         "items": [
-            {"request_type": request_type, "request": request}
-            for request_type, request in items
+            {"request_type": request_type, "request": request} for request_type, request in items
         ],
         "total": total,
         "page": page,
@@ -192,9 +191,7 @@ def get_request_detail(
 ) -> dict:
     help_request = repo.get_help_request(db, request_id)
     if help_request is not None:
-        if help_request.id_user_request != user_id and not _has_request_staff_access(
-            db, user_id
-        ):
+        if help_request.id_user_request != user_id and not _has_request_staff_access(db, user_id):
             raise RequestAccessError("Vous n'êtes pas autorisé à consulter cette demande.")
         return {
             "request_type": "help",
@@ -205,9 +202,7 @@ def get_request_detail(
     volunteer_request = repo.get_volunteer_request(db, request_id)
     if volunteer_request is None:
         raise RequestNotFoundError("Demande introuvable.")
-    if volunteer_request.id_user_request != user_id and not _has_request_staff_access(
-        db, user_id
-    ):
+    if volunteer_request.id_user_request != user_id and not _has_request_staff_access(db, user_id):
         raise RequestAccessError("Vous n'êtes pas autorisé à consulter cette demande.")
 
     return {
@@ -229,9 +224,7 @@ def review_request(
     if request is None:
         raise RequestNotFoundError("Demande introuvable.")
     if request.status != "Submissive":
-        raise RequestStatusConflictError(
-            "Seule une demande soumise peut être prise en charge."
-        )
+        raise RequestStatusConflictError("Seule une demande soumise peut être prise en charge.")
 
     try:
         repo.update_request_fields(
@@ -265,13 +258,9 @@ def _process_request_decision(
     if request is None:
         raise RequestNotFoundError("Demande introuvable.")
     if request.status != "In_progress":
-        raise RequestStatusConflictError(
-            "Seule une demande en cours peut recevoir cette décision."
-        )
+        raise RequestStatusConflictError("Seule une demande en cours peut recevoir cette décision.")
     if request.id_user_request is None:
-        raise RequestStatusConflictError(
-            "La demande ne possède pas de demandeur à notifier."
-        )
+        raise RequestStatusConflictError("La demande ne possède pas de demandeur à notifier.")
 
     now = datetime.now(UTC)
     is_volunteer_request = isinstance(request, VolunteerRequest)
@@ -281,14 +270,11 @@ def _process_request_decision(
         notification_message = f"Votre demande {request_subject} a été acceptée."
     elif status == "Refuse":
         notification_title = "Demande refusée"
-        notification_message = (
-            f"Votre demande {request_subject} a été refusée. Motif : {reason}"
-        )
+        notification_message = f"Votre demande {request_subject} a été refusée. Motif : {reason}"
     else:
         notification_title = "Complément demandé"
         notification_message = (
-            f"Un complément est demandé pour votre demande {request_subject}. "
-            f"Motif : {reason}"
+            f"Un complément est demandé pour votre demande {request_subject}. Motif : {reason}"
         )
 
     try:
@@ -465,9 +451,7 @@ def upload_supporting_document(
             },
         )
     except Exception as exc:
-        raise SupportingDocumentUploadError(
-            "Échec du téléversement du justificatif."
-        ) from exc
+        raise SupportingDocumentUploadError("Échec du téléversement du justificatif.") from exc
 
     try:
         document = repo.create_supporting_document(
@@ -505,9 +489,7 @@ def download_supporting_document(
         raise HelpRequestNotFoundError("Demande d'aide introuvable.")
 
     if help_request.id_user_request != user_id and not _has_request_staff_access(db, user_id):
-        raise SupportingDocumentAccessError(
-            "Vous n'êtes pas autorisé à consulter ce justificatif."
-        )
+        raise SupportingDocumentAccessError("Vous n'êtes pas autorisé à consulter ce justificatif.")
 
     document = repo.get_supporting_document(db, help_request_id, document_id)
     if document is None:

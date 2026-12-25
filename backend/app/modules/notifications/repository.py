@@ -8,14 +8,17 @@ from app.modules.notifications.models import Notification
 
 
 def count_unread_notifications(db: Session, user_id: UUID) -> int:
-    return db.scalar(
-        select(func.count())
-        .select_from(Notification)
-        .where(
-            Notification.id_user == user_id,
-            Notification.is_read.is_(False),
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(Notification)
+            .where(
+                Notification.id_user == user_id,
+                Notification.is_read.is_(False),
+            )
         )
-    ) or 0
+        or 0
+    )
 
 
 def get_notification(db: Session, notification_id: UUID) -> Notification | None:
@@ -65,9 +68,7 @@ def list_notifications(
     count_query = select(func.count()).select_from(query.subquery())
     total = db.scalar(count_query) or 0
 
-    effective_offset = (
-        offset if offset is not None else (page - 1) * page_size
-    )
+    effective_offset = offset if offset is not None else (page - 1) * page_size
     query = query.order_by(
         Notification.sent_at.desc().nullsfirst(),
         Notification.created_at.desc(),

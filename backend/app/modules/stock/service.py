@@ -64,13 +64,8 @@ def create_stock(session: Session, payload: StockCreate) -> StockItemOut:
     except IntegrityError as exc:
         session.rollback()
         constraint_name = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
-        if (
-            constraint_name == "uq_stocks_id_object"
-            or "stocks.id_object" in str(exc.orig)
-        ):
-            raise StockAlreadyExistsError(
-                "Un stock existe déjà pour ce type d'objet."
-            ) from exc
+        if constraint_name == "uq_stocks_id_object" or "stocks.id_object" in str(exc.orig):
+            raise StockAlreadyExistsError("Un stock existe déjà pour ce type d'objet.") from exc
         raise
 
     session.refresh(stock)
@@ -108,9 +103,7 @@ def update_stock(
                 values["id_object"],
             )
             if existing is not None:
-                raise StockAlreadyExistsError(
-                    "Un stock existe déjà pour ce type d'objet."
-                )
+                raise StockAlreadyExistsError("Un stock existe déjà pour ce type d'objet.")
 
     for field, value in values.items():
         setattr(stock, field, value)
@@ -120,13 +113,8 @@ def update_stock(
     except IntegrityError as exc:
         session.rollback()
         constraint_name = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
-        if (
-            constraint_name == "uq_stocks_id_object"
-            or "stocks.id_object" in str(exc.orig)
-        ):
-            raise StockAlreadyExistsError(
-                "Un stock existe déjà pour ce type d'objet."
-            ) from exc
+        if constraint_name == "uq_stocks_id_object" or "stocks.id_object" in str(exc.orig):
+            raise StockAlreadyExistsError("Un stock existe déjà pour ce type d'objet.") from exc
         raise
 
     session.refresh(stock)
@@ -163,16 +151,12 @@ def delete_stock(session: Session, stock_id: UUID) -> None:
     ):
         has_distribution = session.execute(
             text(
-                "SELECT EXISTS ("
-                "SELECT 1 FROM distribution_lines WHERE id_stock = :stock_id"
-                ")"
+                "SELECT EXISTS (SELECT 1 FROM distribution_lines WHERE id_stock = :stock_id)"
             ).bindparams(bindparam("stock_id", type_=Uuid(as_uuid=True))),
             {"stock_id": stock_id},
         ).scalar()
     if has_distribution:
-        raise StockInUseError(
-            "Impossible de supprimer un stock associé à une distribution."
-        )
+        raise StockInUseError("Impossible de supprimer un stock associé à une distribution.")
 
     stock_repo.delete_stock(session, stock)
     session.commit()

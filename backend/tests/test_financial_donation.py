@@ -219,6 +219,8 @@ def test_get_donation_detail_and_receipt(donations_client) -> None:
     receipt_admin = client.get(f"/api/v1/dons/{don_id}/receipt", headers=admin_headers)
     assert receipt_admin.status_code == 200
     assert receipt_admin.content[:4] == b"%PDF"
+
+
 # ============================================================
 # NOUVEAUX TESTS (DON-04, DON-07, DON-09)
 # ============================================================
@@ -285,9 +287,7 @@ def test_anonymous_donation_remains_in_owners_history(donations_client) -> None:
     assert created.json()["id_user"] == str(user_id)
     history = client.get("/api/v1/dons/me", headers=headers)
     assert history.status_code == 200
-    assert [donation["id_don_f"] for donation in history.json()] == [
-        created.json()["id_don_f"]
-    ]
+    assert [donation["id_don_f"] for donation in history.json()] == [created.json()["id_don_f"]]
 
 
 def test_financial_donation_actions_are_limited_to_owner(donations_client) -> None:
@@ -307,18 +307,27 @@ def test_financial_donation_actions_are_limited_to_owner(donations_client) -> No
     donation_id = created.json()["id_don_f"]
 
     assert client.get(f"/api/v1/dons/{donation_id}", headers=stranger_headers).status_code == 403
-    assert client.post(
-        f"/api/v1/dons/financiers/{donation_id}/pay",
-        headers=stranger_headers,
-    ).status_code == 403
-    assert client.get(
-        f"/api/v1/dons/financiers/{donation_id}/payment-status",
-        headers=stranger_headers,
-    ).status_code == 403
-    assert client.get(
-        f"/api/v1/dons/{donation_id}/receipt",
-        headers=stranger_headers,
-    ).status_code == 403
+    assert (
+        client.post(
+            f"/api/v1/dons/financiers/{donation_id}/pay",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            f"/api/v1/dons/financiers/{donation_id}/payment-status",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            f"/api/v1/dons/{donation_id}/receipt",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
 
 
 def test_don07_list_all_donations_with_filters(donations_client) -> None:

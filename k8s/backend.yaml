@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: marvel
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}   # mise à jour sans coupure
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+        - name: backend
+          image: marvel-backend:demo        # remplacé par l'image GHCR taguée en usage réel
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: marvel-config}
+            - secretRef: {name: marvel-secret}
+          # liveness : le processus répond (redémarrage si muet) ; readiness : la base est joignable
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /ready, port: 8000}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend            # nom DNS utilisé par proxy_pass http://backend:8000 dans nginx.conf
+  namespace: marvel
+spec:
+  selector: {app: backend}
+  ports:
+    - port: 8000
+      targetPort: 8000

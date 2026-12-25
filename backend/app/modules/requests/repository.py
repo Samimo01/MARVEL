@@ -7,10 +7,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.auth.models import Role, RoleAssignment
+from app.modules.notifications.models import Notification
 from app.modules.requests.models import (
     BeneficiaryFile,
     HelpRequest,
-    Notification,
     SupportingDocument,
     VolunteerRequest,
 )
@@ -118,9 +118,7 @@ def list_processing_requests(
         if requester_id is not None:
             help_filters.append(HelpRequest.id_user_request == requester_id)
 
-        total += db.scalar(
-            select(func.count()).select_from(HelpRequest).where(*help_filters)
-        ) or 0
+        total += db.scalar(select(func.count()).select_from(HelpRequest).where(*help_filters)) or 0
         help_requests = db.scalars(
             select(HelpRequest)
             .where(*help_filters)
@@ -146,9 +144,10 @@ def list_processing_requests(
         if requester_id is not None:
             volunteer_filters.append(VolunteerRequest.id_user_request == requester_id)
 
-        total += db.scalar(
-            select(func.count()).select_from(VolunteerRequest).where(*volunteer_filters)
-        ) or 0
+        total += (
+            db.scalar(select(func.count()).select_from(VolunteerRequest).where(*volunteer_filters))
+            or 0
+        )
         volunteer_requests = db.scalars(
             select(VolunteerRequest)
             .where(*volunteer_filters)
@@ -163,11 +162,7 @@ def list_processing_requests(
     rows.sort(
         key=lambda item: (
             item[1].request_at,
-            str(
-                item[1].id_help_req
-                if isinstance(item[1], HelpRequest)
-                else item[1].id_volunt_req
-            ),
+            str(item[1].id_help_req if isinstance(item[1], HelpRequest) else item[1].id_volunt_req),
             item[0],
         ),
         reverse=True,
