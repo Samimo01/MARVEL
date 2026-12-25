@@ -34,6 +34,7 @@ from app.modules.natural_donations.schemas import (
 from app.modules.natural_donations.service import (
     InvalidStatusTransitionError,
     ItemNotFoundError,
+    NaturalDonAccessDeniedError,
     NaturalDonNotFoundError,
     ObjectTypeNotFoundError,
 )
@@ -235,19 +236,33 @@ def nat05_list_natural_dons(
 
 
 @router.get(
+    "/donations/natural/me",
+    response_model=list[NaturalDonWithItemsOut],
+)
+def nat20_list_my_natural_dons(
+    session: DbSession,
+    user: CurrentUser,
+):
+    """Liste les dons en nature de l'utilisateur connecté."""
+    return don_service.list_my_natural_dons(session, user)
+
+
+@router.get(
     "/donations/natural/{id_don_n}",
     response_model=NaturalDonWithItemsOut,
 )
 def nat06_get_natural_don_detail(
     id_don_n: UUID,
     session: DbSession,
-    user: CampaignEditor,
+    user: CurrentUser,
 ):
     """NAT-06 : Détail du don et de ses articles."""
     try:
-        return don_service.get_natural_don_detail(session, id_don_n)
+        return don_service.get_natural_don_detail(session, id_don_n, user)
     except NaturalDonNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except NaturalDonAccessDeniedError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
 
 
 @router.post(

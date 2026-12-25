@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Footer from '@/components/layout/Footer.tsx'
 import Header, { type NavItem } from '@/components/layout/Header.tsx'
 import PageContainer from '@/components/layout/PageContainer.tsx'
+import type { AuthSession } from '@/features/auth/types.ts'
 
 type AppLayoutProps = {
   title: string
@@ -9,6 +10,7 @@ type AppLayoutProps = {
   footerText: string
   children: ReactNode
   isAuthenticated?: boolean
+  user?: AuthSession['user'] | null
   onLogout?: () => void
   logoutPending?: boolean
   fullWidth?: boolean
@@ -22,6 +24,7 @@ export default function AppLayout({
   footerText,
   children,
   isAuthenticated,
+  user,
   onLogout,
   logoutPending,
   fullWidth = false,
@@ -34,6 +37,7 @@ export default function AppLayout({
         title={title}
         items={navItems}
         isAuthenticated={isAuthenticated}
+        user={user}
         onLogout={onLogout}
         logoutPending={logoutPending}
         overlay={overlayHeader}

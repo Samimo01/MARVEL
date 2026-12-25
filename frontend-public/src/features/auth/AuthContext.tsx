@@ -97,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         isAuthenticated: Boolean(session),
         isLoading,
+        user: session?.user ?? null,
         roles: session?.roles ?? [],
         authError,
         refreshSession,

@@ -1,8 +1,10 @@
 """Logique métier du module natural_donations."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.image_utils import convert_image_to_webp
@@ -29,6 +31,7 @@ from app.modules.natural_donations.schemas import (
     ObjectTypeOut,
     ObjectTypeUpdate,
 )
+from app.modules.stock.models import Stock
 
 
 class NaturalDonNotFoundError(Exception):
@@ -44,6 +47,10 @@ class InvalidStatusTransitionError(Exception):
 
 
 class ItemNotFoundError(Exception):
+    pass
+
+
+class NaturalDonAccessDeniedError(Exception):
     pass
 
 
@@ -140,18 +147,22 @@ def create_natural_don(
     )
     don_repo.add_natural_don(session, don)
 
+    created_items: list[NaturalDonItem] = []
     for item_data in payload.items:
         item = NaturalDonItem(
             id_don_n=don.id_don_n,
             **item_data.model_dump(),
         )
         session.add(item)
+        created_items.append(item)
 
     session.commit()
     session.refresh(don)
 
-    don = don_repo.get_natural_don_by_id(session, don.id_don_n)
-    return NaturalDonWithItemsOut.model_validate(don)
+    return NaturalDonWithItemsOut(
+        **NaturalDonOut.model_validate(don).model_dump(),
+        items=[NaturalDonItemOut.model_validate(item) for item in created_items],
+    )
 
 
 def upload_item_image(
@@ -233,8 +244,15 @@ def list_natural_dons(session: Session, status: str | None = None) -> list[Natur
     return [NaturalDonOut.model_validate(d) for d in dons]
 
 
-def get_natural_don_detail(session: Session, id_don_n: UUID) -> NaturalDonWithItemsOut:
+def list_my_natural_dons(session: Session, user: User) -> list[NaturalDonWithItemsOut]:
+    donations = don_repo.list_user_natural_dons(session, user.id_user)
+    return [NaturalDonWithItemsOut.model_validate(donation) for donation in donations]
+
+
+def get_natural_don_detail(session: Session, id_don_n: UUID, user: User) -> NaturalDonWithItemsOut:
     don = _get_don_or_raise(session, id_don_n)
+    if don.id_user != user.id_user and not _is_staff(session, user):
+        raise NaturalDonAccessDeniedError("Vous n'êtes pas autorisé à consulter ce don.")
     return NaturalDonWithItemsOut.model_validate(don)
 
 
@@ -402,12 +420,56 @@ def stock_in_natural_don(session: Session, id_don_n: UUID, user: User) -> Natura
     if don.status not in ["valid", "Collection_Planned"]:
         raise InvalidStatusTransitionError("Le don doit être validé ou planifié.")
 
+    compliant_items = [item for item in don.items if item.is_compliant]
+    for item in compliant_items:
+        if item.id_object is None or item.received_quantity is None:
+            raise InvalidStatusTransitionError(
+                "Chaque article conforme doit avoir un type d'objet et une quantité reçue."
+            )
+
+    object_ids = sorted({item.id_object for item in compliant_items if item.id_object is not None})
+    if object_ids:
+        object_types = session.scalars(
+            select(ObjectType)
+            .where(ObjectType.id_object.in_(object_ids))
+            .order_by(ObjectType.id_object)
+            .with_for_update()
+        ).all()
+        object_types_by_id = {object_type.id_object: object_type for object_type in object_types}
+        if len(object_types_by_id) != len(object_ids):
+            raise InvalidStatusTransitionError(
+                "Le type d'objet d'un article conforme est introuvable."
+            )
+
+        stocks = session.scalars(
+            select(Stock)
+            .where(Stock.id_object.in_(object_ids))
+            .order_by(Stock.id_object)
+            .with_for_update()
+        ).all()
+        stocks_by_object_id = {
+            stock.id_object: stock for stock in stocks if stock.id_object is not None
+        }
+
+        for object_id in object_ids:
+            if object_id not in stocks_by_object_id:
+                stock = Stock(
+                    title=object_types_by_id[object_id].name,
+                    available_quantity=Decimal("0"),
+                    id_object=object_id,
+                )
+                session.add(stock)
+                session.flush()
+                stocks_by_object_id[object_id] = stock
+
+        for item in compliant_items:
+            stock = stocks_by_object_id[item.id_object]
+            stock.available_quantity += item.received_quantity
+            item.id_stock = stock.id_stock
+
     don.status = "In_Stock"
     don.received_by = user.id_user
     don.received_at = datetime.now(UTC)
-    for item in don.items:
-        if item.is_compliant:
-            item.id_stock = f"STOCK-{item.id_nat.hex[:6].upper()}"
 
     session.commit()
     session.refresh(don)

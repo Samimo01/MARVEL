@@ -1,4 +1,4 @@
-import { ApiError, apiGet } from '@/lib/api-client.ts'
+import { ApiError, apiDownload, apiGet } from '@/lib/api-client.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -45,5 +45,20 @@ describe('api-client', () => {
 
     await expect(apiGet('/auth/login')).rejects.toBeInstanceOf(ApiError)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('télécharge un document en conservant les cookies de session', async () => {
+    const blob = new Blob(['pdf'])
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: async () => blob,
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(apiDownload('/dons/donation-id/receipt')).resolves.toBe(blob)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/dons/donation-id/receipt')
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      credentials: 'include',
+    })
   })
 })

@@ -215,7 +215,7 @@ def test_get_donation_detail_and_receipt(donations_client) -> None:
     assert len(receipt_ok.content) > 0
     assert receipt_ok.headers.get("cache-control") == "no-store"
 
-    # 6. Accessible aussi par l'admin (CurrentUser)
+    # 6. L'admin peut consulter les reçus ; les autres donateurs ne le peuvent pas.
     receipt_admin = client.get(f"/api/v1/dons/{don_id}/receipt", headers=admin_headers)
     assert receipt_admin.status_code == 200
     assert receipt_admin.content[:4] == b"%PDF"
@@ -267,6 +267,67 @@ def test_don04_list_my_donations(donations_client) -> None:
     assert len(response.json()) == 2
     assert response.json()[0]["amount"] == "200.00"
     assert response.json()[1]["amount"] == "100.00"
+
+
+def test_anonymous_donation_remains_in_owners_history(donations_client) -> None:
+    client, test_session = donations_client
+    admin_id, admin_token = _register_test_user(client, "admin_anonymous@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    user_id, user_token = _register_test_user(client, "donor_anonymous@example.com")
+    campaign_id = _create_test_campaign(client, {"Authorization": f"Bearer {admin_token}"})
+    headers = {"Authorization": f"Bearer {user_token}"}
+
+    created = client.post(
+        "/api/v1/dons/financiers",
+        json={"amount": 100, "id_campaign": campaign_id, "is_anonymous": True},
+        headers=headers,
+    )
+
+    assert created.status_code == 201
+    assert created.json()["id_user"] == str(user_id)
+    history = client.get("/api/v1/dons/me", headers=headers)
+    assert history.status_code == 200
+    assert [donation["id_don_f"] for donation in history.json()] == [created.json()["id_don_f"]]
+
+
+def test_financial_donation_actions_are_limited_to_owner(donations_client) -> None:
+    client, test_session = donations_client
+    admin_id, admin_token = _register_test_user(client, "admin_owner@example.com")
+    _assign_administrator_role(test_session, admin_id)
+    _, owner_token = _register_test_user(client, "owner@example.com")
+    _, stranger_token = _register_test_user(client, "stranger@example.com")
+    campaign_id = _create_test_campaign(client, {"Authorization": f"Bearer {admin_token}"})
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    stranger_headers = {"Authorization": f"Bearer {stranger_token}"}
+    created = client.post(
+        "/api/v1/dons/financiers",
+        json={"amount": 100, "id_campaign": campaign_id, "is_anonymous": False},
+        headers=owner_headers,
+    )
+    donation_id = created.json()["id_don_f"]
+
+    assert client.get(f"/api/v1/dons/{donation_id}", headers=stranger_headers).status_code == 403
+    assert (
+        client.post(
+            f"/api/v1/dons/financiers/{donation_id}/pay",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            f"/api/v1/dons/financiers/{donation_id}/payment-status",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            f"/api/v1/dons/{donation_id}/receipt",
+            headers=stranger_headers,
+        ).status_code
+        == 403
+    )
 
 
 def test_don07_list_all_donations_with_filters(donations_client) -> None:

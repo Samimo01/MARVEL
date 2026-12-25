@@ -1,15 +1,35 @@
+import { useCallback, useState } from "react";
 import { useAsyncResource } from "@/hooks/use-async-resource";
 import {
-  generateDonationReceipt,
+  openFinancialDonationReceipt,
+  getFinancialDonation,
+  getFinancialDonationPaymentStatus,
   listFinancialDonations,
 } from "@/features/financial-donations/api";
+import type { FinancialDonationFilters } from "@/features/financial-donations/types"
+
 export function useFinancialDonations() {
-  const resource = useAsyncResource(listFinancialDonations);
+  const [filters, setFilters] = useState<FinancialDonationFilters>({
+    limit: 50,
+    offset: 0,
+  });
+  const loadDonations = useCallback(
+    () => listFinancialDonations(filters),
+    [filters],
+  );
+  const resource = useAsyncResource(loadDonations);
   const rows = (resource.data ?? []).map((donation) => ({
     ...donation,
-    canGenerateReceipt: ["success", "succeeded", "paid", "successful"].includes(
-      donation.status.toLowerCase(),
-    ),
+    canDownloadReceipt: donation.status === "Success",
   }));
-  return { ...resource, rows, generateReceipt: generateDonationReceipt };
+
+  return {
+    ...resource,
+    rows,
+    filters,
+    setFilters,
+    getDetail: getFinancialDonation,
+    getPaymentStatus: getFinancialDonationPaymentStatus,
+    openReceipt: openFinancialDonationReceipt,
+  };
 }

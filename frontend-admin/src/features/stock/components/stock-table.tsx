@@ -1,4 +1,8 @@
-import { DataPanel, type Column } from "@/components/shared/feature-page";
+import {
+  DataPanel,
+  StatusPill,
+  type Column,
+} from "@/components/shared/feature-page";
 type Item = {
   id: string;
   name: string;
@@ -26,7 +30,11 @@ export default function StockTable({
         </strong>
       ),
     },
-    { key: "status", label: "État" },
+    {
+      key: "status",
+      label: "État",
+      render: (row) => <StatusPill value={row.status} />,
+    },
   ];
   return (
     <DataPanel

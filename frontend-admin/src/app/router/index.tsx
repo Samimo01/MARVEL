@@ -19,6 +19,7 @@ import { BeneficiariesPage } from "@/features/beneficiaries";
 import { DistributionsPage } from "@/features/distributions";
 import { UsersPage } from "@/features/users";
 import { LoginPage } from "@/features/auth";
+import { EventsPage } from "@/features/campaigns";
 
 export default function AppRouter() {
   return (
@@ -56,6 +57,14 @@ export default function AppRouter() {
           element={
             <RoleGuard roles={PAGE_PERMISSIONS.campaigns}>
               <CampaignsPage />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="events"
+          element={
+            <RoleGuard roles={PAGE_PERMISSIONS.campaigns}>
+              <EventsPage />
             </RoleGuard>
           }
         />

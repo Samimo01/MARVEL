@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
-import { LogoutIcon, MenuIcon } from '@/components/icons/index.tsx'
+import { MenuIcon } from '@/components/icons/index.tsx'
 import JoinButton from '@/components/layout/JoinButton.tsx'
 import { focusRing } from '@/components/layout/classes.ts'
 import HeaderUtilities from '@/components/layout/HeaderUtilities.tsx'
 import MobileMenu from '@/components/layout/MobileMenu.tsx'
+import ProfileMenu from '@/components/layout/ProfileMenu.tsx'
 import type { NavItem } from '@/components/layout/types.ts'
+import type { AuthSession } from '@/features/auth/types.ts'
 
 export type { NavItem } from '@/components/layout/types.ts'
 
@@ -14,6 +16,7 @@ type HeaderProps = {
   title: string
   items: NavItem[]
   isAuthenticated?: boolean
+  user?: AuthSession['user'] | null
   onLogout?: () => void
   logoutPending?: boolean
   overlay?: boolean
@@ -30,6 +33,7 @@ export default function Header({
   title,
   items,
   isAuthenticated = false,
+  user = null,
   onLogout,
   logoutPending = false,
   overlay = false,
@@ -70,6 +74,9 @@ export default function Header({
   }, [menuOpen])
 
   const vIndex = title.indexOf('V')
+  const visibleItems = isAuthenticated
+    ? items.filter((item) => item.to !== '/espace-donateur')
+    : items
 
   return (
     <header
@@ -96,7 +103,7 @@ export default function Header({
 
         <div className="hidden items-center gap-4 lg:flex">
           <nav aria-label="Navigation principale" className="flex items-center gap-1">
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <NavLink key={item.to} to={item.to} end className={navLinkClass}>
                 {item.label}
               </NavLink>
@@ -108,21 +115,25 @@ export default function Header({
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
           {isAuthenticated ? (
-            <button
-              type="button"
-              className={`inline-flex h-10 items-center gap-2 rounded-full border border-danger/30 bg-danger/5 px-4 text-sm font-semibold text-danger transition-colors duration-200 hover:bg-danger/15 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
-              onClick={onLogout}
-              disabled={logoutPending}
-            >
-              <LogoutIcon className="h-4 w-4" />
-              {logoutPending ? 'Déconnexion...' : 'Déconnexion'}
-            </button>
+            <ProfileMenu
+              user={user}
+              onLogout={onLogout}
+              logoutPending={logoutPending}
+            />
           ) : (
             <JoinButton />
           )}
         </div>
 
         <div className="ml-auto flex items-center gap-2 lg:hidden">
+          {isAuthenticated && (
+            <ProfileMenu
+              user={user}
+              onLogout={onLogout}
+              logoutPending={logoutPending}
+            />
+          )}
+
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
           <button
@@ -140,13 +151,8 @@ export default function Header({
 
       <MobileMenu
         open={menuOpen}
-        items={items}
+        items={visibleItems}
         isAuthenticated={isAuthenticated}
-        onLogout={() => {
-          setMenuOpen(false)
-          onLogout?.()
-        }}
-        logoutPending={logoutPending}
         onNavigate={() => setMenuOpen(false)}
       />
     </header>

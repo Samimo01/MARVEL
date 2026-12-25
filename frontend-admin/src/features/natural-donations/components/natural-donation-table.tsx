@@ -4,23 +4,30 @@ import {
   type Column,
 } from "@/components/shared/feature-page";
 import type { NaturalDonation } from "@/features/natural-donations/types";
+
 type NaturalDonationRow = NaturalDonation & {
   canValidate: boolean;
   canReject: boolean;
   canStockIn: boolean;
+  canPlan: boolean;
 };
+
 export default function NaturalDonationTable({
   rows,
   loading,
   onValidate,
   onReject,
   onStockIn,
+  onDetail,
+  onPlan,
 }: {
   rows: NaturalDonationRow[];
   loading: boolean;
   onValidate: (id: string) => void;
   onReject: (id: string) => void;
   onStockIn: (id: string) => void;
+  onDetail: (id: string) => void;
+  onPlan: (row: NaturalDonationRow) => void;
 }) {
   const columns: Column<NaturalDonationRow>[] = [
     {
@@ -73,10 +80,25 @@ export default function NaturalDonationTable({
               Entrée en stock
             </button>
           )}
+          {r.canPlan && (
+            <button
+              className="text-xs text-brand-600"
+              onClick={() => onPlan(r)}
+            >
+              Planifier
+            </button>
+          )}
+          <button
+            className="text-xs text-gray-600"
+            onClick={() => onDetail(r.id_don_n)}
+          >
+            Détail
+          </button>
         </div>
       ),
     },
   ];
+
   return (
     <DataPanel
       title="Déclarations de dons en nature"
