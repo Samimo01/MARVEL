@@ -47,13 +47,16 @@ def list_distributions(
     )
 
     if status is not None:
-        statement = statement.where(Distribution.status == status)
+        statement = statement.where(
+            Distribution.status == status
+        )
 
     if id_ben_file is not None:
         statement = statement.where(
             Distribution.id_ben_file == id_ben_file
         )
 
+    # Les filtres portent sur la date planifiée (planned_at).
     if date_from is not None:
         statement = statement.where(
             Distribution.distribution_date >= date_from
@@ -71,7 +74,10 @@ def get_beneficiary_file(
     session: Session,
     beneficiary_file_id: UUID,
 ) -> BeneficiaryFile | None:
-    return session.get(BeneficiaryFile, beneficiary_file_id)
+    return session.get(
+        BeneficiaryFile,
+        beneficiary_file_id,
+    )
 
 
 def get_beneficiary_user_id(
@@ -84,7 +90,9 @@ def get_beneficiary_user_id(
             BeneficiaryFile,
             BeneficiaryFile.id_help_req == HelpRequest.id_help_req,
         )
-        .where(BeneficiaryFile.id_ben_file == beneficiary_file_id)
+        .where(
+            BeneficiaryFile.id_ben_file == beneficiary_file_id
+        )
     )
 
     return session.scalar(statement)
@@ -96,7 +104,9 @@ def get_stock(
     *,
     for_update: bool = False,
 ) -> Stock | None:
-    statement = select(Stock).where(Stock.id_stock == stock_id)
+    statement = select(Stock).where(
+        Stock.id_stock == stock_id
+    )
 
     if for_update:
         statement = statement.with_for_update()

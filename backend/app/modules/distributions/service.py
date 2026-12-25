@@ -82,6 +82,14 @@ def _validate_beneficiary_file(
         )
 
 
+def _get_line_value(line, field: str):
+    """Récupérer une valeur depuis un dictionnaire ou un schéma Pydantic."""
+    if isinstance(line, dict):
+        return line[field]
+
+    return getattr(line, field)
+
+
 def _validate_lines(
     session: Session,
     lines,
@@ -92,11 +100,19 @@ def _validate_lines(
         )
 
     for line in lines:
-        stock = repo.get_stock(session, line.id_stock)
+        stock_id = _get_line_value(line, "id_stock")
+        quantity = _get_line_value(line, "quantity")
+
+        if quantity <= 0:
+            raise DistributionValidationError(
+                "La quantité doit être strictement positive."
+            )
+
+        stock = repo.get_stock(session, stock_id)
 
         if stock is None:
             raise DistributionNotFoundError(
-                f"Stock {line.id_stock} introuvable."
+                f"Stock {stock_id} introuvable."
             )
 
 
@@ -201,8 +217,8 @@ def update_distribution(
 
         distribution.lines = [
             DistributionLine(
-                id_stock=line.id_stock,
-                quantity=line.quantity,
+                id_stock=_get_line_value(line, "id_stock"),
+                quantity=_get_line_value(line, "quantity"),
             )
             for line in values["lines"]
         ]
@@ -227,7 +243,6 @@ def stock_out(
             "La sortie du stock est possible uniquement pour une distribution planifiée."
         )
 
-    # Regrouper les quantités si plusieurs lignes utilisent le même stock.
     required_quantities: dict[UUID, Decimal] = defaultdict(
         lambda: Decimal("0")
     )
@@ -235,7 +250,6 @@ def stock_out(
     for line in distribution.lines:
         required_quantities[line.id_stock] += line.quantity
 
-    # Verrouiller les stocks dans un ordre déterministe.
     locked_stocks = {}
 
     for stock_id in sorted(required_quantities, key=str):
@@ -252,7 +266,6 @@ def stock_out(
 
         locked_stocks[stock_id] = stock
 
-    # Vérifier toutes les quantités avant toute modification.
     for stock_id, required in required_quantities.items():
         stock = locked_stocks[stock_id]
 
@@ -263,7 +276,6 @@ def stock_out(
                 f"nécessaire : {required}."
             )
 
-    # Décrémenter les stocks.
     for stock_id, required in required_quantities.items():
         locked_stocks[stock_id].available_quantity -= required
 
@@ -333,7 +345,6 @@ def cancel_distribution(
             "Une distribution déjà remise ne peut pas être annulée."
         )
 
-    # Si la sortie de stock a été effectuée, réintégrer les quantités.
     if distribution.status == "Exited":
         restored_quantities: dict[UUID, Decimal] = defaultdict(
             lambda: Decimal("0")

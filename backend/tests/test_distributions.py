@@ -6,10 +6,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, select
+from sqlalchemy import String, create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
-from sqlalchemy import String
 
 from app.config import settings
 from app.database import Base, get_db
@@ -277,6 +276,7 @@ def _create_distribution(
         "/api/v1/distributions",
         json={
             "id_ben_file": str(beneficiary_file_id),
+            "distribution_date": "2026-12-25T10:00:00Z",
             "lines": [
                 {
                     "id_stock": str(stock_id),
@@ -1229,8 +1229,10 @@ def test_distributions_role_access(distribution_client) -> None:
         == 403
     )
 
-    # Utilisateur non authentifié.
-    assert (
-        client.get("/api/v1/distributions").status_code
-        == 401
-    )
+    # Supprime le cookie conservé par TestClient.
+    # La requête suivante est donc réellement anonyme.
+    client.cookies.delete(ACCESS_TOKEN_COOKIE)
+
+    response = client.get("/api/v1/distributions")
+
+    assert response.status_code == 401
