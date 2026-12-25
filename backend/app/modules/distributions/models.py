@@ -11,13 +11,11 @@ from sqlalchemy import (
     Numeric,
     Uuid,
     func,
-    text,
 )
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
-
 
 distribution_status_type = ENUM(
     "Planned",

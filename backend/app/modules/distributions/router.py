@@ -1,7 +1,7 @@
 """Routes API du module distributions."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -31,6 +31,16 @@ DistributionStatus = Literal[
     "Exited",
     "Delivered_confirmed",
     "Canceled",
+]
+
+DbSession = Annotated[Session, Depends(get_db)]
+DistributionStaff = Annotated[
+    User,
+    Depends(require_natural_donation_staff),
+]
+StockManager = Annotated[
+    User,
+    Depends(require_stock_manager_or_admin),
 ]
 
 
@@ -65,8 +75,8 @@ def _handle_error(exc: Exception) -> None:
 )
 def create_distribution(
     payload: DistributionCreate,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_natural_donation_staff),
+    session: DbSession,
+    user: DistributionStaff,
 ):
     try:
         return service.create_distribution(
@@ -89,15 +99,15 @@ def create_distribution(
     response_model=list[DistributionListItem],
 )
 def list_distributions(
-    distribution_status: DistributionStatus | None = Query(
-        default=None,
-        alias="status",
-    ),
+    distribution_status: Annotated[
+        DistributionStatus | None,
+        Query(alias="status"),
+    ] = None,
     id_ben_file: UUID | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_natural_donation_staff),
+    session: DbSession = ...,
+    user: DistributionStaff = ...,
 ):
     try:
         return service.get_distributions(
@@ -119,8 +129,8 @@ def list_distributions(
 )
 def get_distribution(
     distribution_id: UUID,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_natural_donation_staff),
+    session: DbSession,
+    user: DistributionStaff,
 ):
     try:
         return service.get_distribution(
@@ -140,8 +150,8 @@ def get_distribution(
 def update_distribution(
     distribution_id: UUID,
     payload: DistributionUpdate,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_stock_manager_or_admin),
+    session: DbSession,
+    user: StockManager,
 ):
     try:
         return service.update_distribution(
@@ -165,8 +175,8 @@ def update_distribution(
 )
 def distribution_stock_out(
     distribution_id: UUID,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_stock_manager_or_admin),
+    session: DbSession,
+    user: StockManager,
 ):
     try:
         return service.stock_out(
@@ -188,8 +198,8 @@ def distribution_stock_out(
 )
 def distribution_confirm_delivery(
     distribution_id: UUID,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_stock_manager_or_admin),
+    session: DbSession,
+    user: StockManager,
 ):
     try:
         return service.confirm_delivery(
@@ -211,8 +221,8 @@ def distribution_confirm_delivery(
 )
 def distribution_cancel(
     distribution_id: UUID,
-    session: Session = Depends(get_db),
-    user: User = Depends(require_stock_manager_or_admin),
+    session: DbSession,
+    user: StockManager,
 ):
     try:
         return service.cancel_distribution(

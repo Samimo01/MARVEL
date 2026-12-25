@@ -27,7 +27,6 @@ from app.modules.notifications.models import Notification
 from app.modules.requests.models import BeneficiaryFile, HelpRequest
 from app.modules.stock.models import Stock
 
-
 # ============================================================
 # FIXTURE
 # ============================================================
