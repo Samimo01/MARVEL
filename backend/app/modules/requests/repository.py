@@ -7,10 +7,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.auth.models import Role, RoleAssignment
+from app.modules.notifications.models import Notification
 from app.modules.requests.models import (
     BeneficiaryFile,
     HelpRequest,
-    Notification,
     SupportingDocument,
     VolunteerRequest,
 )

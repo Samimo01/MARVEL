@@ -16,10 +16,10 @@ from app.database import Base, get_db
 from app.main import app
 from app.modules.auth.cookies import ACCESS_TOKEN_COOKIE
 from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
+from app.modules.notifications.models import Notification
 from app.modules.requests.models import (
     BeneficiaryFile,
     HelpRequest,
-    Notification,
     SupportingDocument,
     VolunteerRequest,
 )
