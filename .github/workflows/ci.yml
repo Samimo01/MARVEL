@@ -297,7 +297,7 @@ jobs:
 
       # 2) Scan de vulnérabilités : bloque sur CRITICAL corrigeable, affiche aussi les HIGH
       - name: Scan image with Trivy (rapport HIGH + CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: marvel-${{ matrix.component }}:ci
           scanners: vuln
@@ -306,7 +306,7 @@ jobs:
           exit-code: "0"
 
       - name: Scan image with Trivy (bloquant sur CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: marvel-${{ matrix.component }}:ci
           scanners: vuln
