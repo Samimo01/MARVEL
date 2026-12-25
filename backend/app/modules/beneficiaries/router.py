@@ -67,26 +67,6 @@ def _handle_error(exc: Exception) -> None:
     raise exc
 
 
-# BEN-03 : consulter son propre dossier.
-# Cette route doit être déclarée avant /{beneficiary_file_id}.
-@router.get(
-    "/me",
-    summary="BEN-03 Get My Beneficiary File",
-    response_model=BeneficiaryFileMeResponse,
-)
-def get_my_beneficiary_file(
-    session: DbSession,
-    user: AuthenticatedUser,
-):
-    try:
-        return service.get_my_beneficiary_file(
-            session,
-            user.id_user,
-        )
-    except service.BeneficiaryFileNotFoundError as exc:
-        _handle_error(exc)
-
-
 # BEN-01 : liste paginée des dossiers.
 @router.get(
     "",
@@ -113,6 +93,46 @@ def list_beneficiary_files(
             page_size=page_size,
         )
     except service.BeneficiaryFileValidationError as exc:
+        _handle_error(exc)
+
+
+# BEN-02 : consulter le détail d'un dossier.
+@router.get(
+    "/{beneficiary_file_id}",
+    summary="BEN-02 Get Beneficiary File",
+    response_model=BeneficiaryFileDetail,
+)
+def get_beneficiary_file_detail(
+    beneficiary_file_id: UUID,
+    session: DbSession,
+    user: BeneficiaryFileStaff,
+):
+    try:
+        return service.get_beneficiary_file_detail(
+            session,
+            beneficiary_file_id,
+        )
+    except service.BeneficiaryFileNotFoundError as exc:
+        _handle_error(exc)
+
+
+# BEN-03 : consulter son propre dossier.
+# Cette route doit rester avant les routes dynamiques.
+@router.get(
+    "/me",
+    summary="BEN-03 Get My Beneficiary File",
+    response_model=BeneficiaryFileMeResponse,
+)
+def get_my_beneficiary_file(
+    session: DbSession,
+    user: AuthenticatedUser,
+):
+    try:
+        return service.get_my_beneficiary_file(
+            session,
+            user.id_user,
+        )
+    except service.BeneficiaryFileNotFoundError as exc:
         _handle_error(exc)
 
 
@@ -186,26 +206,6 @@ def get_beneficiary_distributions(
 ):
     try:
         return service.get_beneficiary_distributions(
-            session,
-            beneficiary_file_id,
-        )
-    except service.BeneficiaryFileNotFoundError as exc:
-        _handle_error(exc)
-
-
-# BEN-02 : consulter le détail d'un dossier.
-@router.get(
-    "/{beneficiary_file_id}",
-    summary="BEN-02 Get Beneficiary File",
-    response_model=BeneficiaryFileDetail,
-)
-def get_beneficiary_file_detail(
-    beneficiary_file_id: UUID,
-    session: DbSession,
-    user: BeneficiaryFileStaff,
-):
-    try:
-        return service.get_beneficiary_file_detail(
             session,
             beneficiary_file_id,
         )
