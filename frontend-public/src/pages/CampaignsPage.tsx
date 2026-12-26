@@ -1,11 +1,12 @@
-import CampaignList from '@/features/campaigns/components/CampaignList.tsx'
+import CampaignCatalog from '@/features/campaigns/components/CampaignCatalog.tsx'
 import PublicLayout from '@/pages/PublicLayout.tsx'
 
 export default function CampaignsPage() {
   return (
-    <PublicLayout>
-      <h1 className="mb-6 text-3xl font-bold">Campagnes en cours</h1>
-      <CampaignList />
+    <PublicLayout fullWidth>
+      <main className="mx-auto w-full max-w-[1600px] px-4 pb-10 pt-28 sm:px-6 sm:pb-14 sm:pt-32 lg:px-10">
+        <CampaignCatalog />
+      </main>
     </PublicLayout>
   )
 }
