@@ -1,19 +1,6 @@
-const events = [
-  {
-    date: '12',
-    month: 'DÉC.',
-    title: 'Collecte alimentaire de quartier',
-    time: '10h – 17h',
-    location: 'Lieu à préciser',
-  },
-  {
-    date: '20',
-    month: 'DÉC.',
-    title: 'Collecte de vêtements chauds',
-    time: '14h – 18h',
-    location: 'Lieu à préciser',
-  },
-]
+import { useEffect, useState } from 'react'
+import { fetchPublicEvents } from '@/features/campaigns/api.ts'
+import type { PublicEvent } from '@/features/campaigns/types.ts'
 
 const missions = [
   {
@@ -36,14 +23,142 @@ const missions = [
 
 function DateBlock({ date, month }: { date: string; month: string }) {
   return (
-    <div className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl bg-surface-raised text-foreground">
+    <div className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl bg-surface text-foreground">
       <span className="text-2xl font-extrabold leading-none">{date}</span>
-      <span className="mt-1 text-[10px] font-bold tracking-wider">{month}</span>
+      <span className="mt-1 text-[10px] font-bold tracking-wider">
+        {month}
+      </span>
     </div>
   )
 }
 
+function formatEventDate(eventAt: string | null) {
+  if (!eventAt) {
+    return { date: '--', month: 'À CONFIRMER' }
+  }
+
+  const parsedDate = new Date(eventAt)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return { date: '--', month: 'À CONFIRMER' }
+  }
+
+  return {
+    date: new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit',
+    }).format(parsedDate),
+    month: new Intl.DateTimeFormat('fr-FR', {
+      month: 'short',
+    })
+      .format(parsedDate)
+      .replace('.', '')
+      .toUpperCase(),
+  }
+}
+
+function formatEventTime(eventAt: string | null) {
+  if (!eventAt) return 'Horaire à préciser'
+
+  const parsedDate = new Date(eventAt)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Horaire à préciser'
+  }
+
+  return `À ${new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsedDate)}`
+}
+
+// Retourne les 3 événements futurs les plus proches.
+function getUpcomingEvents(events: PublicEvent[]): PublicEvent[] {
+  const now = new Date()
+
+  return events
+    .filter((event) => {
+      if (!event.event_at) return false
+
+      const eventDate = new Date(event.event_at)
+
+      return (
+        !Number.isNaN(eventDate.getTime()) &&
+        eventDate >= now
+      )
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.event_at!).getTime() -
+        new Date(b.event_at!).getTime(),
+    )
+    .slice(0, 3)
+}
+
+function EventItem({ event }: { event: PublicEvent }) {
+  const { date, month } = formatEventDate(event.event_at)
+
+  return (
+    <article className="flex gap-4 border-b border-border pb-4 last:border-0 last:pb-0">
+      <DateBlock date={date} month={month} />
+
+      <div className="min-w-0 flex-1">
+        <h4 className="font-bold leading-snug">{event.title}</h4>
+
+        {event.description && (
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            {event.description}
+          </p>
+        )}
+
+        <p className="mt-2 text-sm text-muted">
+          {formatEventTime(event.event_at)} ·{' '}
+          {event.place || 'Lieu à préciser'}
+        </p>
+      </div>
+    </article>
+  )
+}
+
 export default function EventsMissionsSection() {
+  const [events, setEvents] = useState<PublicEvent[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadEvents() {
+      setIsLoading(true)
+      setError(false)
+
+      try {
+        const data = await fetchPublicEvents()
+
+        if (isMounted) {
+          setEvents(data)
+        }
+      } catch {
+        if (isMounted) {
+          setError(true)
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadEvents()
+
+    return () => {
+      isMounted = false
+    }
+  }, [retryCount])
+
+  // Calculer les 3 événements à afficher.
+  const upcomingEvents = getUpcomingEvents(events)
+
   return (
     <section
       id="evenements"
@@ -81,27 +196,40 @@ export default function EventsMissionsSection() {
                   Collectes
                 </h3>
               </div>
+
               <span aria-hidden="true" className="text-3xl text-primary">
                 ♡
               </span>
             </div>
 
             <div className="space-y-4">
-              {events.map((event) => (
-                <article
-                  key={event.title}
-                  className="flex gap-4 border-b border-border pb-4 last:border-0 last:pb-0"
-                >
-                  <DateBlock date={event.date} month={event.month} />
+              {isLoading ? (
+                <p className="py-6 text-center text-sm text-muted" role="status">
+                  Chargement des événements...
+                </p>
+              ) : error ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-muted" role="alert">
+                    Impossible de charger les événements pour le moment.
+                  </p>
 
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-bold leading-snug">{event.title}</h4>
-                    <p className="mt-2 text-sm text-muted">
-                      {event.time} · {event.location}
-                    </p>
-                  </div>
-                </article>
-              ))}
+                  <button
+                    type="button"
+                    onClick={() => setRetryCount((count) => count + 1)}
+                    className="mt-3 rounded-lg px-4 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    Réessayer
+                  </button>
+                </div>
+              ) : upcomingEvents.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted">
+                  Aucun événement à venir pour le moment.
+                </p>
+              ) : (
+                upcomingEvents.map((event) => (
+                  <EventItem key={event.id_event} event={event} />
+                ))
+              )}
             </div>
           </div>
 
@@ -116,6 +244,7 @@ export default function EventsMissionsSection() {
                   Missions bénévoles
                 </h3>
               </div>
+
               <span aria-hidden="true" className="text-3xl text-champagne">
                 ✳
               </span>
@@ -152,8 +281,8 @@ export default function EventsMissionsSection() {
         </div>
 
         <p className="mt-5 text-xs leading-relaxed text-muted">
-          Les dates, horaires et lieux présentés sont des exemples et restent
-          à confirmer par l’association.
+          Les missions bénévoles présentées sont des exemples et restent à
+          confirmer par l’association.
         </p>
       </div>
     </section>
