@@ -25,3 +25,7 @@ export function fetchCampaignEvents(
     `/catalog/campaigns/${idCampaign}/events`,
   )
 }
+
+export function fetchPublicEvent(idEvent: string): Promise<PublicEvent> {
+  return apiGet<PublicEvent>(`/catalogue/events/${idEvent}`)
+}

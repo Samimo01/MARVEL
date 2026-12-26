@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import CampaignsPage from '@/pages/CampaignsPage.tsx'
 import CampaignDetailPage from '@/pages/CampaignDetailPage.tsx'
+import EventsPage from '@/pages/EventsPage.tsx'
+import EventDetailPage from '@/pages/EventDetailPage.tsx'
 import HomePage from '@/pages/HomePage.tsx'
 import NotFoundPage from '@/pages/NotFoundPage.tsx'
 import AuthPage from '@/pages/AuthPage.tsx'
@@ -13,11 +15,19 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+
       <Route path="/campagnes" element={<CampaignsPage />} />
       <Route
         path="/campagnes/:id_campaign"
         element={<CampaignDetailPage />}
       />
+
+      <Route path="/evenements" element={<EventsPage />} />
+      <Route
+        path="/evenements/:id_event"
+        element={<EventDetailPage />}
+      />
+
       <Route path="/don" element={<DonationPage />} />
       <Route path="/espace-donateur" element={<DonorSpacePage />} />
       <Route path="/profil" element={<ProfilePage />} />
