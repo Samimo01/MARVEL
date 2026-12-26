@@ -405,8 +405,8 @@ def cam14_delete_event(
 def cat03_list_upcoming_events(
     session: DbSession,
 ):
-    """CAT-03 : Liste publique des événements à venir."""
-    return campaign_service.list_upcoming_events(session)
+    """CAT-03 : Liste publique de tous les événements."""
+    return campaign_service.list_public_events(session)
 
 
 @event_catalog_router.get("/{id_event}", response_model=EventOut)

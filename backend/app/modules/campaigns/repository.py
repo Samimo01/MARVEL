@@ -232,6 +232,13 @@ def list_upcoming_events(session: Session) -> list[Event]:
     return list(session.scalars(stmt).all())
 
 
+def list_public_events(session: Session) -> list[Event]:
+    """Liste tous les événements du catalogue public."""
+    stmt = select(Event).order_by(Event.event_at.asc().nulls_last())
+
+    return list(session.scalars(stmt).all())
+
+
 # ============================================================
 # ÉCRITURE DES ÉVÉNEMENTS
 # ============================================================

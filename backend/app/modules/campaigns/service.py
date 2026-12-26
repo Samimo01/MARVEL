@@ -344,6 +344,11 @@ def list_events(
     return [EventOut.model_validate(event) for event in events]
 
 
+def list_public_events(session: Session) -> list[EventOut]:
+    events = campaign_repo.list_public_events(session)
+    return [EventOut.model_validate(event) for event in events]
+
+
 def list_public_campaign_events(
     session: Session,
     id_campaign: UUID,
