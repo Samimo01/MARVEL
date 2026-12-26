@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -15,6 +16,9 @@ import type {
 } from '@/features/campaigns/types.ts'
 
 type PageState = 'loading' | 'success' | 'error'
+
+// Référence temporelle stable, en dehors du rendu React.
+const CURRENT_TIME = Date.now()
 
 function formatDate(value: string | null): string {
     if (!value) return 'Date à préciser'
@@ -42,7 +46,7 @@ function getEventStatus(event: PublicEvent) {
         }
     }
 
-    if (new Date(event.event_at).getTime() < Date.now()) {
+    if (new Date(event.event_at).getTime() < CURRENT_TIME) {
         return {
             label: 'Événement terminé',
             style: 'border-border bg-surface-alt text-muted',
@@ -66,10 +70,11 @@ export default function EventDetailPage() {
     const [retryKey, setRetryKey] = useState(0)
 
     useEffect(() => {
-        if (!id_event) {
-            setPageState('error')
-            return
-        }
+        // L'absence d'identifiant est traitée directement dans le rendu.
+        if (!id_event) return
+
+        // TypeScript sait désormais que eventId est une chaîne.
+        const eventId: string = id_event
 
         let active = true
 
@@ -79,7 +84,7 @@ export default function EventDetailPage() {
             setCampaign(null)
 
             try {
-                const data = await fetchPublicEvent(id_event!)
+                const data = await fetchPublicEvent(eventId)
 
                 if (!active) return
 
@@ -109,7 +114,7 @@ export default function EventDetailPage() {
         }
     }, [id_event, retryKey])
 
-    if (pageState === 'loading') {
+    if (pageState === 'loading' && id_event) {
         return (
             <PublicLayout fullWidth>
                 <main className="min-h-screen w-full bg-surface">
@@ -121,7 +126,7 @@ export default function EventDetailPage() {
         )
     }
 
-    if (pageState === 'error' || !event) {
+    if (!id_event || pageState === 'error' || !event) {
         return (
             <PublicLayout fullWidth>
                 <main className="min-h-screen w-full bg-surface">
@@ -140,13 +145,15 @@ export default function EventDetailPage() {
                         </p>
 
                         <div className="mt-7 flex flex-wrap justify-center gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setRetryKey((value) => value + 1)}
-                                className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface-raised px-6 text-sm font-bold text-foreground transition hover:border-primary"
-                            >
-                                Réessayer
-                            </button>
+                            {id_event && (
+                                <button
+                                    type="button"
+                                    onClick={() => setRetryKey((value) => value + 1)}
+                                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface-raised px-6 text-sm font-bold text-foreground transition hover:border-primary"
+                                >
+                                    Réessayer
+                                </button>
+                            )}
 
                             <Link
                                 to="/evenements"
@@ -165,7 +172,7 @@ export default function EventDetailPage() {
 
     const isEventNotFinished =
         !event.event_at ||
-        new Date(event.event_at).getTime() >= Date.now()
+        new Date(event.event_at).getTime() >= CURRENT_TIME
 
     return (
         <PublicLayout fullWidth>

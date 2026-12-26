@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react'
+
 import EmptyState from '@/components/feedback/EmptyState.tsx'
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
 import Spinner from '@/components/feedback/Spinner.tsx'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import CampaignCatalogCard from '@/features/campaigns/components/CampaignCatalogCard.tsx'
 
+import type { Campaign } from '@/features/campaigns/types.ts'
+
 type SortOption = 'recent' | 'progress' | 'goal'
+
+const EMPTY_CAMPAIGNS: Campaign[] = []
 
 function formatCategory(value: string): string {
     const categories: Record<string, string> = {
@@ -24,7 +29,8 @@ export default function CampaignCatalog() {
     const [selectedCategory, setSelectedCategory] = useState('Toutes')
     const [sortBy, setSortBy] = useState<SortOption>('recent')
 
-    const campaigns = state.status === 'success' ? state.data : []
+    const campaigns =
+        state.status === 'success' ? state.data : EMPTY_CAMPAIGNS
 
     const categories = useMemo(() => {
         return [

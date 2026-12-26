@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -14,6 +15,9 @@ import type {
 } from '@/features/campaigns/types.ts'
 
 type PageState = 'loading' | 'success' | 'error'
+
+// Référence temporelle stable, en dehors du rendu React.
+const CURRENT_TIME = Date.now()
 
 function formatDate(value: string | null, includeTime = false): string {
   if (!value) return 'Date à préciser'
@@ -73,7 +77,7 @@ function getCampaignStatus(status: string): string {
 
 function EventCard({ event }: { event: PublicEvent }) {
   const isPast = event.event_at
-    ? new Date(event.event_at).getTime() < Date.now()
+    ? new Date(event.event_at).getTime() < CURRENT_TIME
     : false
 
   const dateParts = getDateParts(event.event_at)
@@ -85,7 +89,6 @@ function EventCard({ event }: { event: PublicEvent }) {
         : 'border-border hover:border-primary/40 hover:shadow-primary/5'
         }`}
     >
-      {/* Accent supérieur */}
       <div
         className={`h-1 w-full ${isPast
           ? 'bg-track'
@@ -94,7 +97,6 @@ function EventCard({ event }: { event: PublicEvent }) {
       />
 
       <div className="p-5 sm:p-6">
-        {/* Date et statut */}
         <div className="flex items-start justify-between gap-3">
           <div
             className={`flex min-h-[82px] min-w-[76px] flex-col items-center justify-center rounded-2xl ${isPast
@@ -148,7 +150,6 @@ function EventCard({ event }: { event: PublicEvent }) {
           </span>
         </div>
 
-        {/* Titre et description */}
         <div className="mt-6">
           <h3 className="font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-secondary">
             {event.title}
@@ -165,7 +166,6 @@ function EventCard({ event }: { event: PublicEvent }) {
           )}
         </div>
 
-        {/* Informations */}
         <div className="mt-6 space-y-3 border-t border-border pt-5">
           {event.event_at && (
             <div className="flex items-center gap-3">
@@ -217,7 +217,6 @@ function EventCard({ event }: { event: PublicEvent }) {
         </div>
       </div>
 
-      {/* Objectif éventuel */}
       {event.goal !== null && (
         <div className="mt-auto border-t border-border bg-surface px-5 py-4 sm:px-6">
           <div className="flex items-center justify-between gap-3">
@@ -269,7 +268,6 @@ function EventSection({
 
   return (
     <div>
-      {/* En-tête de catégorie */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-4">
           <span
@@ -293,7 +291,6 @@ function EventSection({
         </span>
       </div>
 
-      {/* Cartes */}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {events.map((event) => (
           <EventCard key={event.id_event} event={event} />
@@ -311,12 +308,12 @@ export default function CampaignDetailPage() {
   const [pageState, setPageState] = useState<PageState>('loading')
 
   useEffect(() => {
-    if (!id_campaign) {
-      setPageState('error')
-      return
-    }
+    // L'absence d'identifiant est traitée directement dans le rendu.
+    if (!id_campaign) return
 
-    const campaignId = id_campaign
+    // TypeScript sait désormais que campaignId est une chaîne.
+    const campaignId: string = id_campaign
+
     let active = true
 
     async function loadCampaign() {
@@ -346,7 +343,7 @@ export default function CampaignDetailPage() {
     }
   }, [id_campaign])
 
-  if (pageState === 'loading') {
+  if (pageState === 'loading' && id_campaign) {
     return (
       <PublicLayout fullWidth>
         <main className="min-h-screen w-full bg-surface">
@@ -358,7 +355,7 @@ export default function CampaignDetailPage() {
     )
   }
 
-  if (pageState === 'error' || !campaign) {
+  if (!id_campaign || pageState === 'error' || !campaign) {
     return (
       <PublicLayout fullWidth>
         <main className="min-h-screen w-full bg-surface">
@@ -400,7 +397,7 @@ export default function CampaignDetailPage() {
     .filter(
       (event) =>
         event.event_at &&
-        new Date(event.event_at).getTime() >= Date.now(),
+        new Date(event.event_at).getTime() >= CURRENT_TIME,
     )
     .sort(
       (a, b) =>
@@ -412,7 +409,7 @@ export default function CampaignDetailPage() {
     .filter(
       (event) =>
         event.event_at &&
-        new Date(event.event_at).getTime() < Date.now(),
+        new Date(event.event_at).getTime() < CURRENT_TIME,
     )
     .sort(
       (a, b) =>
@@ -425,7 +422,6 @@ export default function CampaignDetailPage() {
   return (
     <PublicLayout fullWidth>
       <main className="relative min-h-screen w-full overflow-hidden bg-surface">
-        {/* Décoration de fond */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-secondary/10 blur-[120px]"
@@ -436,7 +432,6 @@ export default function CampaignDetailPage() {
           className="pointer-events-none absolute -left-40 top-[850px] h-96 w-96 rounded-full bg-primary/10 blur-[120px]"
         />
 
-        {/* Contenu principal : marge supérieure pour la navbar */}
         <div className="relative mx-auto w-full max-w-7xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-8">
           {/* Hero */}
           <section className="relative isolate grid min-h-[390px] overflow-hidden rounded-[28px] bg-deep shadow-xl shadow-deep/10 lg:min-h-[440px] lg:grid-cols-[1.15fr_0.85fr]">
@@ -504,7 +499,6 @@ export default function CampaignDetailPage() {
                 </div>
               </div>
 
-              {/* Action de don : même destination que la homepage */}
               <div className="mt-9">
                 <Link
                   to="/#don"

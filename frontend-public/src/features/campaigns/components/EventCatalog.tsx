@@ -20,6 +20,8 @@ import type {
 type EventFilter = 'all' | 'upcoming' | 'past' | 'undated'
 type SortOption = 'recent' | 'oldest'
 
+const EMPTY_EVENTS: PublicEvent[] = []
+
 function getEventCategory(event: PublicEvent): EventFilter {
     if (!event.event_at) return 'undated'
 
@@ -58,7 +60,8 @@ export default function EventCatalog() {
         }
     }, [])
 
-    const events = state.status === 'success' ? state.data : []
+    const events =
+        state.status === 'success' ? state.data : EMPTY_EVENTS
 
     const statistics = useMemo(() => {
         const upcoming = events.filter(
@@ -293,7 +296,9 @@ export default function EventCatalog() {
                                         }`}
                                 >
                                     {filter.label}
-                                    <span className="ml-2 opacity-70">{filter.count}</span>
+                                    <span className="ml-2 opacity-70">
+                                        {filter.count}
+                                    </span>
                                 </button>
                             )
                         })}
