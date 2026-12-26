@@ -344,6 +344,21 @@ def list_events(
     return [EventOut.model_validate(event) for event in events]
 
 
+def list_public_campaign_events(
+    session: Session,
+    id_campaign: UUID,
+) -> list[EventOut]:
+    """Retourne tous les événements d'une campagne publiée."""
+    get_public_campaign(session, id_campaign)
+
+    events = campaign_repo.list_events(
+        session,
+        id_campaign=id_campaign,
+    )
+
+    return [EventOut.model_validate(event) for event in events]
+
+
 def get_event(session: Session, id_event: UUID) -> EventOut:
     event = _get_event_or_raise(session, id_event)
     return EventOut.model_validate(event)

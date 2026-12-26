@@ -1,4 +1,4 @@
-"""AccÃ¨s aux donnÃ©es du module campaigns."""
+"""Accès aux données du module campaigns."""
 
 from datetime import datetime
 from uuid import UUID
@@ -8,46 +8,63 @@ from sqlalchemy.orm import Session
 
 from app.modules.campaigns.models import Campaign, Event
 
+# ============================================================
+# LECTURE DES CAMPAGNES
+# ============================================================
 
-# ============================================================
-# LECTURE
-# ============================================================
+
 def get_campaign_by_id(session: Session, id_campaign: UUID) -> Campaign | None:
     return session.get(Campaign, id_campaign)
 
 
 def list_campaigns_by_user(session: Session, user_id: UUID) -> list[Campaign]:
-    return list(
-        session.scalars(
-            select(Campaign).where(Campaign.id_user == user_id).order_by(Campaign.created_at.desc())
-        ).all()
-    )
+    stmt = select(Campaign).where(Campaign.id_user == user_id).order_by(Campaign.created_at.desc())
+    return list(session.scalars(stmt).all())
 
 
 def get_campaign_by_title(session: Session, title: str) -> Campaign | None:
     return session.scalar(select(Campaign).where(func.lower(Campaign.title) == title.lower()))
 
 
-def get_published_campaign_by_id(session: Session, id_campaign: UUID) -> Campaign | None:
+def get_published_campaign_by_id(
+    session: Session,
+    id_campaign: UUID,
+) -> Campaign | None:
     return session.scalar(
-        select(Campaign).where(Campaign.id_campaign == id_campaign, Campaign.status != "Draft")
+        select(Campaign).where(
+            Campaign.id_campaign == id_campaign,
+            Campaign.status != "Draft",
+        )
     )
 
 
-def list_active_campaigns(session: Session, *, limit: int = 50, offset: int = 0) -> list[Campaign]:
+def list_active_campaigns(
+    session: Session,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Campaign]:
     """CAT-01 : Campagnes en cours."""
     stmt = (
         select(Campaign)
         .where(Campaign.status == "In_progress")
-        .order_by(Campaign.start_at.asc().nulls_last(), Campaign.created_at.desc())
+        .order_by(
+            Campaign.start_at.asc().nulls_last(),
+            Campaign.created_at.desc(),
+        )
         .limit(limit)
         .offset(offset)
     )
     return list(session.scalars(stmt).all())
 
 
-def list_closed_campaigns(session: Session, *, limit: int = 50, offset: int = 0) -> list[Campaign]:
-    """CAM-07 : Campagnes clÃ´turÃ©es."""
+def list_closed_campaigns(
+    session: Session,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Campaign]:
+    """CAM-07 : Campagnes clôturées."""
     stmt = (
         select(Campaign)
         .where(Campaign.status == "closed")
@@ -67,77 +84,102 @@ def list_filtered_campaigns(
     limit: int = 50,
     offset: int = 0,
 ) -> list[Campaign]:
-    """CAM-09 : Toutes les campagnes (avec filtres)."""
+    """CAM-09 : Campagnes avec filtres."""
     stmt = select(Campaign)
 
     if status:
         stmt = stmt.where(Campaign.status == status)
+
     if start_at:
         stmt = stmt.where(Campaign.start_at >= start_at)
+
     if finish_at:
         stmt = stmt.where(Campaign.finish_at <= finish_at)
 
     stmt = stmt.order_by(Campaign.created_at.desc()).limit(limit).offset(offset)
+
     return list(session.scalars(stmt).all())
 
 
-def list_user_drafts(session: Session, id_user: UUID) -> list[Campaign]:
-    """CAM-08 : Brouillons d'un utilisateur spÃ©cifique."""
-    return list(
-        session.scalars(
-            select(Campaign)
-            .where(Campaign.id_user == id_user, Campaign.status == "Draft")
-            .order_by(Campaign.created_at.desc())
-        ).all()
+def list_user_drafts(
+    session: Session,
+    id_user: UUID,
+) -> list[Campaign]:
+    """CAM-08 : Brouillons d'un utilisateur."""
+    stmt = (
+        select(Campaign)
+        .where(
+            Campaign.id_user == id_user,
+            Campaign.status == "Draft",
+        )
+        .order_by(Campaign.created_at.desc())
     )
+    return list(session.scalars(stmt).all())
 
 
-def list_user_invisible_campaigns(session: Session, id_user: UUID) -> list[Campaign]:
-    """CAM-10 : Campagnes dÃ©sactivÃ©es (invisibles) d'un utilisateur spÃ©cifique."""
-    # Dans notre logique, une campagne dÃ©sactivÃ©e (CAT-09) repasse en "Draft"
-    return list(
-        session.scalars(
-            select(Campaign)
-            .where(Campaign.id_user == id_user, Campaign.status == "Draft")
-            .order_by(Campaign.created_at.desc())
-        ).all()
+def list_user_invisible_campaigns(
+    session: Session,
+    id_user: UUID,
+) -> list[Campaign]:
+    """CAM-10 : Campagnes invisibles d'un utilisateur."""
+    stmt = (
+        select(Campaign)
+        .where(
+            Campaign.id_user == id_user,
+            Campaign.status == "Draft",
+        )
+        .order_by(Campaign.created_at.desc())
     )
+    return list(session.scalars(stmt).all())
 
 
 # ============================================================
-# Ã‰CRITURE
+# ÉCRITURE DES CAMPAGNES
 # ============================================================
+
+
 def add_campaign(session: Session, campaign: Campaign) -> None:
     session.add(campaign)
     session.flush()
 
 
-def update_campaign(session: Session, campaign: Campaign, data: dict) -> Campaign:
+def update_campaign(
+    session: Session,
+    campaign: Campaign,
+    data: dict,
+) -> Campaign:
     for field, value in data.items():
         setattr(campaign, field, value)
+
     session.flush()
     return campaign
 
 
 def publish_campaign(session: Session, campaign: Campaign) -> Campaign:
-    """Passe le statut Ã  In_progress."""
+    """Passe une campagne au statut In_progress."""
     campaign.status = "In_progress"
     session.flush()
     return campaign
 
 
 def deactivate_campaign(session: Session, campaign: Campaign) -> Campaign:
-    """Repasse une campagne en brouillon (invisible)."""
+    """Désactive une campagne."""
     campaign.status = "Invisible"
     session.flush()
     return campaign
 
 
-def close_campaign(session: Session, campaign: Campaign, reason: str | None = None) -> Campaign:
-    """Passe le statut Ã  closed."""
+def close_campaign(
+    session: Session,
+    campaign: Campaign,
+    reason: str | None = None,
+) -> Campaign:
+    """Clôture une campagne."""
     campaign.status = "closed"
+
     if reason:
         campaign.closure_reason = reason
+
     session.flush()
     return campaign
 
@@ -148,7 +190,7 @@ def delete_campaign(session: Session, campaign: Campaign) -> None:
 
 
 # ============================================================
-# Ã‰VÃ‰NEMENTS
+# LECTURE DES ÉVÉNEMENTS
 # ============================================================
 
 
@@ -157,7 +199,10 @@ def add_event(session: Session, event: Event) -> None:
     session.flush()
 
 
-def get_event_by_id(session: Session, id_event: UUID) -> Event | None:
+def get_event_by_id(
+    session: Session,
+    id_event: UUID,
+) -> Event | None:
     return session.get(Event, id_event)
 
 
@@ -180,7 +225,23 @@ def list_events(
     return list(session.scalars(stmt).all())
 
 
-def update_event(session: Session, event: Event, data: dict) -> Event:
+def list_upcoming_events(session: Session) -> list[Event]:
+    """CAT-03 : Événements de collecte à venir."""
+    stmt = select(Event).where(Event.event_at >= func.now()).order_by(Event.event_at.asc())
+
+    return list(session.scalars(stmt).all())
+
+
+# ============================================================
+# ÉCRITURE DES ÉVÉNEMENTS
+# ============================================================
+
+
+def update_event(
+    session: Session,
+    event: Event,
+    data: dict,
+) -> Event:
     for field, value in data.items():
         setattr(event, field, value)
 
@@ -191,10 +252,3 @@ def update_event(session: Session, event: Event, data: dict) -> Event:
 def delete_event(session: Session, event: Event) -> None:
     session.delete(event)
     session.flush()
-
-
-def list_upcoming_events(session: Session) -> list[Event]:
-    """CAT-03 : Ã‰vÃ©nements de collecte Ã  venir."""
-    stmt = select(Event).where(Event.event_at >= func.now()).order_by(Event.event_at.asc())
-
-    return list(session.scalars(stmt).all())
