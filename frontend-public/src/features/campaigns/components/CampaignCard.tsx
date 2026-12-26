@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { formatAmount } from '@/lib/format.ts'
 import type { Campaign } from '@/features/campaigns/types.ts'
 
@@ -6,13 +6,29 @@ function formatDate(value: string | null): string | null {
   if (!value) return null
 
   const date = new Date(value)
+
   if (Number.isNaN(date.getTime())) return null
 
   return new Intl.DateTimeFormat('fr-DZ', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+    month: 'long',
   }).format(date)
+}
+
+function formatPeriod(
+  startAt: string | null,
+  finishAt: string | null,
+): string | null {
+  const start = formatDate(startAt)
+  const finish = formatDate(finishAt)
+
+  if (start && finish) {
+    return `${start} – ${finish}`
+  }
+
+  if (start) return `Depuis ${start}`
+  if (finish) return `Jusqu'à ${finish}`
+
+  return null
 }
 
 function formatCategory(value: string): string {
@@ -30,7 +46,13 @@ export default function CampaignCard({
 }: {
   campaign: Campaign
 }) {
-  const collected = Math.max(0, Number(campaign.collected_amount) || 0)
+  const [imageError, setImageError] = useState(false)
+
+  const collected = Math.max(
+    0,
+    Number(campaign.collected_amount) || 0,
+  )
+
   const goal = Math.max(0, Number(campaign.goal) || 0)
 
   const progress = Number.isFinite(campaign.progress_percent)
@@ -39,32 +61,55 @@ export default function CampaignCard({
       ? Math.min(100, (collected / goal) * 100)
       : 0
 
-  const startDate = formatDate(campaign.start_at)
-  const finishDate = formatDate(campaign.finish_at)
+  const period = formatPeriod(campaign.start_at, campaign.finish_at)
+  const category = campaign.categories?.[0]
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-border bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-      {/* Zone réservée à l'image sur toute la largeur */}
+      {/* Image de la campagne */}
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-soft">
-        <div
-          aria-hidden="true"
-          className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-border"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-16 -left-8 h-40 w-40 rounded-full border border-border"
-        />
-
-        {campaign.categories?.[0] && (
-          <span className="absolute left-4 top-4 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-bold text-violet-text">
-            {formatCategory(campaign.categories[0])}
-          </span>
+        {campaign.image_url && !imageError ? (
+          <img
+            src={campaign.image_url}
+            alt={campaign.title}
+            loading="lazy"
+            onError={() => setImageError(true)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-surface-soft to-secondary/15"
+          >
+            <span className="font-display text-5xl font-bold text-primary/40">
+              M
+            </span>
+          </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      {/* Contenu de la campagne */}
+      <div className="flex flex-1 flex-col p-5">
+        {/* Badges */}
+        {(period || category) && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            {period && (
+              <span className="rounded-full border border-border bg-surface-alt px-3 py-1.5 text-xs font-semibold text-muted">
+                {period}
+              </span>
+            )}
+
+            {category && (
+              <span className="rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-violet-text">
+                {formatCategory(category)}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Titre et description */}
         <div className="flex-1">
-          <h3 className="font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-accent-text">
+          <h3 className="font-display text-xl font-bold leading-snug text-foreground">
             {campaign.title}
           </h3>
 
@@ -73,29 +118,10 @@ export default function CampaignCard({
               {campaign.description}
             </p>
           )}
-
-          {(startDate || finishDate) && (
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-              {startDate && <span>Début : {startDate}</span>}
-              {finishDate && <span>Fin : {finishDate}</span>}
-            </div>
-          )}
         </div>
 
-        <div className="mt-5 border-t border-border pt-4">
-          <div className="mb-2 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted">Montant collecté</p>
-              <p className="mt-1 text-lg font-bold text-foreground">
-                {formatAmount(collected)}
-              </p>
-            </div>
-
-            <span className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-accent-text">
-              {progress.toFixed(0)} %
-            </span>
-          </div>
-
+        {/* Barre de progression */}
+        <div className="mt-5">
           <div
             role="progressbar"
             aria-label={`Progression de ${campaign.title}`}
@@ -110,22 +136,20 @@ export default function CampaignCard({
             />
           </div>
 
-          <div className="mt-2 flex justify-between gap-2 text-xs text-muted">
-            <span>Progression</span>
-            <span>
+          {/* Montant collecté et objectif */}
+          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+            <span className="font-extrabold text-foreground">
+              {formatAmount(collected)}
+            </span>
+
+            <span className="text-right text-muted">
               {goal > 0
-                ? `Objectif : ${formatAmount(goal)}`
+                ? `sur ${formatAmount(goal)}`
                 : 'Objectif non défini'}
+              {' · '}
+              {progress.toFixed(0)} %
             </span>
           </div>
-
-          <Link
-            to="/campagnes"
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-          >
-            Découvrir la campagne
-            <span aria-hidden="true">→</span>
-          </Link>
         </div>
       </div>
     </article>
