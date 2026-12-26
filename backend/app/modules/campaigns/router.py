@@ -60,6 +60,27 @@ def cam07_list_closed_campaigns(
     return campaign_service.list_closed_campaigns(session, limit=limit, offset=offset)
 
 
+@campaign_catalog_router.get(
+    "/{id_campaign}/events",
+    response_model=list[EventOut],
+)
+def cat05_list_campaign_events(
+    id_campaign: UUID,
+    session: DbSession,
+):
+    """CAT-05 : Liste publique des événements d'une campagne."""
+    try:
+        return campaign_service.list_public_campaign_events(
+            session,
+            id_campaign,
+        )
+    except CampaignNotFoundError as exc:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            str(exc),
+        ) from exc
+
+
 @campaign_catalog_router.get("/{id_campaign}", response_model=CampaignProgressOut)
 def cat02_campaign_detail(
     id_campaign: UUID,
@@ -384,8 +405,8 @@ def cam14_delete_event(
 def cat03_list_upcoming_events(
     session: DbSession,
 ):
-    """CAT-03 : Liste publique des événements à venir."""
-    return campaign_service.list_upcoming_events(session)
+    """CAT-03 : Liste publique de tous les événements."""
+    return campaign_service.list_public_events(session)
 
 
 @event_catalog_router.get("/{id_event}", response_model=EventOut)

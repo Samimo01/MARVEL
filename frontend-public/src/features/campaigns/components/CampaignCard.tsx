@@ -30,7 +30,11 @@ export default function CampaignCard({
 }: {
   campaign: Campaign
 }) {
-  const collected = Math.max(0, Number(campaign.collected_amount) || 0)
+  const collected = Math.max(
+    0,
+    Number(campaign.collected_amount) || 0,
+  )
+
   const goal = Math.max(0, Number(campaign.goal) || 0)
 
   const progress = Number.isFinite(campaign.progress_percent)
@@ -43,91 +47,95 @@ export default function CampaignCard({
   const finishDate = formatDate(campaign.finish_at)
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-border bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-      {/* Zone réservée à l'image sur toute la largeur */}
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-soft">
-        <div
-          aria-hidden="true"
-          className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-border"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-16 -left-8 h-40 w-40 rounded-full border border-border"
-        />
-
-        {campaign.categories?.[0] && (
-          <span className="absolute left-4 top-4 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-bold text-violet-text">
-            {formatCategory(campaign.categories[0])}
-          </span>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex-1">
-          <h3 className="font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-accent-text">
-            {campaign.title}
-          </h3>
-
-          {campaign.description && (
-            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
-              {campaign.description}
-            </p>
-          )}
-
-          {(startDate || finishDate) && (
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-              {startDate && <span>Début : {startDate}</span>}
-              {finishDate && <span>Fin : {finishDate}</span>}
-            </div>
-          )}
-        </div>
-
-        <div className="mt-5 border-t border-border pt-4">
-          <div className="mb-2 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted">Montant collecté</p>
-              <p className="mt-1 text-lg font-bold text-foreground">
-                {formatAmount(collected)}
-              </p>
-            </div>
-
-            <span className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-accent-text">
-              {progress.toFixed(0)} %
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label={`Progression de ${campaign.title}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress)}
-            className="h-[9px] overflow-hidden rounded-full bg-track"
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-500"
-              style={{ width: `${progress}%` }}
+    <Link
+      to={`/campagnes/${campaign.id_campaign}`}
+      aria-label={`Consulter la campagne ${campaign.title}`}
+      className="group block h-full rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
+    >
+      <article className="flex h-full flex-col overflow-hidden rounded-[24px] border border-border bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-soft">
+          {campaign.image_url ? (
+            <img
+              src={campaign.image_url}
+              alt={campaign.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             />
-          </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-full items-center justify-center text-muted"
+            >
+              <span className="text-sm">Image non disponible</span>
+            </div>
+          )}
 
-          <div className="mt-2 flex justify-between gap-2 text-xs text-muted">
-            <span>Progression</span>
-            <span>
-              {goal > 0
-                ? `Objectif : ${formatAmount(goal)}`
-                : 'Objectif non défini'}
+          {campaign.categories?.[0] && (
+            <span className="absolute left-4 top-4 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-bold text-violet-text">
+              {formatCategory(campaign.categories[0])}
             </span>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <div className="flex-1">
+            <h3 className="font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-accent-text">
+              {campaign.title}
+            </h3>
+
+            {campaign.description && (
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
+                {campaign.description}
+              </p>
+            )}
+
+            {(startDate || finishDate) && (
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                {startDate && <span>Début : {startDate}</span>}
+                {finishDate && <span>Fin : {finishDate}</span>}
+              </div>
+            )}
           </div>
 
-          <Link
-            to="/campagnes"
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-          >
-            Découvrir la campagne
-            <span aria-hidden="true">→</span>
-          </Link>
+          <div className="mt-5 border-t border-border pt-4">
+            <div className="mb-2 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-xs text-muted">Montant collecté</p>
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  {formatAmount(collected)}
+                </p>
+              </div>
+
+              <span className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-accent-text">
+                {progress.toFixed(0)} %
+              </span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label={`Progression de ${campaign.title}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+              className="h-[9px] overflow-hidden rounded-full bg-track"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            <div className="mt-2 flex justify-between gap-2 text-xs text-muted">
+              <span>Progression</span>
+              <span>
+                {goal > 0
+                  ? `Objectif : ${formatAmount(goal)}`
+                  : 'Objectif non défini'}
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </Link>
   )
 }

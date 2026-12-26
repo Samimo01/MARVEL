@@ -11,3 +11,16 @@ export type Campaign = {
   status: string
   progress_percent: number
 }
+
+export type PublicEvent = {
+  id_event: string
+  id_campaign: string
+  title: string
+  description: string | null
+  expected_donation_types: string | null
+  event_at: string | null
+  place: string | null
+  goal: number | string | null
+  created_at: string
+  updated_at: string
+}
