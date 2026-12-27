@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function DonationsSection() {
@@ -66,7 +66,7 @@ export default function DonationsSection() {
                 className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Donner en ligne
-                <HomeActionArrow />
+                <ActionArrow />
               </Link>
             </div>
           </article>

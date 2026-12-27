@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import {
   downloadFinancialReceipt,
   listMyFinancialDonations,
@@ -31,6 +32,58 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
     : 'Une erreur est survenue. Veuillez réessayer.'
+}
+
+function DonationListSkeleton({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      aria-busy="true"
+      className="space-y-3"
+    >
+      <span className="sr-only">{label}…</span>
+      {[0, 1].map((item) => (
+        <div
+          key={item}
+          className="flex gap-4 rounded-2xl border border-border bg-surface p-5"
+        >
+          <Skeleton className="size-12 shrink-0 rounded-2xl" />
+          <div className="min-w-0 flex-1 space-y-3">
+            <Skeleton className="h-5 w-1/2 rounded-full" />
+            <Skeleton className="h-4 w-3/4 rounded-full" />
+            <Skeleton className="h-4 w-1/3 rounded-full" />
+          </div>
+          <Skeleton className="hidden h-8 w-24 rounded-full sm:block" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DonorSpaceSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      className="space-y-10"
+    >
+      {[
+        'Chargement des dons financiers',
+        'Chargement des dons en nature',
+      ].map((label) => (
+        <section key={label} className="space-y-4">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-3">
+              <Skeleton className="h-6 w-40 rounded-full" />
+              <Skeleton className="h-4 w-64 max-w-full rounded-full" />
+            </div>
+            <Skeleton className="h-5 w-28 rounded-full" />
+          </div>
+          <DonationListSkeleton label={label} />
+        </section>
+      ))}
+    </div>
+  )
 }
 
 type FinancialDonationCardProps = {
@@ -311,6 +364,8 @@ export default function DonorSpacePage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [objectTypes, setObjectTypes] = useState<ObjectType[]>([])
   const [catalogError, setCatalogError] = useState<string | null>(null)
+  const [campaignsLoading, setCampaignsLoading] = useState(true)
+  const [objectTypesLoading, setObjectTypesLoading] = useState(true)
   const [financialLoading, setFinancialLoading] = useState(true)
   const [naturalLoading, setNaturalLoading] = useState(true)
   const [financialError, setFinancialError] = useState<string | null>(null)
@@ -355,6 +410,9 @@ export default function DonorSpacePage() {
           )
         }
       })
+      .finally(() => {
+        if (active) setCampaignsLoading(false)
+      })
     listActiveObjectTypes()
       .then((result) => {
         if (active) setObjectTypes(result)
@@ -367,6 +425,9 @@ export default function DonorSpacePage() {
               : 'Certains types d’objet historiques peuvent ne pas être affichés.',
           )
         }
+      })
+      .finally(() => {
+        if (active) setObjectTypesLoading(false)
       })
 
     return () => {
@@ -401,12 +462,7 @@ export default function DonorSpacePage() {
         </header>
 
         {isLoading ? (
-          <p
-            role="status"
-            className="text-muted-foreground rounded-2xl border border-border p-6"
-          >
-            Vérification de votre session…
-          </p>
+          <DonorSpaceSkeleton />
         ) : !isAuthenticated ? (
           <section className="bg-card rounded-2xl border border-border p-6 sm:p-8">
             <h2 className="text-xl font-bold text-foreground">
@@ -450,13 +506,8 @@ export default function DonorSpacePage() {
                   Faire un don
                 </Link>
               </div>
-              {financialLoading ? (
-                <p
-                  role="status"
-                  className="text-muted-foreground rounded-2xl border border-border p-5"
-                >
-                  Chargement de vos dons financiers…
-                </p>
+              {financialLoading || campaignsLoading ? (
+                <DonationListSkeleton label="Chargement de vos dons financiers" />
               ) : financialError ? (
                 <p
                   role="alert"
@@ -502,13 +553,8 @@ export default function DonorSpacePage() {
                   Proposer des objets
                 </Link>
               </div>
-              {naturalLoading ? (
-                <p
-                  role="status"
-                  className="text-muted-foreground rounded-2xl border border-border p-5"
-                >
-                  Chargement de vos propositions…
-                </p>
+              {naturalLoading || objectTypesLoading ? (
+                <DonationListSkeleton label="Chargement de vos propositions" />
               ) : naturalError ? (
                 <p
                   role="alert"

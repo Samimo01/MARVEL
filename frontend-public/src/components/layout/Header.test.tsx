@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import Header from '@/components/layout/Header.tsx'
@@ -24,7 +24,7 @@ describe('Header', () => {
     ).toBeNull()
   })
 
-  it('keeps the donor space link in both navigation menus when signed in', () => {
+  it('keeps donor space in the profile menu but not in navigation when signed in', () => {
     const { container } = render(
       <MemoryRouter>
         <Header
@@ -39,11 +39,22 @@ describe('Header', () => {
       container.querySelector(
         'nav[aria-label="Navigation principale"] a[href="/espace-donateur"]',
       ),
-    ).not.toBeNull()
+    ).toBeNull()
     expect(
       container.querySelector(
         'nav[aria-label="Navigation principale mobile"] a[href="/espace-donateur"]',
       ),
-    ).not.toBeNull()
+    ).toBeNull()
+
+    const profileButton = container.querySelector(
+      'button[aria-label^="Ouvrir le menu du profil"]',
+    )
+    expect(profileButton).not.toBeNull()
+    if (!profileButton) throw new Error('Profile menu trigger was not rendered.')
+
+    fireEvent.click(profileButton)
+    expect(
+      screen.getByRole('link', { name: 'Mon espace donateur' }),
+    ).toHaveAttribute('href', '/espace-donateur')
   })
 })

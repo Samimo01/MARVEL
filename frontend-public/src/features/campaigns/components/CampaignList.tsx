@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import EmptyState from '@/components/feedback/EmptyState.tsx'
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
-import Spinner from '@/components/feedback/Spinner.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import CampaignCard from '@/features/campaigns/components/CampaignCard.tsx'
-import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 const INITIAL_CAMPAIGNS = 3
 const CAMPAIGNS_STEP = 3
@@ -16,7 +16,30 @@ export default function CampaignList() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_CAMPAIGNS)
 
   if (state.status === 'loading') {
-    return <Spinner label="Chargement des campagnes..." />
+    return (
+      <div
+        role="status"
+        aria-label="Chargement des campagnes"
+        aria-busy="true"
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {[0, 1, 2].map((item) => (
+          <div
+            key={item}
+            className="overflow-hidden rounded-[28px] border border-border bg-surface"
+          >
+            <Skeleton className="h-48 w-full rounded-none" />
+            <div className="space-y-4 p-5">
+              <Skeleton className="h-5 w-2/3 rounded-full" />
+              <Skeleton className="h-4 w-full rounded-full" />
+              <Skeleton className="h-4 w-4/5 rounded-full" />
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-10 w-36 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    )
   }
 
   if (state.status === 'error') {
@@ -63,10 +86,10 @@ export default function CampaignList() {
                 Math.min(count + CAMPAIGNS_STEP, MAX_HOME_CAMPAIGNS),
               )
             }
-            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border px-7 text-sm font-bold text-foreground transition hover:border-primary hover:bg-primary-soft hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-border px-7 text-sm font-bold text-foreground transition hover:border-primary hover:bg-primary-soft hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Voir plus
-            <span aria-hidden="true">↓</span>
+            <ActionArrow direction="down" />
           </button>
         </div>
       )}
@@ -78,7 +101,7 @@ export default function CampaignList() {
             className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Voir toutes les campagnes
-            <HomeActionArrow />
+            <ActionArrow />
           </Link>
         </div>
       )}

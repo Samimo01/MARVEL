@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import EmptyState from '@/components/feedback/EmptyState.tsx'
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
-import Spinner from '@/components/feedback/Spinner.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 
 import EventCatalogCard from '@/features/campaigns/components/EventCatalogCard.tsx'
 import {
@@ -38,6 +38,7 @@ export default function EventCatalog() {
     const [sortBy, setSortBy] = useState<SortOption>('recent')
 
     const [campaigns, setCampaigns] = useState<Campaign[]>([])
+    const [campaignsLoading, setCampaignsLoading] = useState(true)
 
     // Récupération des campagnes pour identifier celle de chaque événement.
     useEffect(() => {
@@ -52,6 +53,11 @@ export default function EventCatalog() {
             .catch(() => {
                 if (active) {
                     setCampaigns([])
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setCampaignsLoading(false)
                 }
             })
 
@@ -113,10 +119,63 @@ export default function EventCatalog() {
         })
     }, [events, search, selectedFilter, sortBy])
 
-    if (state.status === 'loading') {
+    if (state.status === 'loading' || campaignsLoading) {
         return (
-            <div className="py-24">
-                <Spinner label="Chargement des événements..." />
+            <div
+                role="status"
+                aria-label="Chargement des événements"
+                aria-busy="true"
+                className="space-y-10 py-6"
+            >
+                <section className="grid gap-8 rounded-[32px] border border-border bg-surface-raised p-6 sm:p-10 lg:grid-cols-[1.4fr_0.8fr]">
+                    <div className="space-y-4">
+                        <Skeleton className="h-8 w-56 rounded-full" />
+                        <Skeleton className="h-12 w-full max-w-xl rounded-xl" />
+                        <Skeleton className="h-12 w-4/5 max-w-lg rounded-xl" />
+                        <Skeleton className="h-4 w-full max-w-xl rounded-full" />
+                        <Skeleton className="h-4 w-3/4 max-w-lg rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        {[0, 1, 2, 3].map((item) => (
+                            <div
+                                key={item}
+                                className="space-y-3 rounded-2xl border border-border bg-surface p-5"
+                            >
+                                <Skeleton className="h-4 w-2/3 rounded-full" />
+                                <Skeleton className="h-9 w-1/2 rounded-lg" />
+                                <Skeleton className="h-3 w-3/4 rounded-full" />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+                <section className="space-y-5">
+                    <Skeleton className="h-8 w-64 rounded-lg" />
+                    <Skeleton className="h-14 w-full rounded-2xl" />
+                    <div className="flex flex-wrap gap-2">
+                        {[0, 1, 2, 3].map((item) => (
+                            <Skeleton
+                                key={item}
+                                className="h-10 w-28 rounded-full"
+                            />
+                        ))}
+                    </div>
+                    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        {[0, 1, 2, 3, 4, 5].map((item) => (
+                            <div
+                                key={item}
+                                className="overflow-hidden rounded-[28px] border border-border bg-surface"
+                            >
+                                <Skeleton className="aspect-[16/9] w-full rounded-none" />
+                                <div className="space-y-4 p-5">
+                                    <Skeleton className="h-6 w-2/3 rounded-full" />
+                                    <Skeleton className="h-4 w-24 rounded-full" />
+                                    <Skeleton className="h-4 w-full rounded-full" />
+                                    <Skeleton className="h-4 w-4/5 rounded-full" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
             </div>
         )
     }

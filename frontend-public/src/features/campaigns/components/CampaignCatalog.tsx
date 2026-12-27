@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import EmptyState from '@/components/feedback/EmptyState.tsx'
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
-import Spinner from '@/components/feedback/Spinner.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import CampaignCatalogCard from '@/features/campaigns/components/CampaignCatalogCard.tsx'
 
@@ -80,8 +80,62 @@ export default function CampaignCatalog() {
 
     if (state.status === 'loading') {
         return (
-            <div className="py-24">
-                <Spinner label="Chargement des campagnes..." />
+            <div
+                role="status"
+                aria-label="Chargement des campagnes"
+                aria-busy="true"
+                className="space-y-10 py-6"
+            >
+                <section className="grid gap-8 rounded-[32px] border border-border bg-surface-raised p-6 sm:p-10 lg:grid-cols-[1.4fr_0.8fr]">
+                    <div className="space-y-4">
+                        <Skeleton className="h-8 w-52 rounded-full" />
+                        <Skeleton className="h-12 w-full max-w-xl rounded-xl" />
+                        <Skeleton className="h-12 w-4/5 max-w-lg rounded-xl" />
+                        <Skeleton className="h-4 w-full max-w-xl rounded-full" />
+                        <Skeleton className="h-4 w-3/4 max-w-lg rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        {[0, 1].map((item) => (
+                            <div
+                                key={item}
+                                className="space-y-3 rounded-2xl border border-border bg-surface p-5"
+                            >
+                                <Skeleton className="h-4 w-2/3 rounded-full" />
+                                <Skeleton className="h-9 w-1/2 rounded-lg" />
+                                <Skeleton className="h-3 w-3/4 rounded-full" />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+                <section className="space-y-5">
+                    <Skeleton className="h-8 w-64 rounded-lg" />
+                    <Skeleton className="h-14 w-full rounded-2xl" />
+                    <div className="flex flex-wrap gap-2">
+                        {[0, 1, 2, 3].map((item) => (
+                            <Skeleton
+                                key={item}
+                                className="h-10 w-28 rounded-full"
+                            />
+                        ))}
+                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {[0, 1, 2, 3, 4, 5].map((item) => (
+                            <div
+                                key={item}
+                                className="overflow-hidden rounded-[28px] border border-border bg-surface"
+                            >
+                                <Skeleton className="h-48 w-full rounded-none" />
+                                <div className="space-y-4 p-5">
+                                    <Skeleton className="h-5 w-2/3 rounded-full" />
+                                    <Skeleton className="h-4 w-full rounded-full" />
+                                    <Skeleton className="h-4 w-4/5 rounded-full" />
+                                    <Skeleton className="h-2 w-full rounded-full" />
+                                    <Skeleton className="h-10 w-36 rounded-full" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
             </div>
         )
     }

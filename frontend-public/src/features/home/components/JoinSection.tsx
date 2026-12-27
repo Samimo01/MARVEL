@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function JoinSection() {
@@ -51,7 +51,7 @@ export default function JoinSection() {
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-inverted px-7 font-bold text-foreground-inverted transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Rejoindre MARVEL
-                <HomeActionArrow />
+                <ActionArrow />
               </Link>
 
               <a

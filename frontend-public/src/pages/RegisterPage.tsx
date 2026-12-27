@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import Button from '@/components/ui/Button.tsx'
 import PasswordInput from '@/components/ui/PasswordInput.tsx'
 import TextInput from '@/components/ui/TextInput.tsx'
@@ -174,7 +175,7 @@ export default function RegisterPage() {
           ) : (
             <>
               Créer mon compte
-              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+              <ActionArrow className="ml-2" />
             </>
           )}
         </Button>

@@ -1,5 +1,5 @@
 import './home-hero.css'
-import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function HeroSection() {
@@ -96,7 +96,7 @@ export default function HeroSection() {
               className="group inline-flex min-h-[58px] items-center justify-center gap-2 rounded-[18px] bg-primary px-7 font-bold text-primary-foreground shadow-[0_10px_26px_rgba(255,107,74,.26)] transition duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(255,107,74,.36)]"
             >
               Je fais un don
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
 
             <a
@@ -116,9 +116,7 @@ export default function HeroSection() {
         className="home-hero__scroll absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[.14em] text-white/80 transition hover:text-white motion-safe:animate-bounce"
       >
         <span>Découvrir</span>
-        <span aria-hidden="true" className="text-lg">
-          ↓
-        </span>
+        <ActionArrow direction="down" />
       </a>
     </section>
   )

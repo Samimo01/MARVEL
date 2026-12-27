@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import { MenuIcon } from '@/components/icons/index.tsx'
 import JoinButton from '@/components/layout/JoinButton.tsx'
 import { focusRing } from '@/components/layout/classes.ts'
@@ -16,6 +17,7 @@ type HeaderProps = {
   title: string
   items: NavItem[]
   isAuthenticated?: boolean
+  authLoading?: boolean
   user?: AuthSession['user'] | null
   onLogout?: () => void
   logoutPending?: boolean
@@ -33,6 +35,7 @@ export default function Header({
   title,
   items,
   isAuthenticated = false,
+  authLoading = false,
   user = null,
   onLogout,
   logoutPending = false,
@@ -74,9 +77,7 @@ export default function Header({
   }, [menuOpen])
 
   const vIndex = title.indexOf('V')
-  const visibleItems = isAuthenticated
-    ? items
-    : items.filter((item) => item.to !== '/espace-donateur')
+  const visibleItems = items.filter((item) => item.to !== '/espace-donateur')
 
   return (
     <header
@@ -114,7 +115,9 @@ export default function Header({
 
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
-          {isAuthenticated ? (
+          {authLoading ? (
+            <Skeleton className="h-10 w-28 rounded-full" />
+          ) : isAuthenticated ? (
             <ProfileMenu
               user={user}
               onLogout={onLogout}
@@ -126,13 +129,15 @@ export default function Header({
         </div>
 
         <div className="ml-auto flex items-center gap-2 lg:hidden">
-          {isAuthenticated && (
+          {authLoading ? (
+            <Skeleton className="size-10 rounded-full" />
+          ) : isAuthenticated ? (
             <ProfileMenu
               user={user}
               onLogout={onLogout}
               logoutPending={logoutPending}
             />
-          )}
+          ) : null}
 
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import type { PublicEvent } from '@/features/campaigns/types.ts'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
@@ -207,9 +208,26 @@ export default function EventsMissionsSection() {
 
             <div className="space-y-4">
               {isLoading ? (
-                <p className="py-6 text-center text-sm text-muted" role="status">
-                  Chargement des événements...
-                </p>
+              <div
+                role="status"
+                aria-label="Chargement des événements"
+                aria-busy="true"
+                className="space-y-4"
+              >
+                {[0, 1].map((item) => (
+                  <div
+                    key={item}
+                    className="flex gap-4 border-b border-border pb-4 last:border-0 last:pb-0"
+                  >
+                    <Skeleton className="size-[66px] shrink-0 rounded-2xl" />
+                    <div className="flex-1 space-y-3 pt-1">
+                      <Skeleton className="h-5 w-3/4 rounded-full" />
+                      <Skeleton className="h-4 w-1/2 rounded-full" />
+                      <Skeleton className="h-3 w-2/3 rounded-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
               ) : error ? (
                 <div className="py-6 text-center">
                   <p className="text-sm text-muted" role="alert">

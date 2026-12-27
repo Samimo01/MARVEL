@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import { useAsync } from '@/hooks/useAsync.ts'
 import { formatAmount } from '@/lib/format.ts'
 import type { Campaign, PublicEvent } from '@/features/campaigns/types.ts'
-import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
@@ -108,7 +109,7 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
             className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"
           >
             Découvrir la campagne
-            <HomeActionArrow />
+            <ActionArrow />
           </Link>
         </div>
       </div>
@@ -148,8 +149,36 @@ function FeaturedCampaignFallback() {
           className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
         >
           Découvrir les campagnes
-          <HomeActionArrow />
+          <ActionArrow />
         </Link>
+      </div>
+    </article>
+  )
+}
+
+function FeaturedCampaignSkeleton() {
+  return (
+    <article
+      role="status"
+      aria-label="Chargement de la campagne à la une"
+      className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[26px] bg-deep text-white shadow-sm lg:col-span-7 lg:row-span-2"
+    >
+      <Skeleton
+        tone="inverse"
+        className="aspect-[16/7] min-h-[170px] w-full shrink-0 rounded-none"
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div className="space-y-4">
+          <Skeleton tone="inverse" className="h-7 w-40 rounded-full" />
+          <Skeleton tone="inverse" className="h-8 w-3/4 rounded-lg" />
+          <Skeleton tone="inverse" className="h-4 w-full rounded-full" />
+          <Skeleton tone="inverse" className="h-4 w-4/5 rounded-full" />
+        </div>
+        <div className="mt-6 space-y-4">
+          <Skeleton tone="inverse" className="h-7 w-32 rounded-lg" />
+          <Skeleton tone="inverse" className="h-2 w-full rounded-full" />
+          <Skeleton tone="inverse" className="h-10 w-48 rounded-full" />
+        </div>
       </div>
     </article>
   )
@@ -257,7 +286,9 @@ export default function SolidaritySection() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[minmax(214px,auto)]">
-          {featuredCampaign ? (
+          {state.status === 'loading' ? (
+            <FeaturedCampaignSkeleton />
+          ) : featuredCampaign ? (
             <FeaturedCampaign campaign={featuredCampaign} />
           ) : (
             <FeaturedCampaignFallback />
@@ -301,7 +332,7 @@ export default function SolidaritySection() {
               className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
               Proposer un don
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
           </article>
 
@@ -317,29 +348,40 @@ export default function SolidaritySection() {
             </div>
 
             <div className="mt-4">
-              <h3 className="font-display text-xl font-bold">
-                {eventState.status === 'loading'
-                  ? 'Chargement de la prochaine collecte…'
-                  : eventState.status === 'error'
-                    ? 'Collecte indisponible'
-                    : nextEvent?.title ?? 'Aucun événement à venir'}
-              </h3>
-              {nextEvent ? (
-                <div className="mt-2 space-y-1 text-sm leading-relaxed text-muted">
-                  {nextEvent.event_at && (
-                    <p>{formatEventDate(nextEvent.event_at)}</p>
-                  )}
-                  {nextEvent.place && <p>{nextEvent.place}</p>}
-                  {nextEvent.description && <p>{nextEvent.description}</p>}
+              {eventState.status === 'loading' ? (
+                <div
+                  role="status"
+                  aria-label="Chargement de la prochaine collecte"
+                  aria-busy="true"
+                  className="space-y-3"
+                >
+                  <Skeleton className="h-7 w-4/5 rounded-lg" />
+                  <Skeleton className="h-4 w-28 rounded-full" />
+                  <Skeleton className="h-4 w-full rounded-full" />
                 </div>
               ) : (
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {eventState.status === 'loading'
-                    ? 'Recherche des prochains événements…'
-                    : eventState.status === 'error'
-                      ? 'Impossible de charger les événements pour le moment.'
-                      : 'Aucune collecte future n’est programmée pour le moment.'}
-                </p>
+                <>
+                  <h3 className="font-display text-xl font-bold">
+                    {eventState.status === 'error'
+                      ? 'Collecte indisponible'
+                      : nextEvent?.title ?? 'Aucun événement à venir'}
+                  </h3>
+                  {nextEvent ? (
+                    <div className="mt-2 space-y-1 text-sm leading-relaxed text-muted">
+                      {nextEvent.event_at && (
+                        <p>{formatEventDate(nextEvent.event_at)}</p>
+                      )}
+                      {nextEvent.place && <p>{nextEvent.place}</p>}
+                      {nextEvent.description && <p>{nextEvent.description}</p>}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      {eventState.status === 'error'
+                        ? 'Impossible de charger les événements pour le moment.'
+                        : 'Aucune collecte future n’est programmée pour le moment.'}
+                    </p>
+                  )}
+                </>
               )}
             </div>
 
@@ -348,7 +390,7 @@ export default function SolidaritySection() {
               className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
               Découvrir les événements
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
           </article>
 
@@ -376,7 +418,7 @@ export default function SolidaritySection() {
               className="group relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
             >
               Devenir bénévole
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
           </article>
 
@@ -399,7 +441,7 @@ export default function SolidaritySection() {
               className="group mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
             >
               Faire un don
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
           </article>
 
@@ -422,7 +464,7 @@ export default function SolidaritySection() {
               className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold"
             >
               Demander une aide
-              <HomeActionArrow />
+              <ActionArrow />
             </a>
           </article>
         </div>
