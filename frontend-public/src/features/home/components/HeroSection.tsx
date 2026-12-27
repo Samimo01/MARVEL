@@ -1,9 +1,11 @@
+import './home-hero.css'
+
 export default function HeroSection() {
   return (
     <section
       id="accueil"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-surface-muted text-white"
+      className="home-hero relative isolate flex min-h-[100svh] items-center overflow-hidden bg-surface-muted text-white"
     >
       {/* Image principale de la maquette */}
       <img
@@ -11,19 +13,19 @@ export default function HeroSection() {
         alt=""
         aria-hidden="true"
         fetchPriority="high"
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
+        className="home-hero__image absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
       {/* Voile sombre pour garantir la lisibilité du texte */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(17,10,31,.82)_0%,rgba(17,10,31,.56)_45%,rgba(17,10,31,.2)_100%),linear-gradient(0deg,rgba(17,10,31,.5)_0%,transparent_46%)]"
+        className="home-hero__overlay absolute inset-0 -z-10"
       />
 
       {/* Cercles décoratifs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[14%] top-[6%] aspect-square w-[min(55vw,760px)] rounded-full border border-white/20 shadow-[0_0_95px_rgba(164,120,250,.13),inset_0_0_70px_rgba(164,120,250,.06)]"
+        className="home-hero__ring pointer-events-none absolute -right-[14%] top-[6%] aspect-square w-[min(55vw,760px)] rounded-full border border-white/20 shadow-[0_0_95px_rgba(164,120,250,.13),inset_0_0_70px_rgba(164,120,250,.06)]"
       >
         <div className="absolute inset-[10%] rounded-full border border-white/10" />
         <div className="absolute inset-[22%] rounded-full border border-primary/30" />
@@ -32,21 +34,21 @@ export default function HeroSection() {
       {/* Points lumineux */}
       <span
         aria-hidden="true"
-        className="absolute right-[24%] top-[25%] h-1.5 w-1.5 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
+        className="home-hero__sparkle absolute right-[24%] top-[25%] h-1.5 w-1.5 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
       />
       <span
         aria-hidden="true"
-        className="absolute right-[39%] top-[68%] h-1 w-1 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
+        className="home-hero__sparkle absolute right-[39%] top-[68%] h-1 w-1 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
       />
       <span
         aria-hidden="true"
-        className="absolute right-[12%] top-[57%] h-1.5 w-1.5 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
+        className="home-hero__sparkle absolute right-[12%] top-[57%] h-1.5 w-1.5 rounded-full bg-champagne shadow-[0_0_20px_#F7E7B6]"
       />
 
       {/* Contenu */}
       <div className="mx-auto w-[min(1180px,calc(100%-48px))] py-28 sm:py-32">
         <div className="max-w-[800px]">
-          <p className="mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-white/90">
+          <p className="home-hero__eyebrow mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-white/90">
             <span
               aria-hidden="true"
               className="h-0.5 w-6 rounded-full bg-primary"
@@ -62,13 +64,13 @@ export default function HeroSection() {
             <span className="text-primary">d’agir.</span>
           </h1>
 
-          <p className="max-w-[560px] text-base leading-relaxed text-white/85 sm:text-lg">
+          <p className="home-hero__description max-w-[560px] text-base leading-relaxed text-white/85 sm:text-lg">
             Chaque geste compte. Chaque main tendue peut changer une vie.
             Ensemble, faisons de la solidarité une force qui transforme le
             quotidien.
           </p>
 
-          <p className="mt-5 flex max-w-[600px] items-start gap-3 text-sm leading-relaxed text-white/80">
+          <p className="home-hero__acronym mt-5 flex max-w-[600px] items-start gap-3 text-sm leading-relaxed text-white/80">
             <span
               aria-hidden="true"
               className="mt-2 h-2 w-2 shrink-0 rounded-full bg-champagne shadow-[0_0_14px_rgba(247,231,182,.75)]"
@@ -94,7 +96,7 @@ export default function HeroSection() {
 
             <a
               href="#actions"
-              className="inline-flex min-h-[54px] items-center justify-center rounded-full border border-white/50 bg-white/10 px-6 font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+              className="home-hero__secondary-action inline-flex min-h-[54px] items-center justify-center rounded-full border border-white/50 bg-white/10 px-6 font-bold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
             >
               Découvrir nos actions
             </a>
@@ -106,7 +108,7 @@ export default function HeroSection() {
       <a
         href="#actions"
         aria-label="Défiler vers nos actions"
-        className="absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[.14em] text-white/80 transition hover:text-white motion-safe:animate-bounce"
+        className="home-hero__scroll absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[.14em] text-white/80 transition hover:text-white motion-safe:animate-bounce"
       >
         <span>Découvrir</span>
         <span aria-hidden="true" className="text-lg">
