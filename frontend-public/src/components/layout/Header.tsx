@@ -75,8 +75,8 @@ export default function Header({
 
   const vIndex = title.indexOf('V')
   const visibleItems = isAuthenticated
-    ? items.filter((item) => item.to !== '/espace-donateur')
-    : items
+    ? items
+    : items.filter((item) => item.to !== '/espace-donateur')
 
   return (
     <header
