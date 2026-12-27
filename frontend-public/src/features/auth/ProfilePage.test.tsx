@@ -134,6 +134,18 @@ describe('ProfilePage', () => {
     expect(nickname).toHaveAttribute('readonly')
   })
 
+  it('shows account identity and membership information beside the profile photo', () => {
+    render(
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument()
+    expect(screen.getByText('Membre depuis janvier 2026')).toBeInTheDocument()
+  })
+
   it('uses the default profile image when the user has no picture', () => {
     render(
       <MemoryRouter>

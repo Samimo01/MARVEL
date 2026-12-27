@@ -310,6 +310,57 @@ def test_mis02_list_missions(mission_client):
     assert payload2["title"] in titles
 
 
+def test_public_mission_catalogue_returns_only_published_upcoming_missions(
+    mission_client,
+):
+    client, test_session = mission_client
+    admin = create_admin(client, test_session)
+
+    upcoming = create_mission(client, admin, publish=True)
+    create_mission(client, admin)
+
+    past_payload = create_mission_payload()
+    past_start = datetime.now(UTC) - timedelta(days=1)
+    past_payload["start_at"] = past_start.isoformat()
+    past_payload["finish_at"] = (past_start + timedelta(hours=4)).isoformat()
+    past_response = client.post(
+        "/api/v1/missions",
+        json=past_payload,
+        headers=admin["headers"],
+    )
+    assert past_response.status_code == 201, past_response.text
+    past = past_response.json()
+    publish_past = client.post(
+        f"/api/v1/missions/{past['id_mission']}/publish",
+        headers=admin["headers"],
+    )
+    assert publish_past.status_code == 200, publish_past.text
+
+    undated_payload = create_mission_payload()
+    undated_payload["start_at"] = None
+    undated_payload["finish_at"] = None
+    undated_response = client.post(
+        "/api/v1/missions",
+        json=undated_payload,
+        headers=admin["headers"],
+    )
+    assert undated_response.status_code == 201, undated_response.text
+    undated = undated_response.json()
+    publish_undated = client.post(
+        f"/api/v1/missions/{undated['id_mission']}/publish",
+        headers=admin["headers"],
+    )
+    assert publish_undated.status_code == 200, publish_undated.text
+
+    response = client.get("/api/v1/catalogue/missions")
+
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert [mission["id_mission"] for mission in data] == [upcoming["id_mission"]]
+    assert data[0]["status"] == "Published"
+    assert data[0]["remaining_seats"] == 5
+
+
 # ---------------------------------------------------------------------
 # MIS-03 : Consulter les détails d'une mission
 # ---------------------------------------------------------------------

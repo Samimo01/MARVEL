@@ -6,7 +6,8 @@ import CampaignsSection from '@/features/home/components/CampaignsSection.tsx'
 import EventsMissionsSection from '@/features/home/components/EventsMissionsSection.tsx'
 import HelpSection from '@/features/home/components/HelpSection.tsx'
 import DonationsSection from '@/features/home/components/DonationsSection.tsx'
-import JoinSection from '@/features/home/components/JoinSection.tsx'
+import '@/features/home/scroll-reveal.css'
+import '@/features/home/home-layout.css'
 
 export default function HomePage() {
   return (
@@ -17,7 +18,6 @@ export default function HomePage() {
       <EventsMissionsSection />
       <HelpSection />
       <DonationsSection />
-      <JoinSection />
     </PublicLayout>
   )
 }

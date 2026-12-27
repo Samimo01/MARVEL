@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import PublicLayout from '@/pages/PublicLayout.tsx'
-import Spinner from '@/components/feedback/Spinner.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import {
   fetchPublicCampaign,
   fetchCampaignEvents,
@@ -15,6 +16,62 @@ import type {
 } from '@/features/campaigns/types.ts'
 
 type PageState = 'loading' | 'success' | 'error'
+
+function CampaignDetailSkeleton() {
+  return (
+    <main className="min-h-screen w-full bg-surface">
+      <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-24 pt-28 sm:px-6 sm:pt-32 lg:px-8">
+        <div
+          role="status"
+          aria-label="Chargement de la campagne"
+          aria-busy="true"
+          className="space-y-8"
+        >
+          <section className="grid min-h-[360px] gap-8 rounded-[32px] bg-deep p-6 sm:p-10 lg:grid-cols-[1fr_280px] lg:items-center">
+            <div className="space-y-5">
+              <Skeleton tone="inverse" className="h-8 w-40 rounded-full" />
+              <Skeleton
+                tone="inverse"
+                className="h-12 w-full max-w-2xl rounded-xl"
+              />
+              <Skeleton
+                tone="inverse"
+                className="h-12 w-4/5 max-w-xl rounded-xl"
+              />
+              <Skeleton
+                tone="inverse"
+                className="h-4 w-full max-w-2xl rounded-full"
+              />
+              <Skeleton
+                tone="inverse"
+                className="h-4 w-3/4 max-w-xl rounded-full"
+              />
+              <Skeleton tone="inverse" className="h-12 w-44 rounded-full" />
+            </div>
+            <Skeleton
+              tone="inverse"
+              className="hidden aspect-square w-full rounded-[28px] lg:block"
+            />
+          </section>
+          <div className="grid gap-7 lg:grid-cols-[1fr_0.8fr]">
+            <section className="space-y-5 rounded-[28px] border border-border bg-surface-raised p-6 sm:p-9">
+              <Skeleton className="h-5 w-40 rounded-full" />
+              <Skeleton className="h-8 w-3/4 rounded-lg" />
+              <Skeleton className="h-4 w-full rounded-full" />
+              <Skeleton className="h-4 w-11/12 rounded-full" />
+              <Skeleton className="h-4 w-4/5 rounded-full" />
+            </section>
+            <section className="space-y-5 rounded-[28px] border border-border bg-surface-raised p-6 sm:p-9">
+              <Skeleton className="h-5 w-36 rounded-full" />
+              <Skeleton className="h-32 w-full rounded-2xl" />
+              <Skeleton className="h-12 w-full rounded-full" />
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
 
 // Référence temporelle stable, en dehors du rendu React.
 const CURRENT_TIME = Date.now()
@@ -306,6 +363,7 @@ export default function CampaignDetailPage() {
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [events, setEvents] = useState<PublicEvent[]>([])
   const [pageState, setPageState] = useState<PageState>('loading')
+  const [settledCampaignId, setSettledCampaignId] = useState<string | null>(null)
 
   useEffect(() => {
     // L'absence d'identifiant est traitée directement dans le rendu.
@@ -318,6 +376,9 @@ export default function CampaignDetailPage() {
 
     async function loadCampaign() {
       setPageState('loading')
+      setSettledCampaignId(null)
+      setCampaign(null)
+      setEvents([])
 
       try {
         const [campaignData, eventData] = await Promise.all([
@@ -329,9 +390,11 @@ export default function CampaignDetailPage() {
 
         setCampaign(campaignData)
         setEvents(eventData)
+        setSettledCampaignId(campaignId)
         setPageState('success')
       } catch {
         if (!active) return
+        setSettledCampaignId(campaignId)
         setPageState('error')
       }
     }
@@ -343,14 +406,13 @@ export default function CampaignDetailPage() {
     }
   }, [id_campaign])
 
-  if (pageState === 'loading' && id_campaign) {
+  if (
+    id_campaign &&
+    (pageState === 'loading' || settledCampaignId !== id_campaign)
+  ) {
     return (
       <PublicLayout fullWidth>
-        <main className="min-h-screen w-full bg-surface">
-          <div className="mx-auto flex min-h-[65vh] w-full max-w-7xl items-center justify-center px-4 pt-28 sm:px-6 lg:px-8">
-            <Spinner label="Chargement de la campagne..." />
-          </div>
-        </main>
+        <CampaignDetailSkeleton />
       </PublicLayout>
     )
   }
@@ -377,7 +439,8 @@ export default function CampaignDetailPage() {
               to="/campagnes"
               className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
             >
-              ← Retour aux campagnes
+              <ActionArrow direction="left" />
+              Retour aux campagnes
             </Link>
           </div>
         </main>
@@ -508,7 +571,7 @@ export default function CampaignDetailPage() {
                     ♡
                   </span>
                   Faire un don pour cette campagne
-                  <span aria-hidden="true">→</span>
+                  <ActionArrow />
                 </Link>
               </div>
             </div>
@@ -793,7 +856,7 @@ export default function CampaignDetailPage() {
               className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary-hover"
             >
               Toutes les campagnes
-              <span aria-hidden="true">→</span>
+              <ActionArrow />
             </Link>
           </section>
         </div>
