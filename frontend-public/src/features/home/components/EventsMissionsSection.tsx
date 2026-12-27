@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Skeleton from '@/components/feedback/Skeleton.tsx'
+import { CalendarIcon, HandHeartIcon } from '@/components/icons/index.tsx'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import type { PublicEvent } from '@/features/campaigns/types.ts'
 import { fetchPublicMissions } from '@/features/volunteers/api.ts'
@@ -240,8 +241,8 @@ export default function EventsMissionsSection() {
                 </h3>
               </div>
 
-              <span aria-hidden="true" className="text-3xl text-primary">
-                ♡
+              <span aria-hidden="true" className="text-primary">
+                <CalendarIcon className="size-8" />
               </span>
             </div>
 
@@ -305,8 +306,8 @@ export default function EventsMissionsSection() {
                 </h3>
               </div>
 
-              <span aria-hidden="true" className="text-3xl text-champagne">
-                ✳
+              <span aria-hidden="true" className="text-champagne">
+                <HandHeartIcon className="size-8" />
               </span>
             </div>
 

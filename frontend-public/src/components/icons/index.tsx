@@ -64,6 +64,36 @@ export function HeartIcon(props: IconProps) {
   )
 }
 
+export function CalendarIcon(props: IconProps) {
+  return (
+    <IconSvg strokeWidth={1.8} {...props}>
+      <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
+      <path d="M8 3.5v4M16 3.5v4M4 10h16" />
+      <path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
+    </IconSvg>
+  )
+}
+
+export function CoinsIcon(props: IconProps) {
+  return (
+    <IconSvg strokeWidth={1.8} {...props}>
+      <ellipse cx="8" cy="6.5" rx="5" ry="2.5" />
+      <path d="M3 6.5v6c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-6M3 9.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5" />
+      <ellipse cx="16" cy="15.5" rx="5" ry="2.5" />
+      <path d="M11 15.5v2c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-2" />
+    </IconSvg>
+  )
+}
+
+export function PackageIcon(props: IconProps) {
+  return (
+    <IconSvg strokeWidth={1.8} {...props}>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="M3 8v8l9 5 9-5V8M12 13v8M7.5 5.5l9 5" />
+    </IconSvg>
+  )
+}
+
 export function LockIcon(props: IconProps) {
   return (
     <IconSvg {...props}>

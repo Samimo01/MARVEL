@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { CoinsIcon, PackageIcon } from '@/components/icons/index.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function DonationsSection() {
@@ -41,9 +42,9 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-primary/10 text-3xl text-primary"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-primary/10 text-primary"
               >
-                ♡
+                <CoinsIcon className="size-8" />
               </div>
 
               <h3 className="text-xl font-bold sm:text-2xl">
@@ -80,9 +81,9 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/50 text-3xl"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/50"
               >
-                ✳
+                <PackageIcon className="size-8" />
               </div>
 
               <h3 className="text-xl font-bold sm:text-2xl">
