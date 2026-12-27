@@ -1,4 +1,5 @@
 import './home-hero.css'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 export default function HeroSection() {
   return (
@@ -88,10 +89,10 @@ export default function HeroSection() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#don"
-              className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-[18px] bg-primary px-7 font-bold text-primary-foreground shadow-[0_10px_26px_rgba(255,107,74,.26)] transition duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(255,107,74,.36)]"
+              className="group inline-flex min-h-[58px] items-center justify-center gap-2 rounded-[18px] bg-primary px-7 font-bold text-primary-foreground shadow-[0_10px_26px_rgba(255,107,74,.26)] transition duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(255,107,74,.36)]"
             >
               Je fais un don
-              <span aria-hidden="true">→</span>
+              <HomeActionArrow />
             </a>
 
             <a

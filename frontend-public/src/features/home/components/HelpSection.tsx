@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 const steps = [
   {
@@ -86,10 +87,10 @@ export default function HelpSection() {
 
           <Link
             to="/auth?mode=register"
-            className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
+            className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
           >
             Demander une aide
-            <span aria-hidden="true">→</span>
+            <HomeActionArrow />
           </Link>
         </div>
 

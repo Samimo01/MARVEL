@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import { formatAmount } from '@/lib/format.ts'
 import type { Campaign } from '@/features/campaigns/types.ts'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
   const collected = Math.max(0, Number(campaign.collected_amount) || 0)
@@ -93,10 +94,10 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
 
           <Link
             to="/campagnes"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+            className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"
           >
             Découvrir la campagne
-            <span aria-hidden="true">→</span>
+            <HomeActionArrow />
           </Link>
         </div>
       </div>
@@ -133,9 +134,10 @@ function FeaturedCampaignFallback() {
 
         <Link
           to="/campagnes"
-          className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+          className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
         >
-          Découvrir les campagnes →
+          Découvrir les campagnes
+          <HomeActionArrow />
         </Link>
       </div>
     </article>
@@ -216,9 +218,10 @@ export default function SolidaritySection() {
 
             <a
               href="#don"
-              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
+              className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
-              Proposer un don →
+              Proposer un don
+              <HomeActionArrow />
             </a>
           </article>
 
@@ -245,9 +248,10 @@ export default function SolidaritySection() {
 
             <a
               href="#evenements"
-              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
+              className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
-              Découvrir les événements →
+              Découvrir les événements
+              <HomeActionArrow />
             </a>
           </article>
 
@@ -272,9 +276,10 @@ export default function SolidaritySection() {
 
             <a
               href="#benevolat"
-              className="relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+              className="group relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
             >
-              Devenir bénévole →
+              Devenir bénévole
+              <HomeActionArrow />
             </a>
           </article>
 
@@ -294,9 +299,10 @@ export default function SolidaritySection() {
 
             <a
               href="#don"
-              className="mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
+              className="group mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
             >
-              Faire un don →
+              Faire un don
+              <HomeActionArrow />
             </a>
           </article>
 
@@ -316,9 +322,10 @@ export default function SolidaritySection() {
 
             <a
               href="#aide"
-              className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold transition hover:gap-3"
+              className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold"
             >
-              Demander une aide →
+              Demander une aide
+              <HomeActionArrow />
             </a>
           </article>
         </div>

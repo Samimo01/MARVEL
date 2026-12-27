@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 export default function JoinSection() {
   return (
@@ -43,10 +44,10 @@ export default function JoinSection() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 to="/auth?mode=register"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-inverted px-7 font-bold text-foreground-inverted transition hover:-translate-y-0.5 hover:opacity-90"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface-inverted px-7 font-bold text-foreground-inverted transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Rejoindre MARVEL
-                <span aria-hidden="true">→</span>
+                <HomeActionArrow />
               </Link>
 
               <a

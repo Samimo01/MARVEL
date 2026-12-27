@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 export default function DonationsSection() {
   return (
@@ -58,10 +59,10 @@ export default function DonationsSection() {
 
               <Link
                 to="/campagnes"
-                className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
+                className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Donner en ligne
-                <span aria-hidden="true">→</span>
+                <HomeActionArrow />
               </Link>
             </div>
           </article>

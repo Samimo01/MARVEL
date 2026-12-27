@@ -5,6 +5,7 @@ import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
 import Spinner from '@/components/feedback/Spinner.tsx'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import CampaignCard from '@/features/campaigns/components/CampaignCard.tsx'
+import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 
 const INITIAL_CAMPAIGNS = 3
 const CAMPAIGNS_STEP = 3
@@ -74,10 +75,10 @@ export default function CampaignList() {
         <div className="mt-9 flex justify-center">
           <Link
             to="/campagnes"
-            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Voir toutes les campagnes
-            <span aria-hidden="true">→</span>
+            <HomeActionArrow />
           </Link>
         </div>
       )}
