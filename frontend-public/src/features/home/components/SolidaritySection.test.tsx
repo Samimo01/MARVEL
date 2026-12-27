@@ -1,14 +1,19 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import type { Campaign } from '@/features/campaigns/types.ts'
+import type { Campaign, PublicEvent } from '@/features/campaigns/types.ts'
 import SolidaritySection from '@/features/home/components/SolidaritySection.tsx'
 
 const mocks = vi.hoisted(() => ({
   useCampaigns: vi.fn(),
+  fetchPublicEvents: vi.fn(),
 }))
 
 vi.mock('@/features/campaigns/hooks/useCampaigns.ts', () => ({
   useCampaigns: mocks.useCampaigns,
+}))
+
+vi.mock('@/features/campaigns/api.ts', () => ({
+  fetchPublicEvents: mocks.fetchPublicEvents,
 }))
 
 function createCampaign(overrides: Partial<Campaign>): Campaign {
@@ -28,6 +33,21 @@ function createCampaign(overrides: Partial<Campaign>): Campaign {
   }
 }
 
+function createEvent(title: string, eventAt: string): PublicEvent {
+  return {
+    id_event: title,
+    id_campaign: 'campaign-id',
+    title,
+    description: null,
+    expected_donation_types: null,
+    event_at: eventAt,
+    place: null,
+    goal: null,
+    created_at: eventAt,
+    updated_at: eventAt,
+  }
+}
+
 function renderSection() {
   return render(
     <MemoryRouter>
@@ -39,6 +59,7 @@ function renderSection() {
 describe('SolidaritySection featured campaign', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.fetchPublicEvents.mockResolvedValue([])
   })
 
   it('features the closest campaign to its goal without featuring completed ones', () => {
@@ -98,6 +119,41 @@ describe('SolidaritySection featured campaign', () => {
       screen.getByRole('heading', {
         name: 'La solidarité commence par un geste.',
       }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the nearest future event and ignores past events', async () => {
+    const now = Date.now()
+    const nearestDate = new Date(now + 24 * 60 * 60 * 1000).toISOString()
+    const laterDate = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString()
+    const pastDate = new Date(now - 24 * 60 * 60 * 1000).toISOString()
+
+    mocks.useCampaigns.mockReturnValue({
+      status: 'success',
+      data: [],
+    })
+    mocks.fetchPublicEvents.mockResolvedValue([
+      createEvent('Collecte plus tard', laterDate),
+      createEvent('Collecte la plus proche', nearestDate),
+      createEvent('Collecte passée', pastDate),
+    ])
+
+    renderSection()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Collecte la plus proche' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Collecte plus tard' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        new Intl.DateTimeFormat('fr-DZ', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }).format(new Date(nearestDate)),
+      ),
     ).toBeInTheDocument()
   })
 })

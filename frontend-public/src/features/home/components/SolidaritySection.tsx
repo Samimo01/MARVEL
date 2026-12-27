@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
+import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
+import { useAsync } from '@/hooks/useAsync.ts'
 import { formatAmount } from '@/lib/format.ts'
-import type { Campaign } from '@/features/campaigns/types.ts'
+import type { Campaign, PublicEvent } from '@/features/campaigns/types.ts'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
@@ -181,13 +183,50 @@ function selectFeaturedCampaign(campaigns: Campaign[]): Campaign | undefined {
   return featuredCampaign
 }
 
+function selectUpcomingEvent(events: PublicEvent[]): PublicEvent | undefined {
+  const now = Date.now()
+  let upcomingEvent: PublicEvent | undefined
+  let earliestDate = Number.POSITIVE_INFINITY
+
+  for (const event of events) {
+    if (!event.event_at) continue
+
+    const eventDate = new Date(event.event_at).getTime()
+    if (
+      !Number.isFinite(eventDate) ||
+      eventDate < now ||
+      eventDate >= earliestDate
+    ) {
+      continue
+    }
+
+    upcomingEvent = event
+    earliestDate = eventDate
+  }
+
+  return upcomingEvent
+}
+
+function formatEventDate(value: string): string {
+  return new Intl.DateTimeFormat('fr-DZ', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(value))
+}
+
 export default function SolidaritySection() {
   const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
   const state = useCampaigns()
+  const eventState = useAsync(fetchPublicEvents)
 
   const featuredCampaign =
     state.status === 'success'
       ? selectFeaturedCampaign(state.data)
+      : undefined
+  const nextEvent =
+    eventState.status === 'success'
+      ? selectUpcomingEvent(eventState.data)
       : undefined
 
   return (
@@ -279,12 +318,29 @@ export default function SolidaritySection() {
 
             <div className="mt-4">
               <h3 className="font-display text-xl font-bold">
-                Aucun événement annoncé
+                {eventState.status === 'loading'
+                  ? 'Chargement de la prochaine collecte…'
+                  : eventState.status === 'error'
+                    ? 'Collecte indisponible'
+                    : nextEvent?.title ?? 'Aucun événement à venir'}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Les prochaines collectes seront affichées ici dès leur
-                publication.
-              </p>
+              {nextEvent ? (
+                <div className="mt-2 space-y-1 text-sm leading-relaxed text-muted">
+                  {nextEvent.event_at && (
+                    <p>{formatEventDate(nextEvent.event_at)}</p>
+                  )}
+                  {nextEvent.place && <p>{nextEvent.place}</p>}
+                  {nextEvent.description && <p>{nextEvent.description}</p>}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {eventState.status === 'loading'
+                    ? 'Recherche des prochains événements…'
+                    : eventState.status === 'error'
+                      ? 'Impossible de charger les événements pour le moment.'
+                      : 'Aucune collecte future n’est programmée pour le moment.'}
+                </p>
+              )}
             </div>
 
             <a
