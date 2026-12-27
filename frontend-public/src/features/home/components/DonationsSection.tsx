@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function DonationsSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="don"
       aria-labelledby="donations-title"
-      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
+      className={`${revealClassName} bg-surface-muted py-16 text-foreground sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Chaque contribution compte

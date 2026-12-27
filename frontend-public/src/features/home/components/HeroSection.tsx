@@ -1,12 +1,16 @@
 import './home-hero.css'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function HeroSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="accueil"
       aria-labelledby="hero-title"
-      className="home-hero relative isolate flex min-h-[100svh] items-center overflow-hidden bg-surface-muted text-white"
+      className={`${revealClassName} home-hero relative isolate flex min-h-[100svh] items-center overflow-hidden bg-surface-muted text-white`}
     >
       {/* Image principale de la maquette */}
       <img
@@ -47,7 +51,7 @@ export default function HeroSection() {
       />
 
       {/* Contenu */}
-      <div className="mx-auto w-[min(1180px,calc(100%-48px))] py-28 sm:py-32">
+      <div className="home-container py-28 sm:py-32">
         <div className="max-w-[800px]">
           <p className="home-hero__eyebrow mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.15em] text-white/90">
             <span

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import type { PublicEvent } from '@/features/campaigns/types.ts'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 const missions = [
   {
@@ -120,6 +121,7 @@ function EventItem({ event }: { event: PublicEvent }) {
 }
 
 export default function EventsMissionsSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
   const [events, setEvents] = useState<PublicEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -161,11 +163,12 @@ export default function EventsMissionsSection() {
 
   return (
     <section
+      ref={ref}
       id="evenements"
       aria-labelledby="events-title"
-      className="bg-surface px-6 py-16 text-foreground transition-colors sm:py-20"
+      className={`${revealClassName} bg-surface py-16 text-foreground transition-colors sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Participer à nos actions

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 const steps = [
   {
@@ -25,11 +26,14 @@ const steps = [
 ]
 
 export default function HelpSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="aide"
       aria-labelledby="help-title"
-      className="relative isolate overflow-hidden bg-surface-inverted px-6 py-20 text-foreground-inverted sm:py-24"
+      className={`${revealClassName} relative isolate overflow-hidden bg-surface-inverted py-20 text-foreground-inverted sm:py-24`}
     >
       <div
         aria-hidden="true"
@@ -40,7 +44,7 @@ export default function HelpSection() {
         className="absolute -right-20 -top-20 -z-10 h-[340px] w-[340px] rounded-full border border-border-inverted"
       />
 
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-14 max-w-2xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-champagne">
             Un accompagnement accessible

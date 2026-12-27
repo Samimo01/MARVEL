@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function JoinSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="rejoindre"
       aria-labelledby="join-title"
-      className="bg-surface px-6 py-16 sm:py-20"
+      className={`${revealClassName} bg-surface py-16 sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="relative isolate overflow-hidden rounded-[28px] bg-secondary px-7 py-12 text-white sm:px-12 sm:py-14 lg:px-16">
           <div
             aria-hidden="true"

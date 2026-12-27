@@ -3,6 +3,7 @@ import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
 import { formatAmount } from '@/lib/format.ts'
 import type { Campaign } from '@/features/campaigns/types.ts'
 import HomeActionArrow from '@/features/home/components/HomeActionArrow.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
   const collected = Math.max(0, Number(campaign.collected_amount) || 0)
@@ -145,6 +146,7 @@ function FeaturedCampaignFallback() {
 }
 
 export default function SolidaritySection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
   const state = useCampaigns()
 
   const featuredCampaign =
@@ -152,11 +154,12 @@ export default function SolidaritySection() {
 
   return (
     <section
+      ref={ref}
       id="actions"
       aria-labelledby="actions-title"
-      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
+      className={`${revealClassName} bg-surface-muted py-16 text-foreground sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-8 max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-text">
             <span className="h-[2px] w-6 bg-primary" />
