@@ -105,7 +105,7 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
           </div>
 
           <Link
-            to="/campagnes"
+            to={`/campagnes/${campaign.id_campaign}`}
             className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"
           >
             Découvrir la campagne
@@ -327,13 +327,13 @@ export default function SolidaritySection() {
               ))}
             </div>
 
-            <a
-              href="#don"
+            <Link
+              to="/don"
               className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
               Proposer un don
               <ActionArrow />
-            </a>
+            </Link>
           </article>
 
           {/* Événement */}
@@ -385,17 +385,17 @@ export default function SolidaritySection() {
               )}
             </div>
 
-            <a
-              href="#evenements"
+            <Link
+              to="/evenements"
               className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
               Découvrir les événements
               <ActionArrow />
-            </a>
+            </Link>
           </article>
 
           {/* Bénévolat */}
-          <article className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep p-5 text-white shadow-sm lg:col-span-4">
+          <article className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep p-5 text-white shadow-sm lg:col-span-6">
             <div
               aria-hidden="true"
               className="absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/10"
@@ -422,31 +422,8 @@ export default function SolidaritySection() {
             </a>
           </article>
 
-          {/* Dons */}
-          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-primary p-5 text-primary-foreground shadow-sm lg:col-span-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">
-                Faire un don
-              </span>
-              <h3 className="mt-4 font-display text-xl font-bold">
-                Chaque don trouve sa place.
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed opacity-80">
-                En argent ou en nature, à votre mesure.
-              </p>
-            </div>
-
-            <a
-              href="#don"
-              className="group mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
-            >
-              Faire un don
-              <ActionArrow />
-            </a>
-          </article>
-
           {/* Demande d'aide */}
-          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-champagne-surface p-5 text-champagne-foreground shadow-sm lg:col-span-4">
+          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-champagne-surface p-5 text-champagne-foreground shadow-sm lg:col-span-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.12em] text-champagne-muted">
                 Accompagnement
@@ -459,13 +436,13 @@ export default function SolidaritySection() {
               </p>
             </div>
 
-            <a
-              href="#aide"
+            <Link
+              to="/auth?mode=register"
               className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold"
             >
               Demander une aide
               <ActionArrow />
-            </a>
+            </Link>
           </article>
         </div>
       </div>

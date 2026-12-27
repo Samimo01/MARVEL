@@ -122,6 +122,31 @@ describe('SolidaritySection featured campaign', () => {
     ).toBeInTheDocument()
   })
 
+  it('links each action to its page and omits the redundant donation card', async () => {
+    mocks.useCampaigns.mockReturnValue({
+      status: 'success',
+      data: [createCampaign({ id_campaign: 'featured-campaign' })],
+    })
+
+    renderSection()
+
+    expect(
+      screen.getByRole('link', { name: 'Découvrir la campagne' }),
+    ).toHaveAttribute('href', '/campagnes/featured-campaign')
+    expect(
+      screen.getByRole('link', { name: 'Proposer un don' }),
+    ).toHaveAttribute('href', '/don')
+    expect(
+      screen.getByRole('link', { name: 'Découvrir les événements' }),
+    ).toHaveAttribute('href', '/evenements')
+    expect(
+      screen.getByRole('link', { name: 'Demander une aide' }),
+    ).toHaveAttribute('href', '/auth?mode=register')
+    expect(
+      screen.queryByText('Chaque don trouve sa place.'),
+    ).not.toBeInTheDocument()
+  })
+
   it('shows the nearest future event and ignores past events', async () => {
     const now = Date.now()
     const nearestDate = new Date(now + 24 * 60 * 60 * 1000).toISOString()
