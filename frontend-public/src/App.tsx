@@ -10,6 +10,7 @@ import AuthPage from '@/pages/AuthPage.tsx'
 import DonationPage from '@/features/donations/DonationPage.tsx'
 import DonorSpacePage from '@/features/donations/DonorSpacePage.tsx'
 import ProfilePage from '@/features/auth/ProfilePage.tsx'
+import HelpRequestPage from '@/pages/HelpRequestPage.tsx'
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/don" element={<DonationPage />} />
       <Route path="/espace-donateur" element={<DonorSpacePage />} />
       <Route path="/profil" element={<ProfilePage />} />
+      <Route path="/demande-aide" element={<HelpRequestPage />} />
       <Route path="/auth" element={<AuthPage />} />
 
       <Route

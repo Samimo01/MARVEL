@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { useAuth } from '@/features/auth/useAuth.ts'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 const steps = [
@@ -27,6 +29,7 @@ const steps = [
 
 export default function HelpSection() {
   const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+  const { isAuthenticated, isLoading } = useAuth()
 
   return (
     <section
@@ -85,17 +88,28 @@ export default function HelpSection() {
               Vous souhaitez demander une aide ?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-inverted">
-              Commencez votre démarche en créant votre compte.
+              {isLoading
+                ? 'Vérification de votre session…'
+                : isAuthenticated
+                  ? 'Votre compte est prêt pour déposer une demande.'
+                  : 'Commencez votre démarche en créant votre compte.'}
             </p>
           </div>
 
-          <Link
-            to="/auth?mode=register"
-            className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
-          >
-            Demander une aide
-            <ActionArrow />
-          </Link>
+          {isLoading ? (
+            <Skeleton
+              tone="inverse"
+              className="h-14 w-48 shrink-0 rounded-full"
+            />
+          ) : (
+            <Link
+              to={isAuthenticated ? '/demande-aide' : '/auth?mode=register'}
+              className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
+            >
+              Demander une aide
+              <ActionArrow />
+            </Link>
+          )}
         </div>
 
         <p className="mt-5 text-xs leading-relaxed text-muted-inverted/70">

@@ -437,7 +437,7 @@ export default function SolidaritySection() {
             </div>
 
             <Link
-              to="/auth?mode=register"
+              to="/demande-aide"
               className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold"
             >
               Demander une aide

@@ -141,7 +141,7 @@ describe('SolidaritySection featured campaign', () => {
     ).toHaveAttribute('href', '/evenements')
     expect(
       screen.getByRole('link', { name: 'Demander une aide' }),
-    ).toHaveAttribute('href', '/auth?mode=register')
+    ).toHaveAttribute('href', '/demande-aide')
     expect(
       screen.queryByText('Chaque don trouve sa place.'),
     ).not.toBeInTheDocument()
