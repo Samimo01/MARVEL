@@ -153,12 +153,42 @@ function FeaturedCampaignFallback() {
   )
 }
 
+function selectFeaturedCampaign(campaigns: Campaign[]): Campaign | undefined {
+  let featuredCampaign: Campaign | undefined
+  let highestProgress = -1
+
+  for (const campaign of campaigns) {
+    const goal = Number(campaign.goal)
+    const collected = Number(campaign.collected_amount)
+
+    if (
+      !Number.isFinite(goal) ||
+      goal <= 0 ||
+      !Number.isFinite(collected) ||
+      collected < 0 ||
+      collected >= goal
+    ) {
+      continue
+    }
+
+    const progress = collected / goal
+    if (progress > highestProgress) {
+      featuredCampaign = campaign
+      highestProgress = progress
+    }
+  }
+
+  return featuredCampaign
+}
+
 export default function SolidaritySection() {
   const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
   const state = useCampaigns()
 
   const featuredCampaign =
-    state.status === 'success' ? state.data[0] : undefined
+    state.status === 'success'
+      ? selectFeaturedCampaign(state.data)
+      : undefined
 
   return (
     <section
