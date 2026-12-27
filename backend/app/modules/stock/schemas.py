@@ -56,6 +56,7 @@ class StockItemOut(BaseModel):
 
 class StockNaturalDonItemOut(BaseModel):
     """NaturalDonItem rattaché à un stock (STK-07 / STK-08)."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id_don_n: UUID

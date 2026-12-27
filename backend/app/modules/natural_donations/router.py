@@ -416,6 +416,7 @@ def nat14_confirm_collect(
     except InvalidStatusTransitionError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
+
 @router.post(
     "/donations/natural/{id_donation}/items/{id_nat}/unstock",
     response_model=NaturalDonItemOut,
@@ -425,7 +426,7 @@ def unstock_natural_item(
     id_donation: UUID,
     id_nat: UUID,
     session: DbSession,
-    user: StockAdmin,   # ou la dependency appropriée
+    user: StockAdmin,  # ou la dependency appropriée
 ):
     """STK-08 : Annule un rangement par erreur (retire l'item du stock)."""
     try:

@@ -53,6 +53,7 @@ class NaturalDonItemNotFoundError(Exception):
 class NaturalDonItemNotInStockError(Exception):
     pass
 
+
 class ItemNotFoundError(Exception):
     pass
 
@@ -494,13 +495,9 @@ def unstock_natural_item(
     """
     item = don_repo.get_natural_don_item_for_update(session, donation_id, item_id)
     if item is None:
-        raise NaturalDonItemNotFoundError(
-            f"Item {item_id} introuvable pour cette donation."
-        )
+        raise NaturalDonItemNotFoundError(f"Item {item_id} introuvable pour cette donation.")
     if item.id_stock is None:
-        raise NaturalDonItemNotInStockError(
-            "Cet item n'est pas rangé dans un stock."
-        )
+        raise NaturalDonItemNotInStockError("Cet item n'est pas rangé dans un stock.")
     item.id_stock = None
     session.commit()
     session.refresh(item)

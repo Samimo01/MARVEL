@@ -233,8 +233,8 @@ def _create_distribution_with_stock(
         # ⬇️ DistributionLine : utiliser l'attribut Python réel
         #    (vérifiez le nom dans app/modules/distributions/models.py)
         line = DistributionLine(
-            id_distribution=distribution_id,      # ⬅️ attribut Python (pas id_distrib)
-            id_distribution_line=uuid4(),         # ⬅️ attribut Python (pas id_distrib_n)
+            id_distribution=distribution_id,  # ⬅️ attribut Python (pas id_distrib)
+            id_distribution_line=uuid4(),  # ⬅️ attribut Python (pas id_distrib_n)
             quantity=Decimal("5.00"),
             id_stock=stock_id,
         )
@@ -701,13 +701,22 @@ def test_stk07_lists_items_in_stock(stock_client) -> None:
     donation_id = _create_natural_don(test_session, user_id)
 
     item_1 = _create_natural_don_item(
-        test_session, donation_id, stock_id=stock_id, description="Riz",
+        test_session,
+        donation_id,
+        stock_id=stock_id,
+        description="Riz",
     )
     item_2 = _create_natural_don_item(
-        test_session, donation_id, stock_id=stock_id, description="Huile",
+        test_session,
+        donation_id,
+        stock_id=stock_id,
+        description="Huile",
     )
     item_3 = _create_natural_don_item(
-        test_session, donation_id, stock_id=None, description="Non rangé",
+        test_session,
+        donation_id,
+        stock_id=None,
+        description="Non rangé",
     )
 
     response = client.get(f"/api/v1/stocks/{stock_id}/items", headers=headers)
@@ -731,10 +740,16 @@ def test_stk07_applies_search_filter(stock_client) -> None:
     donation_id = _create_natural_don(test_session, user_id)
 
     _create_natural_don_item(
-        test_session, donation_id, stock_id=stock_id, description="Riz blanc",
+        test_session,
+        donation_id,
+        stock_id=stock_id,
+        description="Riz blanc",
     )
     _create_natural_don_item(
-        test_session, donation_id, stock_id=stock_id, description="Huile d'olive",
+        test_session,
+        donation_id,
+        stock_id=stock_id,
+        description="Huile d'olive",
     )
 
     response = client.get(
@@ -799,7 +814,10 @@ def test_stk08_unstock_removes_item_from_stock(stock_client) -> None:
     stock_id = _create_stock(test_session)
     donation_id = _create_natural_don(test_session, user_id)
     item_id = _create_natural_don_item(
-        test_session, donation_id, stock_id=stock_id, description="Riz",
+        test_session,
+        donation_id,
+        stock_id=stock_id,
+        description="Riz",
     )
 
     response = client.post(
@@ -844,7 +862,10 @@ def test_stk08_rejects_item_not_in_stock(stock_client) -> None:
 
     donation_id = _create_natural_don(test_session, user_id)
     item_id = _create_natural_don_item(
-        test_session, donation_id, stock_id=None, description="Non rangé",
+        test_session,
+        donation_id,
+        stock_id=None,
+        description="Non rangé",
     )
 
     response = client.post(
@@ -881,8 +902,6 @@ def test_stk08_requires_authentication(stock_client) -> None:
     client, _ = stock_client
     client.cookies.delete(ACCESS_TOKEN_COOKIE)
 
-    response = client.post(
-        f"/api/v1/donations/natural/{uuid4()}/items/{uuid4()}/unstock"
-    )
+    response = client.post(f"/api/v1/donations/natural/{uuid4()}/items/{uuid4()}/unstock")
 
     assert response.status_code == 401

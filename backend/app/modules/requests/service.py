@@ -143,6 +143,8 @@ def create_volunteer_request(
     db.commit()
     db.refresh(volunteer_request)
     return volunteer_request
+
+
 def _create_help_request(
     db: Session,
     user_id: UUID,
@@ -353,6 +355,8 @@ def request_complement(
         status="Incomplete",
         reason=reason,
     )
+
+
 def provide_request_complement(
     db: Session,
     request_id: UUID,
@@ -426,6 +430,8 @@ def provide_request_complement(
         raise
 
     return get_request_detail(db, request_id, user_id)
+
+
 def upload_supporting_document(
     db: Session,
     help_request_id: UUID,

@@ -33,7 +33,6 @@ class StockInUseError(Exception):
     pass
 
 
-
 def _stock_item_out(stock: Stock, object_type: str | None) -> StockItemOut:
     return StockItemOut(
         id_stock=stock.id_stock,

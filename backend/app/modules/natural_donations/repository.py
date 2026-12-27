@@ -139,6 +139,7 @@ def get_natural_don_item_for_update(
         .with_for_update()
     )
 
+
 def list_collects(
     session: Session,
     start_date: datetime | None = None,

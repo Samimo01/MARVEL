@@ -66,9 +66,7 @@ def stk03_get_stock_detail(id_stock: UUID, session: DbSession, user: StockStaff)
 
 
 @router.put("/{id_stock}", response_model=StockItemOut)
-def stk04_update_stock(
-    id_stock: UUID, payload: StockUpdate, session: DbSession, user: StockStaff
-):
+def stk04_update_stock(id_stock: UUID, payload: StockUpdate, session: DbSession, user: StockStaff):
     """STK-04 : Modifie un article en stock."""
     try:
         return stock_service.update_stock(session, id_stock, payload)
