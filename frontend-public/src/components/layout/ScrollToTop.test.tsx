@@ -3,6 +3,11 @@ import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 
 import ScrollToTop from '@/components/layout/ScrollToTop.tsx'
 
+const originalScrollIntoView = Object.getOwnPropertyDescriptor(
+  HTMLElement.prototype,
+  'scrollIntoView',
+)
+
 function NavigateButton() {
   const navigate = useNavigate()
 
@@ -16,6 +21,15 @@ function NavigateButton() {
 describe('ScrollToTop', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    if (originalScrollIntoView) {
+      Object.defineProperty(
+        HTMLElement.prototype,
+        'scrollIntoView',
+        originalScrollIntoView,
+      )
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+    }
   })
 
   it('scrolls to the top when the route changes', () => {
@@ -56,16 +70,15 @@ describe('ScrollToTop', () => {
       .spyOn(window, 'scrollTo')
       .mockImplementation(() => undefined)
     const scrollIntoView = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    })
 
     render(
       <MemoryRouter initialEntries={['/next#section']}>
         <ScrollToTop />
-        <div
-          id="section"
-          ref={(target) => {
-            if (target) target.scrollIntoView = scrollIntoView
-          }}
-        />
+        <div id="section" />
       </MemoryRouter>,
     )
 

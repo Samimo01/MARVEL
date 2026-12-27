@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import type { PublicMission } from '@/features/volunteers/types.ts'
 import EventsMissionsSection from '@/features/home/components/EventsMissionsSection.tsx'
 
@@ -53,7 +54,11 @@ describe('EventsMissionsSection missions', () => {
       createMission('nearest', 'Mission publiée la plus proche', nearestDate),
     ])
 
-    render(<EventsMissionsSection />)
+    render(
+      <MemoryRouter>
+        <EventsMissionsSection />
+      </MemoryRouter>,
+    )
 
     expect(
       await screen.findByText('Mission publiée la plus proche'),
