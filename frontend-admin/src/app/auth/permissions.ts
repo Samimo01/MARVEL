@@ -13,7 +13,8 @@ export const BACKOFFICE_ROLES = [
   ROLE.administrator,
 ];
 export const PAGE_PERMISSIONS: Record<string, string[]> = {
-  dashboard: BACKOFFICE_ROLES,
+  // dashboard: BACKOFFICE_ROLES,
+  dashboard: [ROLE.administrator],
   campaigns: [ROLE.collection, ROLE.administrator],
   financialDonations: [ROLE.collection, ROLE.administrator],
   naturalDonations: [ROLE.collection, ROLE.administrator],
