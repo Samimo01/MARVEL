@@ -1,5 +1,6 @@
 """Schémas Pydantic du module requests."""
 
+import json
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -8,9 +9,39 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
+def _parse_skills(value):
+    """Convertit TEXT → list[str]. Accepte JSON, CSV ou liste."""
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    if isinstance(value, str):
+        value = value.strip()
+        if not value:
+            return []
+        try:
+            parsed = json.loads(value)
+            if isinstance(parsed, list):
+                return [str(s) for s in parsed]
+        except json.JSONDecodeError:
+            pass
+        # fallback CSV : "a, b, c"
+        return [s.strip() for s in value.split(",") if s.strip()]
+    return [str(value)]
+
+
+def _serialize_skills(value):
+    """Convertit list[str] → JSON string pour la colonne TEXT."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    return json.dumps(list(value), ensure_ascii=False)
+
+
 class VolunteerRequestCreate(BaseModel):
     availability: str | None = None
-    skills: str | None = None
+    skills: list[str] = Field(default_factory=list)
     motivations: str | None = None
 
 
@@ -19,7 +50,7 @@ class VolunteerRequestResponse(BaseModel):
 
     id_volunt_req: UUID
     availability: str | None
-    skills: str | None
+    skills: list[str]
     motivations: str | None
     request_at: datetime
     status: str
@@ -27,6 +58,11 @@ class VolunteerRequestResponse(BaseModel):
     reason: str | None
     id_user_response: UUID | None
     id_user_request: UUID
+
+    @field_validator("skills", mode="before")
+    @classmethod
+    def _parse_skills_from_text(cls, v):
+        return _parse_skills(v)
 
 
 class MyHelpRequestResponse(BaseModel):
@@ -99,7 +135,7 @@ class RequestComplement(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     availability: str | None = None
-    skills: str | None = None
+    skills: list[str] | None = None
     motivations: str | None = None
     nature_need: str | None = None
     address: str | None = None

@@ -125,6 +125,21 @@ def update_collect(session: Session, collect: Collect, data: dict) -> Collect:
     return collect
 
 
+def get_natural_don_item_for_update(
+    session: Session,
+    donation_id: UUID,
+    item_id: UUID,
+) -> NaturalDonItem | None:
+    return session.scalar(
+        select(NaturalDonItem)
+        .where(
+            NaturalDonItem.id_don_n == donation_id,
+            NaturalDonItem.id_nat == item_id,
+        )
+        .with_for_update()
+    )
+
+
 def list_collects(
     session: Session,
     start_date: datetime | None = None,

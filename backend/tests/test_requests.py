@@ -50,7 +50,6 @@ def request_client(
         poolclass=StaticPool,
     )
 
-    # Enregistre gen_random_uuid() pour assurer la compatibilité avec SQLite
     @event.listens_for(engine, "connect")
     def register_sqlite_functions(dbapi_connection, _connection_record):
         dbapi_connection.create_function(
@@ -153,7 +152,7 @@ def test_submit_volunteer_request_for_authenticated_user(request_client):
     user_id, token = register_user(client, "volunteer-request@example.com")
     payload = {
         "availability": "Week-ends",
-        "skills": "Organisation, logistique",
+        "skills": ["Organisation", "logistique"],  # ⬅️ liste
         "motivations": "Aider les personnes dans le besoin.",
     }
 
@@ -187,7 +186,7 @@ def test_submit_volunteer_request_requires_authentication(request_client):
         "/api/v1/requests/volunteer",
         json={
             "availability": "Week-ends",
-            "skills": "Organisation",
+            "skills": ["Organisation"],  # ⬅️ liste
             "motivations": "Aider.",
         },
     )
@@ -202,7 +201,7 @@ def test_get_my_requests_returns_only_authenticated_users_requests(request_clien
 
     volunteer_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"availability": "Week-ends", "skills": "Organisation"},
+        json={"availability": "Week-ends", "skills": ["Organisation"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {user_token}"},
     )
     individual_response = client.post(
@@ -296,7 +295,7 @@ def test_get_volunteer_request_detail_returns_no_documents(request_client):
     _, token = register_user(client, "request-detail-volunteer@example.com")
     create_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"availability": "Week-ends", "skills": "Organisation"},
+        json={"availability": "Week-ends", "skills": ["Organisation"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {token}"},
     )
     volunteer_request_id = UUID(create_response.json()["id_volunt_req"])
@@ -452,7 +451,7 @@ def test_provide_volunteer_request_complement_resubmits_request(request_client):
 
     response = client.put(
         f"/api/v1/requests/{volunteer_request_id}/complement",
-        json={"skills": "Organisation, logistique"},
+        json={"skills": ["Organisation", "logistique"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {token}"},
     )
 
@@ -460,7 +459,7 @@ def test_provide_volunteer_request_complement_resubmits_request(request_client):
     body = response.json()
     assert body["request_type"] == "volunteer"
     assert body["request"]["status"] == "Submissive"
-    assert body["request"]["skills"] == "Organisation, logistique"
+    assert body["request"]["skills"] == ["Organisation", "logistique"]
 
 
 def test_provide_request_complement_rejects_non_owner(request_client):
@@ -1023,7 +1022,7 @@ def test_list_requests_returns_paginated_mixed_request_types(request_client, rol
 
     volunteer_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"skills": "Logistique"},
+        json={"skills": ["Logistique"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {requester_token}"},
     )
     individual_response = client.post(
@@ -1091,7 +1090,7 @@ def test_list_requests_applies_type_status_date_and_requester_filters(request_cl
     )
     other_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"skills": "Logistique"},
+        json={"skills": ["Logistique"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {other_token}"},
     )
     matching_id = UUID(matching_response.json()["id_help_req"])
@@ -1182,7 +1181,7 @@ def test_list_requests_rejects_invalid_filters_and_pagination(request_client):
         ),
         (
             "/api/v1/requests/volunteer",
-            {"skills": "Logistique"},
+            {"skills": ["Logistique"]},  # ⬅️ liste
             "id_volunt_req",
             "Administrator",
         ),
@@ -1342,7 +1341,7 @@ def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request
     assign_role(test_session, staff_id, "Administrator")
     create_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"skills": "Logistique"},
+        json={"skills": ["Logistique"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {requester_token}"},
     )
     request_id = UUID(create_response.json()["id_volunt_req"])
@@ -1439,7 +1438,7 @@ def test_request_complement_sets_incomplete_reason_and_notifies(request_client):
     assign_role(test_session, staff_id, "Administrator")
     create_response = client.post(
         "/api/v1/requests/volunteer",
-        json={"skills": "Logistique"},
+        json={"skills": ["Logistique"]},  # ⬅️ liste
         headers={"Authorization": f"Bearer {requester_token}"},
     )
     request_id = UUID(create_response.json()["id_volunt_req"])

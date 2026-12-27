@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     Uuid,
     func,
     text,
@@ -76,7 +77,7 @@ class VolunteerRequest(Base):
         server_default=text("gen_random_uuid()"),
     )
     availability: Mapped[str | None] = mapped_column(String)
-    skills: Mapped[str | None] = mapped_column(String)
+    skills: Mapped[str | None] = mapped_column(Text)
     motivations: Mapped[str | None] = mapped_column(String)
     request_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

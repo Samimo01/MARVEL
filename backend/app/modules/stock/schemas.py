@@ -1,9 +1,10 @@
 """Schémas Pydantic du module stock."""
 
+from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import AliasChoices, BaseModel, Field, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 
 class StockCreate(BaseModel):
@@ -51,3 +52,19 @@ class StockItemOut(BaseModel):
     category: str | None
     available_quantity: Decimal
     limit_alert: Decimal | None
+
+
+class StockNaturalDonItemOut(BaseModel):
+    """NaturalDonItem rattaché à un stock (STK-07 / STK-08)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id_don_n: UUID
+    id_nat: UUID
+    description: str | None = None
+    declared_quantity: Decimal | None = None
+    received_quantity: Decimal | None = None
+    id_object: UUID | None = None
+    id_stock: UUID | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None

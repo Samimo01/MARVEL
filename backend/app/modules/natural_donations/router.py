@@ -35,8 +35,13 @@ from app.modules.natural_donations.service import (
     InvalidStatusTransitionError,
     ItemNotFoundError,
     NaturalDonAccessDeniedError,
+    NaturalDonItemNotFoundError,
+    NaturalDonItemNotInStockError,
     NaturalDonNotFoundError,
     ObjectTypeNotFoundError,
+)
+from app.modules.natural_donations.service import (
+    unstock_natural_item as unstock_natural_item_service,
 )
 
 router = APIRouter(prefix="", tags=["Natural Donations"])
@@ -410,3 +415,23 @@ def nat14_confirm_collect(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except InvalidStatusTransitionError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+
+
+@router.post(
+    "/donations/natural/{id_donation}/items/{id_nat}/unstock",
+    response_model=NaturalDonItemOut,
+    status_code=status.HTTP_200_OK,
+)
+def unstock_natural_item(
+    id_donation: UUID,
+    id_nat: UUID,
+    session: DbSession,
+    user: StockAdmin,  # ou la dependency appropriée
+):
+    """STK-08 : Annule un rangement par erreur (retire l'item du stock)."""
+    try:
+        return unstock_natural_item_service(session, id_donation, id_nat)
+    except NaturalDonItemNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except NaturalDonItemNotInStockError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
