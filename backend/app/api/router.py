@@ -55,5 +55,6 @@ for module_router in (
     notifications_router,
     dashboard_router,
     users_router,
+    dashboard_router,
 ):
     api_router.include_router(module_router)
