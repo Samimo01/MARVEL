@@ -19,9 +19,17 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
     <article className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[26px] bg-deep text-white shadow-sm lg:col-span-7 lg:row-span-2">
       {/* Zone visuelle pleine largeur, collée au haut de la carte */}
       <div
-        aria-label="Emplacement réservé à l'image de la campagne"
         className="relative aspect-[16/7] min-h-[170px] w-full shrink-0 overflow-hidden bg-white/5"
       >
+        {campaign.image_url && (
+          <img
+            src={campaign.image_url}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/10"
