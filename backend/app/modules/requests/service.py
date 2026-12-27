@@ -1,5 +1,6 @@
 """Logique métier du module requests."""
 
+import json
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -128,6 +129,9 @@ def create_volunteer_request(
     user_id: UUID,
     data: dict,
 ) -> VolunteerRequest:
+    # ⬇️ Sérialiser skills (liste → JSON string) pour la colonne TEXT
+    if "skills" in data and data["skills"] is not None:
+        data = {**data, "skills": json.dumps(data["skills"], ensure_ascii=False)}
     volunteer_request = repo.create_volunteer_request(
         db,
         {
@@ -139,8 +143,6 @@ def create_volunteer_request(
     db.commit()
     db.refresh(volunteer_request)
     return volunteer_request
-
-
 def _create_help_request(
     db: Session,
     user_id: UUID,
@@ -351,8 +353,6 @@ def request_complement(
         status="Incomplete",
         reason=reason,
     )
-
-
 def provide_request_complement(
     db: Session,
     request_id: UUID,
@@ -371,6 +371,9 @@ def provide_request_complement(
         )
 
     if isinstance(request, VolunteerRequest):
+        # ⬇️ Sérialiser skills si présent
+        if "skills" in data and data["skills"] is not None:
+            data = {**data, "skills": json.dumps(data["skills"], ensure_ascii=False)}
         allowed_fields = {"availability", "skills", "motivations"}
     elif isinstance(request, HelpRequest):
         help_request_type = (request.help_request_type or "").lower()
@@ -423,8 +426,6 @@ def provide_request_complement(
         raise
 
     return get_request_detail(db, request_id, user_id)
-
-
 def upload_supporting_document(
     db: Session,
     help_request_id: UUID,

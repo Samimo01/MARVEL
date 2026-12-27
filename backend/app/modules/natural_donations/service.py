@@ -46,6 +46,13 @@ class InvalidStatusTransitionError(Exception):
     pass
 
 
+class NaturalDonItemNotFoundError(Exception):
+    pass
+
+
+class NaturalDonItemNotInStockError(Exception):
+    pass
+
 class ItemNotFoundError(Exception):
     pass
 
@@ -474,3 +481,27 @@ def stock_in_natural_don(session: Session, id_don_n: UUID, user: User) -> Natura
     session.commit()
     session.refresh(don)
     return NaturalDonWithItemsOut.model_validate(don)
+
+
+def unstock_natural_item(
+    session: Session,
+    donation_id: UUID,
+    item_id: UUID,
+) -> NaturalDonItemOut:
+    """
+    Annule un rangement par erreur : retire l'item du stock.
+    Retourne l'item mis à jour (id_stock = None).
+    """
+    item = don_repo.get_natural_don_item_for_update(session, donation_id, item_id)
+    if item is None:
+        raise NaturalDonItemNotFoundError(
+            f"Item {item_id} introuvable pour cette donation."
+        )
+    if item.id_stock is None:
+        raise NaturalDonItemNotInStockError(
+            "Cet item n'est pas rangé dans un stock."
+        )
+    item.id_stock = None
+    session.commit()
+    session.refresh(item)
+    return NaturalDonItemOut.model_validate(item)

@@ -13,6 +13,7 @@ from app.modules.stock import service as stock_service
 from app.modules.stock.schemas import (
     StockCreate,
     StockItemOut,
+    StockNaturalDonItemOut,
     StockQuantityAdjustment,
     StockUpdate,
 )
@@ -40,23 +41,12 @@ def stk01_list_stock_items(
 ):
     """STK-01 : Liste les articles en stock avec filtres par type et recherche."""
     return stock_service.list_stock_items(
-        session,
-        object_type_id=object_type_id,
-        category=category,
-        search=search,
+        session, object_type_id=object_type_id, category=category, search=search
     )
 
 
-@router.post(
-    "",
-    response_model=StockItemOut,
-    status_code=status.HTTP_201_CREATED,
-)
-def stk02_create_stock(
-    payload: StockCreate,
-    session: DbSession,
-    user: StockStaff,
-):
+@router.post("", response_model=StockItemOut, status_code=status.HTTP_201_CREATED)
+def stk02_create_stock(payload: StockCreate, session: DbSession, user: StockStaff):
     """STK-02 : Crée un stock pour un type d'objet."""
     try:
         return stock_service.create_stock(session, payload)
@@ -67,11 +57,7 @@ def stk02_create_stock(
 
 
 @router.get("/{id_stock}", response_model=StockItemOut)
-def stk03_get_stock_detail(
-    id_stock: UUID,
-    session: DbSession,
-    user: StockStaff,
-):
+def stk03_get_stock_detail(id_stock: UUID, session: DbSession, user: StockStaff):
     """STK-03 : Retourne le détail d'un article en stock."""
     try:
         return stock_service.get_stock_detail(session, id_stock)
@@ -81,10 +67,7 @@ def stk03_get_stock_detail(
 
 @router.put("/{id_stock}", response_model=StockItemOut)
 def stk04_update_stock(
-    id_stock: UUID,
-    payload: StockUpdate,
-    session: DbSession,
-    user: StockStaff,
+    id_stock: UUID, payload: StockUpdate, session: DbSession, user: StockStaff
 ):
     """STK-04 : Modifie un article en stock."""
     try:
@@ -99,10 +82,7 @@ def stk04_update_stock(
 
 @router.patch("/{id_stock}/quantity", response_model=StockItemOut)
 def stk05_adjust_stock_quantity(
-    id_stock: UUID,
-    payload: StockQuantityAdjustment,
-    session: DbSession,
-    user: StockStaff,
+    id_stock: UUID, payload: StockQuantityAdjustment, session: DbSession, user: StockStaff
 ):
     """STK-05 : Ajuste manuellement la quantité disponible."""
     try:
@@ -114,11 +94,7 @@ def stk05_adjust_stock_quantity(
 
 
 @router.delete("/{id_stock}", status_code=status.HTTP_204_NO_CONTENT)
-def stk06_delete_stock(
-    id_stock: UUID,
-    session: DbSession,
-    user: AdminUser,
-):
+def stk06_delete_stock(id_stock: UUID, session: DbSession, user: AdminUser):
     """STK-06 : Supprime un article sans distribution associée."""
     try:
         stock_service.delete_stock(session, id_stock)
@@ -126,3 +102,17 @@ def stk06_delete_stock(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except StockInUseError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.get("/{id_stock}/items", response_model=list[StockNaturalDonItemOut])
+def stk07_list_stock_items(
+    id_stock: UUID,
+    session: DbSession,
+    user: StockStaff,
+    search: Annotated[str | None, Query(min_length=1)] = None,
+):
+    """STK-07 : Liste les NaturalDonItem rangés dans ce stock."""
+    try:
+        return stock_service.list_stock_natural_items(session, id_stock, search=search)
+    except StockNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc

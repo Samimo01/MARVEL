@@ -11,6 +11,7 @@ from app.modules.stock.models import Stock
 from app.modules.stock.schemas import (
     StockCreate,
     StockItemOut,
+    StockNaturalDonItemOut,
     StockQuantityAdjustment,
     StockUpdate,
 )
@@ -32,6 +33,7 @@ class StockInUseError(Exception):
     pass
 
 
+
 def _stock_item_out(stock: Stock, object_type: str | None) -> StockItemOut:
     return StockItemOut(
         id_stock=stock.id_stock,
@@ -42,6 +44,10 @@ def _stock_item_out(stock: Stock, object_type: str | None) -> StockItemOut:
         available_quantity=stock.available_quantity,
         limit_alert=stock.limit_alert,
     )
+
+
+def _natural_item_out(item) -> StockNaturalDonItemOut:
+    return StockNaturalDonItemOut.model_validate(item)
 
 
 def create_stock(session: Session, payload: StockCreate) -> StockItemOut:
@@ -80,28 +86,18 @@ def get_stock_detail(session: Session, stock_id: UUID) -> StockItemOut:
     return _stock_item_out(stock, object_type)
 
 
-def update_stock(
-    session: Session,
-    stock_id: UUID,
-    payload: StockUpdate,
-) -> StockItemOut:
+def update_stock(session: Session, stock_id: UUID, payload: StockUpdate) -> StockItemOut:
     stock = stock_repo.get_stock_for_update(session, stock_id)
     if stock is None:
         raise StockNotFoundError(f"Stock {stock_id} introuvable.")
 
     values = payload.model_dump(exclude_unset=True)
     if "id_object" in values and values["id_object"] is not None:
-        object_type = stock_repo.get_object_type_for_update(
-            session,
-            values["id_object"],
-        )
+        object_type = stock_repo.get_object_type_for_update(session, values["id_object"])
         if object_type is None:
             raise StockObjectTypeNotFoundError("Type d'objet introuvable.")
         if values["id_object"] != stock.id_object:
-            existing = stock_repo.get_stock_by_object_type_id(
-                session,
-                values["id_object"],
-            )
+            existing = stock_repo.get_stock_by_object_type_id(session, values["id_object"])
             if existing is not None:
                 raise StockAlreadyExistsError("Un stock existe déjà pour ce type d'objet.")
 
@@ -122,17 +118,13 @@ def update_stock(
 
 
 def adjust_stock_quantity(
-    session: Session,
-    stock_id: UUID,
-    payload: StockQuantityAdjustment,
+    session: Session, stock_id: UUID, payload: StockQuantityAdjustment
 ) -> StockItemOut:
     stock = stock_repo.get_stock_for_update(session, stock_id)
     if stock is None:
         raise StockNotFoundError(f"Stock {stock_id} introuvable.")
-
     if payload.quantity is None:
         raise ValueError("Une quantité est requise.")
-
     stock.available_quantity = payload.quantity
     session.commit()
     session.refresh(stock)
@@ -146,8 +138,7 @@ def delete_stock(session: Session, stock_id: UUID) -> None:
 
     has_distribution = False
     if session.bind is not None and session.bind.dialect.has_table(
-        session.connection(),
-        "distribution_lines",
+        session.connection(), "distribution_lines"
     ):
         has_distribution = session.execute(
             text(
@@ -170,10 +161,7 @@ def list_stock_items(
     search: str | None = None,
 ) -> list[StockItemOut]:
     stocks = stock_repo.list_stock_items(
-        session,
-        object_type_id=object_type_id,
-        category=category,
-        search=search,
+        session, object_type_id=object_type_id, category=category, search=search
     )
     return [
         StockItemOut(
@@ -187,3 +175,19 @@ def list_stock_items(
         )
         for stock, object_type in stocks
     ]
+
+
+# ============================================================
+# STK-07 : lister les NaturalDonItem rangés dans un stock
+# ============================================================
+def list_stock_natural_items(
+    session: Session,
+    stock_id: UUID,
+    *,
+    search: str | None = None,
+) -> list[StockNaturalDonItemOut]:
+    result = stock_repo.get_stock_by_id(session, stock_id)
+    if result is None:
+        raise StockNotFoundError(f"Stock {stock_id} introuvable.")
+    items = stock_repo.list_natural_don_items_for_stock(session, stock_id, search=search)
+    return [_natural_item_out(it) for it in items]
