@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import { CalendarIcon, HandHeartIcon } from '@/components/icons/index.tsx'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import type { PublicEvent } from '@/features/campaigns/types.ts'
 import { fetchPublicMissions } from '@/features/volunteers/api.ts'
 import type { PublicMission } from '@/features/volunteers/types.ts'
+import { getUpcomingMissions } from '@/features/volunteers/presentation.ts'
 import { useAsync } from '@/hooks/useAsync.ts'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
@@ -77,23 +80,6 @@ function getUpcomingEvents(events: PublicEvent[]): PublicEvent[] {
       (a, b) =>
         new Date(a.event_at!).getTime() -
         new Date(b.event_at!).getTime(),
-    )
-    .slice(0, 3)
-}
-
-function getUpcomingMissions(missions: PublicMission[]): PublicMission[] {
-  const now = Date.now()
-
-  return missions
-    .filter((mission) => {
-      if (mission.status !== 'Published' || !mission.start_at) return false
-
-      const startDate = new Date(mission.start_at).getTime()
-      return Number.isFinite(startDate) && startDate >= now
-    })
-    .sort(
-      (a, b) =>
-        new Date(a.start_at!).getTime() - new Date(b.start_at!).getTime(),
     )
     .slice(0, 3)
 }
@@ -199,7 +185,7 @@ export default function EventsMissionsSection() {
   const upcomingEvents = getUpcomingEvents(events)
   const upcomingMissions =
     missionState.status === 'success'
-      ? getUpcomingMissions(missionState.data)
+      ? getUpcomingMissions(missionState.data, 3)
       : []
 
   return (
@@ -368,6 +354,13 @@ export default function EventsMissionsSection() {
                 ))
               )}
             </div>
+            <Link
+              to="/missions"
+              className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-champagne"
+            >
+              Voir toutes les missions
+              <ActionArrow />
+            </Link>
           </div>
         </div>
 

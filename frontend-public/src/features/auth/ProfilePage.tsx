@@ -24,6 +24,16 @@ function getInitials(firstname: string, lastname: string): string {
   return `${firstname.trim().charAt(0)}${lastname.trim().charAt(0)}`.toLocaleUpperCase()
 }
 
+function formatMemberSince(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
+
+  return new Intl.DateTimeFormat('fr-FR', {
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
+
 export default function ProfilePage() {
   const { isAuthenticated, isLoading, user } = useAuth()
 
@@ -254,6 +264,15 @@ function ProfileEditor({ user }: { user: AuthSession['user'] }) {
               initials={getInitials(user.firstname, user.lastname)}
               className="grid size-28 place-items-center overflow-hidden rounded-full border border-border bg-surface-raised text-2xl font-bold text-foreground"
             />
+            <div className="text-center">
+              <p className="font-bold text-foreground">
+                {user.firstname} {user.lastname}
+              </p>
+              <p className="mt-1 text-sm break-all text-muted">{user.email}</p>
+              <p className="mt-1 text-xs text-muted">
+                Membre depuis {formatMemberSince(user.created_at)}
+              </p>
+            </div>
             <label className="w-full text-sm font-semibold text-foreground">
               Choisir une photo
               <input

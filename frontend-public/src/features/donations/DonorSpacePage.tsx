@@ -370,6 +370,8 @@ export default function DonorSpacePage() {
   const [naturalLoading, setNaturalLoading] = useState(true)
   const [financialError, setFinancialError] = useState<string | null>(null)
   const [naturalError, setNaturalError] = useState<string | null>(null)
+  const [financialRetry, setFinancialRetry] = useState(0)
+  const [naturalRetry, setNaturalRetry] = useState(0)
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return
@@ -386,6 +388,15 @@ export default function DonorSpacePage() {
         if (active) setFinancialLoading(false)
       })
 
+    return () => {
+      active = false
+    }
+  }, [financialRetry, isAuthenticated, isLoading])
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return
+
+    let active = true
     listMyNaturalDonations()
       .then((result) => {
         if (active) setNaturalDonations(result)
@@ -397,6 +408,15 @@ export default function DonorSpacePage() {
         if (active) setNaturalLoading(false)
       })
 
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated, isLoading, naturalRetry])
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return
+
+    let active = true
     fetchPublicCampaigns()
       .then((result) => {
         if (active) setCampaigns(result)
@@ -444,6 +464,9 @@ export default function DonorSpacePage() {
       new Map(objectTypes.map((objectType) => [objectType.id_object, objectType.name])),
     [objectTypes],
   )
+  const confirmedFinancialTotal = financialDonations
+    .filter((donation) => donation.status === 'Success')
+    .reduce((total, donation) => total + Number(donation.amount), 0)
 
   return (
     <PublicLayout>
@@ -480,6 +503,46 @@ export default function DonorSpacePage() {
           </section>
         ) : (
           <div className="space-y-10">
+            {!financialLoading && !naturalLoading && !financialError && !naturalError && (
+              <section
+                aria-label="Résumé de vos dons"
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <div className="rounded-2xl border border-border bg-surface-raised p-5">
+                  <p className="text-sm font-semibold text-muted">
+                    Dons financiers confirmés
+                  </p>
+                  <p className="mt-2 text-2xl font-bold text-foreground">
+                    {formatAmount(confirmedFinancialTotal)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    {
+                      financialDonations.filter(
+                        (donation) => donation.status === 'Success',
+                      ).length
+                    }{' '}
+                    confirmation
+                    {financialDonations.filter(
+                      (donation) => donation.status === 'Success',
+                    ).length > 1
+                      ? 's'
+                      : ''}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-border bg-surface-raised p-5">
+                  <p className="text-sm font-semibold text-muted">
+                    Propositions de dons en nature
+                  </p>
+                  <p className="mt-2 text-2xl font-bold text-foreground">
+                    {naturalDonations.length}
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    proposition{naturalDonations.length > 1 ? 's' : ''} enregistrée
+                    {naturalDonations.length > 1 ? 's' : ''}
+                  </p>
+                </div>
+              </section>
+            )}
             {catalogError && (
               <p role="status" className="text-muted-foreground text-sm">
                 {catalogError}
@@ -509,12 +572,23 @@ export default function DonorSpacePage() {
               {financialLoading || campaignsLoading ? (
                 <DonationListSkeleton label="Chargement de vos dons financiers" />
               ) : financialError ? (
-                <p
+                <div
                   role="alert"
                   className="bg-destructive/10 text-destructive rounded-2xl p-5 text-sm"
                 >
-                  Impossible de charger vos dons financiers : {financialError}
-                </p>
+                  <p>Impossible de charger vos dons financiers : {financialError}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFinancialLoading(true)
+                      setFinancialError(null)
+                      setFinancialRetry((retry) => retry + 1)
+                    }}
+                    className="mt-3 rounded-lg px-3 py-2 font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    Réessayer les dons financiers
+                  </button>
+                </div>
               ) : financialDonations.length === 0 ? (
                 <p className="text-muted-foreground rounded-2xl border border-dashed border-border p-5">
                   Vous n’avez pas encore de don financier.
@@ -556,12 +630,23 @@ export default function DonorSpacePage() {
               {naturalLoading || objectTypesLoading ? (
                 <DonationListSkeleton label="Chargement de vos propositions" />
               ) : naturalError ? (
-                <p
+                <div
                   role="alert"
                   className="bg-destructive/10 text-destructive rounded-2xl p-5 text-sm"
                 >
-                  Impossible de charger vos propositions : {naturalError}
-                </p>
+                  <p>Impossible de charger vos propositions : {naturalError}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNaturalLoading(true)
+                      setNaturalError(null)
+                      setNaturalRetry((retry) => retry + 1)
+                    }}
+                    className="mt-3 rounded-lg px-3 py-2 font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    Réessayer les dons en nature
+                  </button>
+                </div>
               ) : naturalDonations.length === 0 ? (
                 <p className="text-muted-foreground rounded-2xl border border-dashed border-border p-5">
                   Vous n’avez pas encore proposé de don en nature.

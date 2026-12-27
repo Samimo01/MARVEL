@@ -30,6 +30,7 @@ function createMission(
     required_skills: ['Organisation'],
     status,
     place: 'Alger',
+    remaining_seats: 5,
   }
 }
 

@@ -358,6 +358,7 @@ def test_public_mission_catalogue_returns_only_published_upcoming_missions(
     data = response.json()
     assert [mission["id_mission"] for mission in data] == [upcoming["id_mission"]]
     assert data[0]["status"] == "Published"
+    assert data[0]["remaining_seats"] == 5
 
 
 # ---------------------------------------------------------------------

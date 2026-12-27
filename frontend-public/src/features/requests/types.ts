@@ -19,3 +19,23 @@ export type HelpRequestResponse = {
   id_help_req: string
   status: string
 }
+
+export type VolunteerRequestPayload = {
+  availability: string
+  skills?: string
+  motivations: string
+}
+
+export type VolunteerRequestSummary = {
+  id_volunt_req: string
+  status: string
+  request_at: string
+  reason: string | null
+}
+
+export type MyRequestsResponse = {
+  help_requests: unknown[]
+  volunteer_requests: VolunteerRequestSummary[]
+}
+
+export type VolunteerRequestResponse = VolunteerRequestSummary
