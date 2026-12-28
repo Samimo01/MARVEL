@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import Skeleton from '@/components/feedback/Skeleton.tsx'
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
@@ -75,6 +75,8 @@ const heartProgress = [8, 28, 50, 72, 92]
 
 export default function DonationPage() {
   const { isAuthenticated, isLoading } = useAuth()
+  const [searchParams] = useSearchParams()
+  const preselectedCampaignId = searchParams.get('campaign')
   const [method, setMethod] = useState<DonationMethod | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
 
@@ -146,7 +148,13 @@ export default function DonationPage() {
   }, [isAuthenticated, isLoading])
 
   const finished = Boolean(financialDonation || naturalDonation)
-  const campaignIdForFlow = finished ? '' : campaignId
+  const campaignIdForFlow = finished
+    ? ''
+    : campaignId ||
+      (preselectedCampaignId &&
+      campaigns.some((item) => item.id_campaign === preselectedCampaignId)
+        ? preselectedCampaignId
+        : '')
 
   const campaign = useMemo(
     () => campaigns.find((item) => item.id_campaign === campaignIdForFlow),
