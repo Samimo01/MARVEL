@@ -153,6 +153,7 @@ class RoleName(StrEnum):
     STOCK_MANAGER = "Stock_Manager"
     TREASURER = "Treasurer"
     ADMINISTRATOR = "Administrator"
+    BENEFICIARY = "Beneficiary"
 
 
 class UserOut(BaseModel):

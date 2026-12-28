@@ -227,14 +227,10 @@ def _create_distribution_with_stock(
         session.add(distribution)
         session.flush()
 
-        # ⬇️ Utiliser l'attribut Python réel (id_distribution)
         distribution_id = distribution.id_distribution
-
-        # ⬇️ DistributionLine : utiliser l'attribut Python réel
-        #    (vérifiez le nom dans app/modules/distributions/models.py)
         line = DistributionLine(
-            id_distribution=distribution_id,  # ⬅️ attribut Python (pas id_distrib)
-            id_distribution_line=uuid4(),  # ⬅️ attribut Python (pas id_distrib_n)
+            id_distribution=distribution_id,
+            id_distribution_line=uuid4(),
             quantity=Decimal("5.00"),
             id_stock=stock_id,
         )
