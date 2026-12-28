@@ -42,6 +42,11 @@ export const navItems: NavItem[] = [
       },
       { key: "collects", path: "/collects", roles: PAGE_PERMISSIONS.collects },
       { key: "missions", path: "/missions", roles: PAGE_PERMISSIONS.missions },
+      {
+        key: "requests",
+        path: "/requests",
+        roles: PAGE_PERMISSIONS.requests,
+      },
     ],
   },
   {
@@ -72,7 +77,9 @@ export const navItems: NavItem[] = [
   {
     icon: <UsersIcon className="size-6" />,
     key: "administration",
-    subItems: [{ key: "users", path: "/users", roles: PAGE_PERMISSIONS.users }],
+    subItems: [
+      { key: "users", path: "/users", roles: PAGE_PERMISSIONS.users },
+    ],
   },
   {
     icon: <UserCircleIcon className="size-6" />,
