@@ -15,7 +15,7 @@ export default function PublicLayout({
   fullWidth = false,
   showFooter = true,
 }: PublicLayoutProps) {
-  const { isAuthenticated, user, logoutPending, handleLogout } =
+  const { isAuthenticated, isLoading, user, logoutPending, handleLogout } =
     useHeaderAuthActions()
 
   return (
@@ -24,6 +24,7 @@ export default function PublicLayout({
       navItems={publicNavigationItems}
       footerText={PUBLIC_FOOTER_TEXT}
       isAuthenticated={isAuthenticated}
+      authLoading={isLoading}
       user={user}
       onLogout={handleLogout}
       logoutPending={logoutPending}

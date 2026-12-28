@@ -1,25 +1,15 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { CalendarIcon, HandHeartIcon } from '@/components/icons/index.tsx'
 import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import type { PublicEvent } from '@/features/campaigns/types.ts'
-
-const missions = [
-  {
-    date: '16',
-    month: 'DÉC.',
-    title: 'Tri et rangement des dons',
-    category: 'Organisation',
-    places: '6 places',
-    location: 'Lieu à préciser',
-  },
-  {
-    date: '20',
-    month: 'DÉC.',
-    title: 'Accueil pendant la collecte',
-    category: 'Sens du contact',
-    places: '4 places',
-    location: 'Lieu à préciser',
-  },
-]
+import { fetchPublicMissions } from '@/features/volunteers/api.ts'
+import type { PublicMission } from '@/features/volunteers/types.ts'
+import { getUpcomingMissions } from '@/features/volunteers/presentation.ts'
+import { useAsync } from '@/hooks/useAsync.ts'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 function DateBlock({ date, month }: { date: string; month: string }) {
   return (
@@ -119,7 +109,42 @@ function EventItem({ event }: { event: PublicEvent }) {
   )
 }
 
+function MissionItem({ mission }: { mission: PublicMission }) {
+  const { date, month } = formatEventDate(mission.start_at)
+  const skills =
+    mission.required_skills.length > 0
+      ? mission.required_skills.join(' · ')
+      : 'Compétences à préciser'
+  const capacity =
+    mission.seat_number === null
+      ? 'Places non limitées'
+      : `Capacité : ${mission.seat_number} places`
+
+  return (
+    <article className="flex gap-4 border-b border-border-inverted pb-4 last:border-0 last:pb-0">
+      <div className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 text-foreground-inverted">
+        <span className="text-2xl font-extrabold leading-none">{date}</span>
+        <span className="mt-1 text-[10px] font-bold tracking-wider text-champagne">
+          {month}
+        </span>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h4 className="font-bold leading-snug">{mission.title}</h4>
+        <p className="mt-2 text-sm text-muted-inverted">
+          {skills} · {capacity}
+        </p>
+        <p className="mt-1 text-xs text-muted-inverted">
+          {formatEventTime(mission.start_at)} · {mission.place || 'Lieu à préciser'}
+        </p>
+      </div>
+    </article>
+  )
+}
+
 export default function EventsMissionsSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+  const missionState = useAsync(fetchPublicMissions)
   const [events, setEvents] = useState<PublicEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -158,14 +183,19 @@ export default function EventsMissionsSection() {
 
   // Calculer les 3 événements à afficher.
   const upcomingEvents = getUpcomingEvents(events)
+  const upcomingMissions =
+    missionState.status === 'success'
+      ? getUpcomingMissions(missionState.data, 3)
+      : []
 
   return (
     <section
+      ref={ref}
       id="evenements"
       aria-labelledby="events-title"
-      className="bg-surface px-6 py-16 text-foreground transition-colors sm:py-20"
+      className={`${revealClassName} bg-surface py-16 text-foreground transition-colors sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Participer à nos actions
@@ -197,16 +227,33 @@ export default function EventsMissionsSection() {
                 </h3>
               </div>
 
-              <span aria-hidden="true" className="text-3xl text-primary">
-                ♡
+              <span aria-hidden="true" className="text-primary">
+                <CalendarIcon className="size-8" />
               </span>
             </div>
 
             <div className="space-y-4">
               {isLoading ? (
-                <p className="py-6 text-center text-sm text-muted" role="status">
-                  Chargement des événements...
-                </p>
+              <div
+                role="status"
+                aria-label="Chargement des événements"
+                aria-busy="true"
+                className="space-y-4"
+              >
+                {[0, 1].map((item) => (
+                  <div
+                    key={item}
+                    className="flex gap-4 border-b border-border pb-4 last:border-0 last:pb-0"
+                  >
+                    <Skeleton className="size-[66px] shrink-0 rounded-2xl" />
+                    <div className="flex-1 space-y-3 pt-1">
+                      <Skeleton className="h-5 w-3/4 rounded-full" />
+                      <Skeleton className="h-4 w-1/2 rounded-full" />
+                      <Skeleton className="h-3 w-2/3 rounded-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
               ) : error ? (
                 <div className="py-6 text-center">
                   <p className="text-sm text-muted" role="alert">
@@ -245,44 +292,81 @@ export default function EventsMissionsSection() {
                 </h3>
               </div>
 
-              <span aria-hidden="true" className="text-3xl text-champagne">
-                ✳
+              <span aria-hidden="true" className="text-champagne">
+                <HandHeartIcon className="size-8" />
               </span>
             </div>
 
             <div className="space-y-4">
-              {missions.map((mission) => (
-                <article
-                  key={mission.title}
-                  className="flex gap-4 border-b border-border-inverted pb-4 last:border-0 last:pb-0"
+              {missionState.status === 'loading' ? (
+                <div
+                  role="status"
+                  aria-label="Chargement des missions bénévoles"
+                  aria-busy="true"
+                  className="space-y-4"
                 >
-                  <div className="flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 text-foreground-inverted">
-                    <span className="text-2xl font-extrabold leading-none">
-                      {mission.date}
-                    </span>
-                    <span className="mt-1 text-[10px] font-bold tracking-wider text-champagne">
-                      {mission.month}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-bold leading-snug">{mission.title}</h4>
-                    <p className="mt-2 text-sm text-muted-inverted">
-                      {mission.category} · {mission.places}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-inverted">
-                      {mission.location}
-                    </p>
-                  </div>
-                </article>
-              ))}
+                  {[0, 1].map((item) => (
+                    <div
+                      key={item}
+                      className="flex gap-4 border-b border-border-inverted pb-4 last:border-0 last:pb-0"
+                    >
+                      <Skeleton
+                        tone="inverse"
+                        className="size-[66px] shrink-0 rounded-2xl"
+                      />
+                      <div className="flex-1 space-y-3 pt-1">
+                        <Skeleton
+                          tone="inverse"
+                          className="h-5 w-3/4 rounded-full"
+                        />
+                        <Skeleton
+                          tone="inverse"
+                          className="h-4 w-1/2 rounded-full"
+                        />
+                        <Skeleton
+                          tone="inverse"
+                          className="h-3 w-2/3 rounded-full"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : missionState.status === 'error' ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-muted-inverted" role="alert">
+                    Impossible de charger les missions pour le moment.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={missionState.reload}
+                    className="mt-3 rounded-lg px-4 py-2 text-sm font-bold text-champagne transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne"
+                  >
+                    Réessayer
+                  </button>
+                </div>
+              ) : upcomingMissions.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-inverted">
+                  Aucune mission bénévole publiée à venir pour le moment.
+                </p>
+              ) : (
+                upcomingMissions.map((mission) => (
+                  <MissionItem key={mission.id_mission} mission={mission} />
+                ))
+              )}
             </div>
+            <Link
+              to="/missions"
+              className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-champagne"
+            >
+              Voir toutes les missions
+              <ActionArrow />
+            </Link>
           </div>
         </div>
 
         <p className="mt-5 text-xs leading-relaxed text-muted">
-          Les missions bénévoles présentées sont des exemples et restent à
-          confirmer par l’association.
+          Seules les missions publiées avec une date de début à venir sont
+          affichées.
         </p>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 import PasswordInput from '@/components/ui/PasswordInput.tsx'
 import PublicLayout from '@/pages/PublicLayout.tsx'
 import ProfileAvatar from '@/features/auth/components/ProfileAvatar.tsx'
@@ -23,6 +24,16 @@ function getInitials(firstname: string, lastname: string): string {
   return `${firstname.trim().charAt(0)}${lastname.trim().charAt(0)}`.toLocaleUpperCase()
 }
 
+function formatMemberSince(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Date inconnue'
+
+  return new Intl.DateTimeFormat('fr-FR', {
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
+
 export default function ProfilePage() {
   const { isAuthenticated, isLoading, user } = useAuth()
 
@@ -42,9 +53,33 @@ export default function ProfilePage() {
         </header>
 
         {isLoading && !user ? (
-          <p role="status" className="rounded-2xl border border-border p-6 text-muted">
-            Chargement de votre profil…
-          </p>
+          <div
+            role="status"
+            aria-label="Chargement de votre profil"
+            aria-busy="true"
+            className="space-y-6"
+          >
+            <section className="flex items-center gap-5 rounded-2xl border border-border bg-surface p-6">
+              <Skeleton className="size-16 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-3">
+                <Skeleton className="h-6 w-48 rounded-full" />
+                <Skeleton className="h-4 w-64 max-w-full rounded-full" />
+              </div>
+            </section>
+            <div className="grid gap-6 lg:grid-cols-2">
+              {[0, 1].map((item) => (
+                <section
+                  key={item}
+                  className="space-y-4 rounded-2xl border border-border bg-surface p-6"
+                >
+                  <Skeleton className="h-6 w-40 rounded-full" />
+                  <Skeleton className="h-12 w-full rounded-xl" />
+                  <Skeleton className="h-12 w-full rounded-xl" />
+                  <Skeleton className="h-11 w-36 rounded-full" />
+                </section>
+              ))}
+            </div>
+          </div>
         ) : !isAuthenticated ? (
           <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
             <h2 className="text-xl font-bold text-foreground">
@@ -229,6 +264,15 @@ function ProfileEditor({ user }: { user: AuthSession['user'] }) {
               initials={getInitials(user.firstname, user.lastname)}
               className="grid size-28 place-items-center overflow-hidden rounded-full border border-border bg-surface-raised text-2xl font-bold text-foreground"
             />
+            <div className="text-center">
+              <p className="font-bold text-foreground">
+                {user.firstname} {user.lastname}
+              </p>
+              <p className="mt-1 text-sm break-all text-muted">{user.email}</p>
+              <p className="mt-1 text-xs text-muted">
+                Membre depuis {formatMemberSince(user.created_at)}
+              </p>
+            </div>
             <label className="w-full text-sm font-semibold text-foreground">
               Choisir une photo
               <input

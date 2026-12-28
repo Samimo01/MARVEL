@@ -1,6 +1,6 @@
 """Routes REST du module volunteers."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -70,6 +70,13 @@ def mission_response(db: Session, mission) -> dict:
     return result
 
 
+def mission_detail_response(db: Session, mission) -> dict:
+    result = mission_response(db, mission)
+    detail = service.get_mission_detail(db, mission.id_mission)
+    result["remaining_seats"] = detail["remaining_seats"]
+    return result
+
+
 def my_sign_in_response(db: Session, registration: dict) -> dict:
     return {
         "sign_in": registration["sign_in"],
@@ -92,6 +99,20 @@ def handle_service_error(exc: Exception):
     if isinstance(exc, service.InvalidMissionDataError):
         raise HTTPException(400, str(exc))
     raise exc
+
+
+@router.get(
+    "/catalogue/missions",
+    summary="Liste publique des missions à venir",
+    response_model=list[MissionDetailResponse],
+)
+def list_public_upcoming_missions(db: DbSession):
+    missions = service.list_missions(
+        db,
+        date_from=datetime.now(UTC),
+        published_only=True,
+    )
+    return [mission_detail_response(db, mission) for mission in missions]
 
 
 @router.post(

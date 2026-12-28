@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import PublicLayout from '@/pages/PublicLayout.tsx'
-import Spinner from '@/components/feedback/Spinner.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
 
 import {
     fetchPublicCampaign,
@@ -16,6 +17,63 @@ import type {
 } from '@/features/campaigns/types.ts'
 
 type PageState = 'loading' | 'success' | 'error'
+
+function EventDetailSkeleton() {
+    return (
+        <main className="relative min-h-screen w-full overflow-hidden bg-surface">
+            <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-24 pt-28 sm:px-6 sm:pt-32 lg:px-8">
+                <div
+                    role="status"
+                    aria-label="Chargement de l’événement"
+                    aria-busy="true"
+                    className="space-y-8"
+                >
+                    <section className="grid min-h-[420px] gap-10 rounded-[32px] bg-deep p-6 sm:p-10 lg:grid-cols-[1fr_260px] lg:items-center lg:px-14">
+                        <div className="space-y-6">
+                            <Skeleton tone="inverse" className="h-9 w-64 rounded-full" />
+                            <Skeleton
+                                tone="inverse"
+                                className="h-12 w-full max-w-3xl rounded-xl"
+                            />
+                            <Skeleton
+                                tone="inverse"
+                                className="h-12 w-4/5 max-w-2xl rounded-xl"
+                            />
+                            <Skeleton
+                                tone="inverse"
+                                className="h-4 w-full max-w-2xl rounded-full"
+                            />
+                            <Skeleton
+                                tone="inverse"
+                                className="h-4 w-3/4 max-w-xl rounded-full"
+                            />
+                            <Skeleton tone="inverse" className="h-12 w-48 rounded-full" />
+                        </div>
+                        <Skeleton
+                            tone="inverse"
+                            className="hidden size-52 justify-self-center rounded-full lg:block"
+                        />
+                    </section>
+                    <div className="grid items-start gap-7 lg:grid-cols-[1fr_0.85fr]">
+                        <section className="space-y-5 rounded-[28px] border border-border bg-surface-raised p-6 sm:p-9">
+                            <Skeleton className="h-5 w-48 rounded-full" />
+                            <Skeleton className="h-8 w-3/4 rounded-lg" />
+                            <Skeleton className="h-4 w-full rounded-full" />
+                            <Skeleton className="h-4 w-11/12 rounded-full" />
+                            <Skeleton className="h-4 w-4/5 rounded-full" />
+                        </section>
+                        <section className="space-y-5 rounded-[28px] border border-border bg-surface-raised p-6 sm:p-8">
+                            <Skeleton className="h-5 w-52 rounded-full" />
+                            <Skeleton className="h-8 w-2/3 rounded-lg" />
+                            <Skeleton className="h-20 w-full rounded-2xl" />
+                            <Skeleton className="h-20 w-full rounded-2xl" />
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    )
+}
 
 // Référence temporelle stable, en dehors du rendu React.
 const CURRENT_TIME = Date.now()
@@ -68,6 +126,7 @@ export default function EventDetailPage() {
     const [campaign, setCampaign] = useState<Campaign | null>(null)
     const [pageState, setPageState] = useState<PageState>('loading')
     const [retryKey, setRetryKey] = useState(0)
+    const [settledEventId, setSettledEventId] = useState<string | null>(null)
 
     useEffect(() => {
         // L'absence d'identifiant est traitée directement dans le rendu.
@@ -80,6 +139,7 @@ export default function EventDetailPage() {
 
         async function loadEvent() {
             setPageState('loading')
+            setSettledEventId(null)
             setEvent(null)
             setCampaign(null)
 
@@ -88,21 +148,23 @@ export default function EventDetailPage() {
 
                 if (!active) return
 
-                setEvent(data)
-                setPageState('success')
-
+                let campaignData: Campaign | null = null
                 try {
-                    const campaignData = await fetchPublicCampaign(data.id_campaign)
-
-                    if (active) {
-                        setCampaign(campaignData)
-                    }
+                    campaignData = await fetchPublicCampaign(data.id_campaign)
                 } catch {
                     // La page événement reste disponible si la campagne est inaccessible.
                 }
+
+                if (!active) return
+
+                setEvent(data)
+                setCampaign(campaignData)
+                setSettledEventId(eventId)
+                setPageState('success')
             } catch {
                 if (!active) return
 
+                setSettledEventId(eventId)
                 setPageState('error')
             }
         }
@@ -114,14 +176,13 @@ export default function EventDetailPage() {
         }
     }, [id_event, retryKey])
 
-    if (pageState === 'loading' && id_event) {
+    if (
+        id_event &&
+        (pageState === 'loading' || settledEventId !== id_event)
+    ) {
         return (
             <PublicLayout fullWidth>
-                <main className="min-h-screen w-full bg-surface">
-                    <div className="mx-auto flex min-h-[65vh] w-full max-w-7xl items-center justify-center px-4 pt-28 sm:px-6 lg:px-8">
-                        <Spinner label="Chargement de l'événement..." />
-                    </div>
-                </main>
+                <EventDetailSkeleton />
             </PublicLayout>
         )
     }
@@ -148,7 +209,11 @@ export default function EventDetailPage() {
                             {id_event && (
                                 <button
                                     type="button"
-                                    onClick={() => setRetryKey((value) => value + 1)}
+                                    onClick={() => {
+                                        setPageState('loading')
+                                        setSettledEventId(null)
+                                        setRetryKey((value) => value + 1)
+                                    }}
                                     className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface-raised px-6 text-sm font-bold text-foreground transition hover:border-primary"
                                 >
                                     Réessayer
@@ -249,7 +314,7 @@ export default function EventDetailPage() {
                                         className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
                                     >
                                         Tous les événements
-                                        <span aria-hidden="true">→</span>
+                                        <ActionArrow />
                                     </Link>
                                 </div>
                             </div>
@@ -300,7 +365,7 @@ export default function EventDetailPage() {
                                         className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-primary/20 bg-surface px-5 text-sm font-bold text-accent-text transition hover:border-primary sm:self-center"
                                     >
                                         Découvrir les campagnes
-                                        <span aria-hidden="true">→</span>
+                                        <ActionArrow />
                                     </Link>
                                 </div>
                             </div>
@@ -460,7 +525,7 @@ export default function EventDetailPage() {
                                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
                                 >
                                     Tous les événements
-                                    <span aria-hidden="true">→</span>
+                                    <ActionArrow />
                                 </Link>
                             </div>
                         </div>

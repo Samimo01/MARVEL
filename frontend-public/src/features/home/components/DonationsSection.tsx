@@ -1,13 +1,19 @@
 import { Link } from 'react-router-dom'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { CoinsIcon, PackageIcon } from '@/components/icons/index.tsx'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function DonationsSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="don"
       aria-labelledby="donations-title"
-      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
+      className={`${revealClassName} bg-surface-muted py-16 text-foreground sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-10 max-w-3xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Chaque contribution compte
@@ -36,9 +42,9 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-primary/10 text-3xl text-primary"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-primary/10 text-primary"
               >
-                ♡
+                <CoinsIcon className="size-8" />
               </div>
 
               <h3 className="text-xl font-bold sm:text-2xl">
@@ -58,10 +64,10 @@ export default function DonationsSection() {
 
               <Link
                 to="/campagnes"
-                className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
+                className="group flex min-h-12 items-center justify-center gap-2 rounded-full bg-secondary px-6 font-bold text-secondary-foreground transition hover:-translate-y-0.5 hover:opacity-90"
               >
                 Donner en ligne
-                <span aria-hidden="true">→</span>
+                <ActionArrow />
               </Link>
             </div>
           </article>
@@ -75,9 +81,9 @@ export default function DonationsSection() {
 
               <div
                 aria-hidden="true"
-                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/50 text-3xl"
+                className="my-6 flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/50"
               >
-                ✳
+                <PackageIcon className="size-8" />
               </div>
 
               <h3 className="text-xl font-bold sm:text-2xl">

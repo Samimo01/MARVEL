@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import Button from '@/components/ui/Button.tsx'
 import PasswordInput from '@/components/ui/PasswordInput.tsx'
 import TextInput from '@/components/ui/TextInput.tsx'
@@ -208,7 +209,7 @@ function LoginForm({ error, pending, onSubmit }: LoginFormProps) {
           Rester connecté
         </label>
         <Button type="submit" loading={pending}>
-          {pending ? 'Connexion...' : <>Se connecter <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span></>}
+          {pending ? 'Connexion...' : <>Se connecter <ActionArrow className="ml-2" /></>}
         </Button>
       </form>
     </>
@@ -309,7 +310,7 @@ function RegisterForm({
           </span>
         </label>
         <Button type="submit" loading={pending} className="mt-2">
-          {pending ? 'Création...' : <>Créer mon compte <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span></>}
+          {pending ? 'Création...' : <>Créer mon compte <ActionArrow className="ml-2" /></>}
         </Button>
       </form>
     </>

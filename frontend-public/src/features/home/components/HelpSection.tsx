@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { useAuth } from '@/features/auth/useAuth.ts'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 const steps = [
   {
@@ -24,11 +28,15 @@ const steps = [
 ]
 
 export default function HelpSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+  const { isAuthenticated, isLoading } = useAuth()
+
   return (
     <section
+      ref={ref}
       id="aide"
       aria-labelledby="help-title"
-      className="relative isolate overflow-hidden bg-surface-inverted px-6 py-20 text-foreground-inverted sm:py-24"
+      className={`${revealClassName} relative isolate overflow-hidden bg-surface-inverted py-20 text-foreground-inverted sm:py-24`}
     >
       <div
         aria-hidden="true"
@@ -39,7 +47,7 @@ export default function HelpSection() {
         className="absolute -right-20 -top-20 -z-10 h-[340px] w-[340px] rounded-full border border-border-inverted"
       />
 
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-14 max-w-2xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-champagne">
             Un accompagnement accessible
@@ -80,17 +88,28 @@ export default function HelpSection() {
               Vous souhaitez demander une aide ?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-inverted">
-              Commencez votre démarche en créant votre compte.
+              {isLoading
+                ? 'Vérification de votre session…'
+                : isAuthenticated
+                  ? 'Votre compte est prêt pour déposer une demande.'
+                  : 'Commencez votre démarche en créant votre compte.'}
             </p>
           </div>
 
-          <Link
-            to="/auth?mode=register"
-            className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
-          >
-            Demander une aide
-            <span aria-hidden="true">→</span>
-          </Link>
+          {isLoading ? (
+            <Skeleton
+              tone="inverse"
+              className="h-14 w-48 shrink-0 rounded-full"
+            />
+          ) : (
+            <Link
+              to={isAuthenticated ? '/demande-aide' : '/auth?mode=register'}
+              className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
+            >
+              Demander une aide
+              <ActionArrow />
+            </Link>
+          )}
         </div>
 
         <p className="mt-5 text-xs leading-relaxed text-muted-inverted/70">
