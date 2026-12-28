@@ -148,6 +148,7 @@
       "stock": "Stock",
       "beneficiaries": "Beneficiaries",
       "distributions": "Distributions",
+      "requests": "Requests to review",
       "treasury": "Treasury",
       "receipts": "Receipts",
       "users": "Users and roles"

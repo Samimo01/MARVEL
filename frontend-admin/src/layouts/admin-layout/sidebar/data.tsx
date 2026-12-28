@@ -42,6 +42,11 @@ export const navItems: NavItem[] = [
       },
       { key: "collects", path: "/collects", roles: PAGE_PERMISSIONS.collects },
       { key: "missions", path: "/missions", roles: PAGE_PERMISSIONS.missions },
+      {
+        key: "requests",
+        path: "/requests",
+        roles: PAGE_PERMISSIONS.requests,
+      },
     ],
   },
   {

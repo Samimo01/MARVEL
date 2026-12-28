@@ -24,6 +24,7 @@ export const PAGE_PERMISSIONS: Record<string, string[]> = {
   receipts: [ROLE.collection, ROLE.administrator],
   beneficiaries: [ROLE.collection, ROLE.administrator],
   distributions: [ROLE.collection, ROLE.stock, ROLE.administrator],
+  requests: [ROLE.collection, ROLE.administrator],
   missions: [ROLE.collection, ROLE.administrator],
   users: [ROLE.administrator],
   profile: BACKOFFICE_ROLES,
