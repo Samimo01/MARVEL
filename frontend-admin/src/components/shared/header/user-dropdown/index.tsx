@@ -17,6 +17,7 @@ import { getLanguage, languages } from "@/i18n/languages";
 import type { Locale } from "@/i18n/routing";
 import {
   ChevronDownIcon,
+  BellIcon,
   GearIcon,
   GlobeIcon,
   InfoCircleIcon,
@@ -87,6 +88,11 @@ export default function UserDropdown() {
         <DropdownMenuItem render={<Link to="/profile" />}>
           <UserCircleIcon className="size-6" />
           {t("editProfile")}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem render={<Link to="/notifications" />}>
+          <BellIcon className="size-6" />
+          {t("notifications")}
         </DropdownMenuItem>
 
         <DropdownMenuItem render={<Link to="/profile" />}>

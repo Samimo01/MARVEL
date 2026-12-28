@@ -77,7 +77,9 @@ export const navItems: NavItem[] = [
   {
     icon: <UsersIcon className="size-6" />,
     key: "administration",
-    subItems: [{ key: "users", path: "/users", roles: PAGE_PERMISSIONS.users }],
+    subItems: [
+      { key: "users", path: "/users", roles: PAGE_PERMISSIONS.users },
+    ],
   },
   {
     icon: <UserCircleIcon className="size-6" />,

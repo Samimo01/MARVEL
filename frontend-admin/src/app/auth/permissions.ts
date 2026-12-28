@@ -27,6 +27,7 @@ export const PAGE_PERMISSIONS: Record<string, string[]> = {
   requests: [ROLE.collection, ROLE.administrator],
   missions: [ROLE.collection, ROLE.administrator],
   users: [ROLE.administrator],
+  notifications: BACKOFFICE_ROLES,
   profile: BACKOFFICE_ROLES,
 };
 export function hasAnyRole(userRoles: string[], allowedRoles: string[]) {
