@@ -16,11 +16,13 @@ export default function DonationChart({
   natural,
   showFinancial = true,
   showNatural = true,
+  loading = false,
 }: {
   financial: FinancialPoint[];
   natural: NaturalPoint[];
   showFinancial?: boolean;
   showNatural?: boolean;
+  loading?: boolean;
 }) {
   if (!showFinancial && !showNatural) return null;
 
@@ -58,6 +60,7 @@ export default function DonationChart({
       },
     ],
   };
+
   const naturalOptions: ApexOptions = {
     chart: {
       toolbar: { show: false },
@@ -95,7 +98,7 @@ export default function DonationChart({
           : "grid grid-cols-1 gap-6"
       }
     >
-      {/* Dons financiers */}
+      {/* Graphe Dons financiers */}
       {showFinancial && (
         <Card className="min-w-0">
         <CardHeader>
@@ -105,23 +108,33 @@ export default function DonationChart({
           </CardDescription>
         </CardHeader>
         <CardContent className="min-w-0 w-full overflow-hidden">
-          <Chart
-            type="area"
-            height={300}
-            width="100%"
-            options={financialOptions}
-            series={[
-              {
-                name: "Dons financiers",
-                data: financial.map((item) => item.amount),
-              },
-            ]}
-          />
+          {loading ? (
+            <p role="status" className="py-16 text-center text-sm text-gray-500">
+              Chargement…
+            </p>
+          ) : financial.every((item) => item.amount === 0) ? (
+            <p className="py-16 text-center text-sm text-gray-500">
+              Aucun don financier enregistré sur cette période.
+            </p>
+          ) : (
+            <Chart
+              type="area"
+              height={300}
+              width="100%"
+              options={financialOptions}
+              series={[
+                {
+                  name: "Dons financiers",
+                  data: financial.map((item) => item.amount),
+                },
+              ]}
+            />
+          )}
         </CardContent>
         </Card>
       )}
 
-      {/* Dons nature */}
+      {/* Répartition Dons nature */}
       {showNatural && (
         <Card className="min-w-0">
         <CardHeader>
@@ -130,14 +143,25 @@ export default function DonationChart({
             Part des articles collectés par catégorie
           </CardDescription>
         </CardHeader>
+
         <CardContent className="min-w-0 w-full overflow-hidden">
-          <Chart
-            type="donut"
-            height={300}
-            width="100%"
-            options={naturalOptions}
-            series={natural.map((item) => item.quantity)}
-          />
+          {loading ? (
+            <p role="status" className="py-16 text-center text-sm text-gray-500">
+              Chargement…
+            </p>
+          ) : natural.length === 0 ? (
+            <p className="py-16 text-center text-sm text-gray-500">
+              Aucun don en nature enregistré.
+            </p>
+          ) : (
+            <Chart
+              type="donut"
+              height={300}
+              width="100%"
+              options={naturalOptions}
+              series={natural.map((item) => item.quantity)}
+            />
+          )}
         </CardContent>
         </Card>
       )}

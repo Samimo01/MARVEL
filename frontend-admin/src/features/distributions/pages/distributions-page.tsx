@@ -1,29 +1,100 @@
+import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { useDistributions } from "@/features/distributions/hooks/use-distributions";
 import DistributionTable from "@/features/distributions/components/distribution-table";
+import DistributionDialog from "@/features/distributions/components/distribution-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { Distribution, DistributionListItem } from "@/features/distributions/types";
 export default function DistributionsPage() {
   const {
     data,
     loading,
-    search,
-    setSearch,
+    error,
+    reload,
     status,
     setStatus,
     statuses,
+    stocks,
+    beneficiaries,
+    beneficiaryNames: additionalBeneficiaryNames,
+    detail,
+    detailLoading,
+    detailError,
+    openDetail,
+    canManage,
+    canPerformStockActions,
+    create,
+    update,
+    stockOut,
+    confirm,
+    cancel,
   } = useDistributions();
+  const [formOpen, setFormOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [editing, setEditing] = useState<Distribution | null>(null);
+  const beneficiaryNameById = new Map(
+    beneficiaries.map((beneficiary) => [
+      beneficiary.id_ben_file,
+      `${beneficiary.beneficiary.firstname} ${beneficiary.beneficiary.lastname}`.trim(),
+    ]),
+  );
+  Object.entries(additionalBeneficiaryNames).forEach(([id, name]) => {
+    beneficiaryNameById.set(id, name);
+  });
+  const stockTitleById = new Map(
+    stocks.map((stock) => [stock.id_stock, stock.title]),
+  );
+  const detailBeneficiary = detail
+    ? beneficiaryNameById.get(detail.id_ben_file)
+    : undefined;
+
+  const showDetail = (row: DistributionListItem) => {
+    setDetailOpen(true);
+    void openDetail(row.id_distribution);
+  };
+
+  const openEdit = async (row: DistributionListItem) => {
+    const full = await openDetail(row.id_distribution);
+    if (full) {
+      setEditing(full);
+      setFormOpen(true);
+    }
+  };
+
   return (
     <div>
       <PageHeading
         title="Distributions"
         description="Suivez la préparation et la remise des aides."
+        action={
+          canManage ? (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+            >
+              Nouvelle distribution
+            </Button>
+          ) : undefined
+        }
       />
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {error}{" "}
+          <button type="button" className="font-medium underline" onClick={() => void reload()}>
+            Réessayer
+          </button>
+        </p>
+      )}
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_220px]">
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Rechercher une référence, un bénéficiaire ou un article"
-        />
         <select
           value={status}
           onChange={(event) => setStatus(event.target.value)}
@@ -33,12 +104,106 @@ export default function DistributionsPage() {
           <option value="all">Tous les statuts</option>
           {statuses.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {item === "Planned"
+                ? "Planifiée"
+                : item === "Exited"
+                  ? "Stock sorti"
+                  : item === "Delivered_confirmed"
+                    ? "Distribuée"
+                    : "Annulée"}
             </option>
           ))}
         </select>
       </div>
-      <DistributionTable rows={data ?? []} loading={loading} />
+      <DistributionTable
+        rows={data}
+        beneficiaryNames={beneficiaryNameById}
+        loading={loading}
+        canPerformStockActions={canPerformStockActions}
+        onDetail={showDetail}
+        onEdit={(row) => void openEdit(row)}
+        onStockOut={(row) => {
+          if (window.confirm("Effectuer la sortie de stock ?")) {
+            void stockOut(row.id_distribution).catch((caught) =>
+              window.alert(caught instanceof Error ? caught.message : "Sortie impossible."),
+            );
+          }
+        }}
+        onConfirm={(row) => {
+          if (window.confirm("Confirmer la remise au bénéficiaire ?")) {
+            void confirm(row.id_distribution).catch((caught) =>
+              window.alert(caught instanceof Error ? caught.message : "Confirmation impossible."),
+            );
+          }
+        }}
+        onCancel={(row) => {
+          if (window.confirm("Annuler cette distribution ?")) {
+            void cancel(row.id_distribution).catch((caught) =>
+              window.alert(caught instanceof Error ? caught.message : "Annulation impossible."),
+            );
+          }
+        }}
+      />
+
+      <DistributionDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        distribution={editing}
+        beneficiaries={beneficiaries}
+        stocks={stocks}
+        onSave={(payload) =>
+          editing
+            ? update(editing.id_distribution, payload)
+            : create(payload as never)
+        }
+      />
+
+      <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Distribution</DialogTitle>
+            <DialogDescription>
+              Statut, date prévue et lignes de stock.
+            </DialogDescription>
+          </DialogHeader>
+
+          {detailLoading && <p role="status">Chargement…</p>}
+          {detailError && (
+            <p role="alert" className="text-sm text-red-600">
+              {detailError}
+            </p>
+          )}
+
+          {detail && !detailLoading && (
+            <div className="space-y-4">
+              <p className="text-sm">
+                <strong>Dossier :</strong>{" "}
+                {detailBeneficiary ?? "Nom indisponible"}
+              </p>
+              <p className="text-sm">
+                <strong>Date :</strong>{" "}
+                {detail.distribution_date
+                  ? new Date(detail.distribution_date).toLocaleString("fr-FR")
+                  : "Non définie"}
+              </p>
+              <p className="text-sm">
+                <strong>Statut :</strong> {detail.status}
+              </p>
+
+              <div className="divide-y rounded-lg border">
+                {detail.lines.map((line) => (
+                  <div key={line.id_distribution_line} className="px-4 py-3 text-sm">
+                    {stockTitleById.get(line.id_stock) ??
+                      "Nom d'article indisponible"}{" "}
+                    — quantité{" "}
+                    {line.quantity}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

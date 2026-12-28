@@ -20,6 +20,8 @@ import { DistributionsPage } from "@/features/distributions";
 import { UsersPage } from "@/features/users";
 import { LoginPage } from "@/features/auth";
 import { EventsPage } from "@/features/campaigns";
+import { RequestsPage } from "@/features/requests";
+import { NotificationsPage } from "@/features/notifications";
 
 export default function AppRouter() {
   return (
@@ -129,6 +131,22 @@ export default function AppRouter() {
           element={
             <RoleGuard roles={PAGE_PERMISSIONS.distributions}>
               <DistributionsPage />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="requests"
+          element={
+            <RoleGuard roles={PAGE_PERMISSIONS.requests}>
+              <RequestsPage />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="notifications"
+          element={
+            <RoleGuard roles={PAGE_PERMISSIONS.notifications}>
+              <NotificationsPage />
             </RoleGuard>
           }
         />
