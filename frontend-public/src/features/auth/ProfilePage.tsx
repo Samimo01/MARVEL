@@ -327,6 +327,7 @@ function ProfileEditor({ user }: { user: AuthSession['user'] }) {
                   type="button"
                   onClick={cancelImageSelection}
                   disabled={savingImage}
+                  aria-label="Annuler la sélection de la photo"
                   className="text-xs font-semibold text-muted underline underline-offset-4 disabled:opacity-50"
                 >
                   Annuler

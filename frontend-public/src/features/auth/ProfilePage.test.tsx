@@ -155,7 +155,11 @@ describe('ProfilePage', () => {
     fireEvent.change(screen.getByLabelText('Changer ma photo'), {
       target: { files: [image] },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Annuler la sélection de la photo',
+      }),
+    )
 
     expect(uploadCurrentUserImage).not.toHaveBeenCalled()
     expect(
