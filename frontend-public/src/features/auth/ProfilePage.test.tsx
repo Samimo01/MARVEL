@@ -230,6 +230,7 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
     fireEvent.click(screen.getByRole('button', { name: 'Retirer ma photo' }))
 
     await waitFor(() => expect(removeCurrentUserImage).toHaveBeenCalledOnce())
