@@ -98,11 +98,11 @@
   --color-champagne-foreground: #1b0f3b;
   --color-champagne-muted: rgba(27, 15, 59, 0.74);
 
-  --color-surface: #ffffff;
-  --color-surface-raised: #f2edf9;
-  --color-surface-muted: #faf7fc;
-  --color-surface-alt: #f2edf9;
-  --color-surface-soft: #e9e2f4;
+  --color-surface: #f1eef6;
+  --color-surface-raised: #e8e3ef;
+  --color-surface-muted: #ece9f2;
+  --color-surface-alt: #eeeaf4;
+  --color-surface-soft: #e1dbea;
 
   --color-foreground: #1b0f3b;
   --color-muted: #5a5777;
