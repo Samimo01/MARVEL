@@ -19,7 +19,14 @@ from app.core.security import (
 )
 from app.core.supabase_client import USERS_BUCKET, supabase_admin
 from app.modules.auth import repository
-from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
+from app.modules.auth.models import (
+    PasswordResetToken,
+    RefreshToken,
+    RevokedToken,
+    Role,
+    RoleAssignment,
+    User,
+)
 from app.modules.auth.schemas import (
     LoginRequest,
     PasswordChangeRequest,
@@ -686,3 +693,66 @@ def remove_user_image(session: Session, *, user: User) -> User:
         session.commit()
         session.refresh(user)
     return user
+
+
+class InvalidResetTokenError(Exception):
+    pass
+
+
+def _hash_token(raw: str) -> str:
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def request_password_reset(session: Session, email: str) -> tuple[User, str] | None:
+    """
+    Retourne (user, raw_token) si un jeton a été créé, None sinon.
+    Ne lève jamais d'erreur (réponse générique côté route).
+    """
+    user = repository.get_user_by_email(session, email.lower())
+    if user is None or not user.active:
+        return None
+
+    # Un seul jeton valide à la fois, et pas plus d'une demande par minute
+    last = repository.get_last_reset_token(session, user.id_user)
+    if last and _as_aware(last.created_at) > datetime.now(UTC) - timedelta(minutes=1):
+        return None
+
+    repository.invalidate_unused_tokens(session, user.id_user)
+
+    raw = secrets.token_urlsafe(32)
+    repository.add_reset_token(
+        session,
+        PasswordResetToken(
+            token_hash=_hash_token(raw),
+            id_user=user.id_user,
+            expires_at=datetime.now(UTC) + timedelta(minutes=settings.PASSWORD_RESET_TTL_MINUTES),
+        ),
+    )
+    session.commit()
+    return user, raw
+
+
+def reset_password(session: Session, raw_token: str, new_password: str) -> None:
+    token = repository.get_reset_token_for_update(session, _hash_token(raw_token))
+    now = datetime.now(UTC)
+    if token is None or token.used_at is not None or _as_aware(token.expires_at) < now:
+        raise InvalidResetTokenError("Lien invalide ou expiré.")
+
+    user = repository.get_user_for_update(session, token.id_user)
+    if user is None or not user.active:
+        raise InvalidResetTokenError("Lien invalide ou expiré.")
+
+    user.password_hash = hash_password(new_password)
+    user.locked_until = None
+    token.used_at = now
+    repository.revoke_all_refresh_tokens(session, user.id_user)
+    session.commit()
+
+
+def _as_aware(value: datetime | None) -> datetime | None:
+    """Retourne un datetime aware (UTC) ; convertit un naïf en UTC."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value

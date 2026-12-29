@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -16,12 +17,14 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.core.dependencies import (
     get_access_token,
     get_current_user,
     require_administrator,
     validate_cookie_origin,
 )
+from app.core.mail import send_email
 from app.database import get_db
 from app.modules.auth import service
 from app.modules.auth.cookies import (
@@ -35,11 +38,14 @@ from app.modules.auth.models import User
 from app.modules.auth.schemas import (
     AuthResponse,
     AuthSessionResponse,
+    ForgotPasswordIn,
     LoginRequest,
     LogoutResponse,
+    MessageOut,
     PasswordChangeRequest,
     RegistrationRequest,
     RegistrationResponse,
+    ResetPasswordIn,
     RoleAssignmentRequest,
     RoleAssignmentResponse,
     RoleName,
@@ -57,6 +63,7 @@ from app.modules.auth.service import (
     IncorrectCurrentPasswordError,
     InvalidCredentialsError,
     InvalidRefreshTokenError,
+    InvalidResetTokenError,
     ManagedRoleAssignmentNotFoundError,
     ManagedRoleNotFoundError,
     ManagedUserNotFoundError,
@@ -447,3 +454,39 @@ async def aut10_replace_user_image(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except UnauthorizedImageActionError as exc:
         raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+
+
+GENERIC = "Si un compte existe avec cet email, un lien de réinitialisation a été envoyé."
+
+
+@router.post("/password/forgot", response_model=MessageOut)
+def aut05_forgot_password(
+    payload: ForgotPasswordIn,
+    session: DbSession,
+    background: BackgroundTasks,
+):
+    """AUT-05 : Demande de réinitialisation (réponse toujours identique)."""
+    result = service.request_password_reset(session, payload.email)
+    if result is not None:
+        user, raw = result
+        link = f"{settings.FRONTEND_URL}/reset-password?token={raw}"
+        background.add_task(
+            send_email,
+            user.email,
+            "Réinitialisation de votre mot de passe MARVEL",
+            f"Bonjour {user.firstname},\n\n"
+            f"Cliquez ici pour choisir un nouveau mot de passe "
+            f"(valable {settings.PASSWORD_RESET_TTL_MINUTES} minutes) :\n{link}\n\n"
+            "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+        )
+    return MessageOut(message=GENERIC)
+
+
+@router.post("/password/reset", response_model=MessageOut)
+def aut06_reset_password(payload: ResetPasswordIn, session: DbSession):
+    """AUT-06 : Applique le nouveau mot de passe avec le jeton reçu."""
+    try:
+        service.reset_password(session, payload.token, payload.new_password)
+    except InvalidResetTokenError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+    return MessageOut(message="Mot de passe modifié. Vous pouvez vous connecter.")
