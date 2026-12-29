@@ -24,11 +24,18 @@ type HeaderProps = {
   overlay?: boolean
 }
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+const navLinkClass = (
+  { isActive }: { isActive: boolean },
+  isDark: boolean,
+) =>
   `rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-200 ${focusRing} ${
-    isActive
-      ? 'bg-foreground/10 text-foreground'
-      : 'text-muted hover:bg-foreground/5 hover:text-foreground'
+    isDark
+      ? isActive
+        ? 'bg-foreground/10 text-foreground'
+        : 'text-muted hover:bg-foreground/5 hover:text-foreground'
+      : isActive
+        ? 'bg-white/15 text-white'
+        : 'text-white/80 hover:bg-white/10 hover:text-white'
   }`
 
 export default function Header({
@@ -85,10 +92,16 @@ export default function Header({
         overlay ? '-mb-20' : ''
       }`}
     >
-      <div className="mx-auto flex h-14 w-fit max-w-full items-center gap-5 rounded-full border border-foreground/10 bg-foreground/10 pl-5 pr-2 shadow-[0_4px_18px_rgba(0,0,0,.06)] ring-1 ring-inset ring-foreground/5 backdrop-blur-xl">
+      <div
+        className={`mx-auto flex h-14 w-fit max-w-full items-center gap-5 rounded-full border pl-5 pr-2 shadow-[0_4px_18px_rgba(0,0,0,.06)] ring-1 ring-inset ${
+          isDark
+            ? 'border-foreground/10 bg-foreground/10 ring-foreground/5 backdrop-blur-xl'
+            : 'border-white/20 bg-[#171429]/55 ring-white/15 backdrop-blur-2xl'
+        }`}
+      >
         <NavLink
           to="/"
-          className={`rounded-md text-lg font-black tracking-[0.14em] text-foreground transition-opacity duration-200 hover:opacity-80 ${focusRing}`}
+          className={`rounded-md text-lg font-black tracking-[0.14em] transition-opacity duration-200 hover:opacity-80 ${isDark ? 'text-foreground' : 'text-white'} ${focusRing}`}
           aria-label="Retour à l'accueil"
         >
           {vIndex === -1 ? (
@@ -105,13 +118,21 @@ export default function Header({
         <div className="hidden items-center gap-4 lg:flex">
           <nav aria-label="Navigation principale" className="flex items-center gap-1">
             {visibleItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end className={navLinkClass}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end
+                className={(linkState) => navLinkClass(linkState, isDark)}
+              >
                 {item.label}
               </NavLink>
             ))}
           </nav>
 
-          <span aria-hidden="true" className="h-6 w-px bg-border/70" />
+          <span
+            aria-hidden="true"
+            className={`h-6 w-px ${isDark ? 'bg-border/70' : 'bg-white/25'}`}
+          />
 
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
@@ -143,7 +164,7 @@ export default function Header({
 
           <button
             type="button"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-foreground transition-colors duration-200 hover:bg-foreground/10 ${focusRing}`}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-200 ${isDark ? 'border-border/60 bg-foreground/5 text-foreground hover:bg-foreground/10' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'} ${focusRing}`}
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"

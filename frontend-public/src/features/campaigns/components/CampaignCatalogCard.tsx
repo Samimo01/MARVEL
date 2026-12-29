@@ -45,6 +45,7 @@ export default function CampaignCatalogCard({
     return (
         <Link
             to={`/campagnes/${campaign.id_campaign}`}
+            viewTransition
             aria-label={`Consulter la campagne ${campaign.title}`}
             className="group block h-full rounded-[28px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
         >
@@ -55,6 +56,9 @@ export default function CampaignCatalogCard({
                             src={campaign.image_url}
                             alt={campaign.title}
                             loading="lazy"
+                            style={{
+                                viewTransitionName: `campaign-image-${campaign.id_campaign}`,
+                            }}
                             className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                         />
                     ) : (
