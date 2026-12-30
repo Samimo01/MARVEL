@@ -45,3 +45,12 @@ export type LoginPayload = {
   password: string
   rememberMe?: boolean
 }
+
+export type ForgotPasswordPayload = {
+  email: string
+}
+
+export type ResetPasswordPayload = {
+  token: string
+  new_password: string
+}
