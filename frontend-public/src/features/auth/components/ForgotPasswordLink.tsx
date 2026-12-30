@@ -2,7 +2,6 @@ import { useState } from 'react'
 
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
 import Button from '@/components/ui/Button.tsx'
-import PasswordInput from '@/components/ui/PasswordInput.tsx'
 import TextInput from '@/components/ui/TextInput.tsx'
 import { forgotPassword } from '@/features/auth/api.ts'
 import { ApiError } from '@/lib/api-client.ts'
