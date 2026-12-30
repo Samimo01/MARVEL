@@ -176,7 +176,7 @@ jobs:
   # FRONTEND ADMIN
   # ==========================================
   frontend-admin:
-    name: Frontend Admin - Lint & Build
+    name: Frontend Admin - Lint, Tests & Build
     runs-on: ubuntu-latest
 
     defaults:
@@ -200,8 +200,8 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      # - name: Run tests
-      #   run: npm test
+      - name: Run tests
+        run: npm test
 
       - name: Run security audit
         run: npm audit --audit-level=high
