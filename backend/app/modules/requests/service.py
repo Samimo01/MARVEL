@@ -129,7 +129,6 @@ def create_volunteer_request(
     user_id: UUID,
     data: dict,
 ) -> VolunteerRequest:
-    # ⬇️ Sérialiser skills (liste → JSON string) pour la colonne TEXT
     if "skills" in data and data["skills"] is not None:
         data = {**data, "skills": json.dumps(data["skills"], ensure_ascii=False)}
     volunteer_request = repo.create_volunteer_request(
@@ -375,7 +374,6 @@ def provide_request_complement(
         )
 
     if isinstance(request, VolunteerRequest):
-        # ⬇️ Sérialiser skills si présent
         if "skills" in data and data["skills"] is not None:
             data = {**data, "skills": json.dumps(data["skills"], ensure_ascii=False)}
         allowed_fields = {"availability", "skills", "motivations"}

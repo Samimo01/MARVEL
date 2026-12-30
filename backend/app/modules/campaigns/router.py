@@ -7,7 +7,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import get_current_user, require_campaign_editor
+from app.core.dependencies import (
+    get_current_user,
+    require_beneficiary_or_admin,
+    require_campaign_editor,
+)
 from app.database import get_db
 from app.modules.auth.models import User
 from app.modules.campaigns import service as campaign_service
@@ -58,6 +62,27 @@ def cam07_list_closed_campaigns(
 ):
     """CAM-07 : Campagnes fermées avec jauge."""
     return campaign_service.list_closed_campaigns(session, limit=limit, offset=offset)
+
+
+BeneficiaryUser = Annotated[User, Depends(require_beneficiary_or_admin)]
+
+
+@router.get("/me", response_model=list[CampaignOut])
+def cam15_list_my_campaigns(
+    session: DbSession,
+    user: BeneficiaryUser,
+    only_published: bool = False,
+    limit: int = 50,
+    offset: int = 0,
+):
+    """CAM-15 : Campagnes du bénéficiaire connecté."""
+    return campaign_service.list_my_campaigns(
+        session,
+        user=user,
+        only_published=only_published,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @campaign_catalog_router.get(
@@ -141,6 +166,8 @@ def cat07_create_campaign(
         return campaign_service.create_campaign(session, user=user, payload=payload)
     except CampaignTitleAlreadyExistsError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except InvalidStatusTransitionError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
 
 @router.get("", response_model=list[CampaignOut])

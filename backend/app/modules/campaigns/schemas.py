@@ -18,6 +18,7 @@ class CampaignBase(BaseModel):
     finish_at: datetime | None = None
     categories: list[str] | None = None
     image_url: str | None = None
+    id_beneficiary: UUID | None = None
 
 
 # ============================================================
@@ -38,6 +39,7 @@ class CampaignUpdate(BaseModel):
     categories: list[str] | None = None
     image_url: str | None = None
     closure_reason: str | None = None
+    id_beneficiary: UUID | None = None
 
 
 # ============================================================
@@ -46,6 +48,7 @@ class CampaignUpdate(BaseModel):
 class CampaignOut(CampaignBase):
     """Sortie complÃ¨te (gestion / admin)."""
 
+    id_beneficiary: UUID | None = Field(exclude=True)
     id_campaign: UUID
     status: str
     closed_at: datetime | None
