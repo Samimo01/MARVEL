@@ -10,7 +10,14 @@ from sqlalchemy.types import TypeDecorator
 from app.config import settings
 from app.database import Base, get_db
 from app.main import app
-from app.modules.auth.models import RefreshToken, RevokedToken, Role, RoleAssignment, User
+from app.modules.auth.models import (
+    PasswordResetToken,
+    RefreshToken,
+    RevokedToken,
+    Role,
+    RoleAssignment,
+    User,
+)
 from app.modules.campaigns.models import Campaign, Event
 from app.modules.financial_donations.models import FinancialDon
 from app.modules.natural_donations.models import (
@@ -56,6 +63,7 @@ def auth_client(
         RoleAssignment.__table__,
         RevokedToken.__table__,
         RefreshToken.__table__,
+        PasswordResetToken.__table__,
     ]
     Base.metadata.create_all(engine, tables=auth_tables)
     test_session = sessionmaker(bind=engine, autoflush=False)

@@ -1,9 +1,17 @@
+from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.modules.auth.models import RevokedToken, Role, RoleAssignment, User
+from app.modules.auth.models import (
+    PasswordResetToken,
+    RefreshToken,
+    RevokedToken,
+    Role,
+    RoleAssignment,
+    User,
+)
 
 
 def get_user_by_email(session: Session, email: str) -> User | None:
@@ -100,3 +108,54 @@ def list_role_assignments_for_role(session: Session, role_id: UUID) -> list[Role
         )
     )
     return list(session.scalars(statement).all())
+
+
+def get_last_reset_token(session: Session, user_id: UUID) -> PasswordResetToken | None:
+    """Dernier jeton de réinitialisation créé pour cet utilisateur (même utilisé)."""
+    return session.scalar(
+        select(PasswordResetToken)
+        .where(PasswordResetToken.id_user == user_id)
+        .order_by(PasswordResetToken.created_at.desc())
+        .limit(1)
+    )
+
+
+def invalidate_unused_tokens(session: Session, user_id: UUID) -> None:
+    """Marque tous les jetons non utilisés comme utilisés (invalidation)."""
+    session.execute(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.id_user == user_id,
+            PasswordResetToken.used_at.is_(None),
+        )
+        .values(used_at=datetime.now(UTC))
+    )
+
+
+def add_reset_token(session: Session, token: PasswordResetToken) -> None:
+    session.add(token)
+    session.flush()
+
+
+def get_reset_token_for_update(session: Session, token_hash: str) -> PasswordResetToken | None:
+    return session.scalar(
+        select(PasswordResetToken)
+        .where(PasswordResetToken.token_hash == token_hash)
+        .with_for_update()
+    )
+
+
+def get_user_for_update(session: Session, user_id: UUID) -> User | None:
+    return session.scalar(select(User).where(User.id_user == user_id).with_for_update())
+
+
+def revoke_all_refresh_tokens(session: Session, user_id: UUID) -> None:
+    """Révoque tous les refresh tokens actifs de l'utilisateur."""
+    session.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.id_user == user_id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        .values(revoked_at=datetime.now(UTC))
+    )
