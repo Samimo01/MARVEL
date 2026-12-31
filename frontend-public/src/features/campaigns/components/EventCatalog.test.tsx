@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import { fetchPublicCampaigns, fetchPublicEvents } from '@/features/campaigns/api.ts'
@@ -68,17 +68,18 @@ describe('EventCatalog', () => {
     expect(screen.getByText('Alger Centre')).toBeInTheDocument()
     expect(screen.getByText('Dons en nature')).toBeInTheDocument()
     expect(screen.getByText(/125\s000,00 Da/)).toBeInTheDocument()
-    expect(await screen.findByText('Campagne : Campagne hivernale')).toBeInTheDocument()
+    const upcomingEventLink = screen.getByRole('link', {
+      name: "Consulter l'événement Collecte de quartier",
+    })
     expect(
-      screen.getByRole('link', { name: "Consulter l'événement Collecte de quartier" }),
-    ).toHaveAttribute('href', '/evenements/upcoming-event')
+      within(upcomingEventLink).getByText(/Campagne hivernale/),
+    ).toBeInTheDocument()
+    expect(upcomingEventLink).toHaveAttribute('href', '/evenements/upcoming-event')
     expect(document.querySelector('img')?.getAttribute('src')).toContain(
       'photo-1628717341663-0007b0ee2597',
     )
     expect(
-      screen
-        .getByRole('link', { name: "Consulter l'événement Collecte de quartier" })
-        .querySelector('img'),
+      upcomingEventLink.querySelector('img'),
     ).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Terminés/ }))

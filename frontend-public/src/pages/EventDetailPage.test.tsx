@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import EventDetailPage from '@/pages/EventDetailPage.tsx'
@@ -57,9 +57,17 @@ describe('EventDetailPage', () => {
       await screen.findByRole('heading', { name: 'Collecte de quartier' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Une collecte organisée par les bénévoles.'),
+      within(
+        screen.getByRole('region', {
+          name: 'Une action solidaire, concrètement.',
+        }),
+      ).getByText('Une collecte organisée par les bénévoles.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Alger Centre')).toBeInTheDocument()
+    expect(
+      within(
+        screen.getByRole('region', { name: 'Informations pratiques' }),
+      ).getByText('Alger Centre'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Dons en nature')).toBeInTheDocument()
     expect(screen.getByText(/125\s000,00 Da/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Soutenir l’événement/ })).toHaveAttribute(
