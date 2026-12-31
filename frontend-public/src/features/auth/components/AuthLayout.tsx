@@ -5,6 +5,7 @@ import Footer, { PUBLIC_FOOTER_TEXT } from '@/components/layout/Footer.tsx'
 import Header from '@/components/layout/Header.tsx'
 import { publicNavigationItems } from '@/components/layout/navigation-items.ts'
 import useHeaderAuthActions from '@/features/auth/useHeaderAuthActions.ts'
+import { AUTH_BACKGROUND_IMAGE_URL } from '@/lib/images.ts'
 
 type AuthLayoutProps = {
   mode: 'login' | 'register'
@@ -43,10 +44,14 @@ export default function AuthLayout({ mode, onModeChange, children }: AuthLayoutP
   return (
     <main className="relative isolate flex min-h-screen flex-col bg-surface-muted text-foreground">
       <img
-        src="/association-background.webp"
+        src={AUTH_BACKGROUND_IMAGE_URL}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-[0.08] grayscale blur-[3px]"
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-surface-muted/75"
       />
       <Header
         title="MARVEL"

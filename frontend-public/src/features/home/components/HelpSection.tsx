@@ -103,7 +103,7 @@ export default function HelpSection() {
             />
           ) : (
             <Link
-              to={isAuthenticated ? '/demande-aide' : '/auth?mode=register'}
+              to="/demande-aide"
               className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
             >
               Demander une aide

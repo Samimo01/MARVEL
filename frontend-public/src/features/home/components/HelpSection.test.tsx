@@ -46,6 +46,6 @@ describe('HelpSection request action', () => {
 
     expect(
       screen.getByRole('link', { name: 'Demander une aide' }),
-    ).toHaveAttribute('href', '/auth?mode=register')
+    ).toHaveAttribute('href', '/demande-aide')
   })
 })

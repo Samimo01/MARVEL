@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import Numeric, cast, func, select
 from sqlalchemy.orm import Session
 
+from app.modules.auth.models import User
 from app.modules.financial_donations.models import FinancialDon
 
 
@@ -136,3 +137,25 @@ def list_donations_by_campaign(session: Session, id_campaign: UUID) -> list[Fina
             .order_by(FinancialDon.created_at.desc())
         ).all()
     )
+
+
+def list_public_donations_by_campaign(
+    session: Session, id_campaign: UUID
+) -> list[tuple[FinancialDon, str | None, str | None, str | None, str | None]]:
+    """Dons réussis avec les informations publiques minimales du donateur."""
+    rows = session.execute(
+        select(
+            FinancialDon,
+            User.firstname,
+            User.lastname,
+            User.nickname,
+            User.image_url,
+        )
+        .outerjoin(User, User.id_user == FinancialDon.id_user)
+        .where(
+            FinancialDon.id_campaign == id_campaign,
+            FinancialDon.status == "Success",
+        )
+        .order_by(FinancialDon.created_at.desc())
+    ).all()
+    return [(row[0], row[1], row[2], row[3], row[4]) for row in rows]

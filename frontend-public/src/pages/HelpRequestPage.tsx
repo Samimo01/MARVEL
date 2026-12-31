@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import {
@@ -119,10 +119,6 @@ export default function HelpRequestPage() {
         </main>
       </PublicLayout>
     )
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/auth?mode=register" replace />
   }
 
   const stepLabels = [
@@ -315,44 +311,70 @@ export default function HelpRequestPage() {
         </header>
 
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
-          <ol
-            aria-label="Étapes de la demande d’aide"
-            className="grid grid-cols-4 items-center gap-2 rounded-xl border border-border bg-surface p-4 sm:px-8"
-          >
-            {stepLabels.map((label, index) => {
-              const isComplete = index < currentStep || submitted
-              const isCurrent = index === currentStep && !submitted
-
-              return (
-                <li
-                  key={label}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className="flex flex-col items-center gap-1 text-center"
+          {!isAuthenticated ? (
+            <section className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-surface p-6 text-center sm:p-8">
+              <h2 className="font-display text-2xl font-bold text-foreground">
+                Connectez-vous pour demander une aide
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">
+                Votre compte permet à l’équipe MARVEL de suivre votre demande et de vous
+                recontacter. Choisissez une option pour continuer vers le formulaire.
+              </p>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link
+                  to="/auth?mode=login&next=%2Fdemande-aide"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface-raised px-7 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary"
                 >
-                  <span
-                    className={`grid size-10 place-items-center rounded-full border text-base font-bold tabular-nums ${
-                      isComplete
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : isCurrent
-                          ? 'border-secondary bg-secondary/15 text-foreground'
-                          : 'border-border bg-surface-raised text-muted'
-                    }`}
-                  >
-                    {isComplete ? '✓' : index + 1}
-                  </span>
-                  <span
-                    className={`text-xs ${
-                      isCurrent ? 'font-bold text-foreground' : 'text-muted'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
+                  Se connecter
+                </Link>
+                <Link
+                  to="/auth?mode=register&next=%2Fdemande-aide"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
+                >
+                  Créer un compte
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <>
+              <ol
+                aria-label="Étapes de la demande d’aide"
+                className="grid grid-cols-4 items-center gap-2 rounded-xl border border-border bg-surface p-4 sm:px-8"
+              >
+                {stepLabels.map((label, index) => {
+                  const isComplete = index < currentStep || submitted
+                  const isCurrent = index === currentStep && !submitted
 
-          <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1.65fr)_minmax(13rem,.85fr)]">
+                  return (
+                    <li
+                      key={label}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      className="flex flex-col items-center gap-1 text-center"
+                    >
+                      <span
+                        className={`grid size-10 place-items-center rounded-full border text-base font-bold tabular-nums ${
+                          isComplete
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : isCurrent
+                              ? 'border-secondary bg-secondary/15 text-foreground'
+                              : 'border-border bg-surface-raised text-muted'
+                        }`}
+                      >
+                        {isComplete ? '✓' : index + 1}
+                      </span>
+                      <span
+                        className={`text-xs ${
+                          isCurrent ? 'font-bold text-foreground' : 'text-muted'
+                        }`}
+                      >
+                        {label}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
+
+              <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1.65fr)_minmax(13rem,.85fr)]">
             <section className="rounded-xl border border-border bg-surface p-6 sm:p-8">
               <form ref={formRef} onSubmit={(event) => void handleSubmit(event)}>
                 <p className="text-xs font-semibold tracking-wide text-primary uppercase">
@@ -859,6 +881,8 @@ export default function HelpRequestPage() {
               ) : null}
             </aside>
           </div>
+            </>
+          )}
         </div>
       </div>
     </PublicLayout>

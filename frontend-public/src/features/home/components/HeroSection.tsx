@@ -1,6 +1,7 @@
 import './home-hero.css'
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import useScrollReveal from '@/features/home/useScrollReveal.ts'
+import { HOME_HERO_IMAGE_URL } from '@/lib/images.ts'
 
 export default function HeroSection() {
   const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
@@ -14,7 +15,7 @@ export default function HeroSection() {
     >
       {/* Image principale de la maquette */}
       <img
-        src="https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=1800&q=80"
+        src={HOME_HERO_IMAGE_URL}
         alt=""
         aria-hidden="true"
         fetchPriority="high"

@@ -24,3 +24,12 @@ export type PublicEvent = {
   created_at: string
   updated_at: string
 }
+
+export type CampaignDonation = {
+  id_don_f: string
+  amount: number | string
+  created_at: string
+  is_anonymous: boolean
+  display_name: string
+  image_url: string | null
+}

@@ -207,6 +207,33 @@ def list_campaign_donations(session: Session, id_campaign: UUID) -> list[Financi
     return [FinancialDonOut.model_validate(d) for d in dons]
 
 
+def list_public_campaign_donations(session: Session, id_campaign: UUID) -> list[dict]:
+    """Liste publique des dons réussis avec identité masquée si nécessaire."""
+    rows = don_repo.list_public_donations_by_campaign(session, id_campaign)
+    result = []
+    for donation, firstname, lastname, nickname, image_url in rows:
+        if donation.is_anonymous or donation.id_user is None:
+            display_name = f"Donateur-{str(donation.id_don_f).replace('-', '')[:8].upper()}"
+            public_image_url = None
+        else:
+            display_name = f"{firstname or ''} {lastname or ''}".strip()
+            if not display_name:
+                display_name = nickname or "Membre MARVEL"
+            public_image_url = image_url
+
+        result.append(
+            {
+                "id_don_f": donation.id_don_f,
+                "amount": donation.amount,
+                "created_at": donation.created_at,
+                "is_anonymous": donation.is_anonymous,
+                "display_name": display_name,
+                "image_url": public_image_url,
+            }
+        )
+    return result
+
+
 """Génération de reçus PDF (retourne bytes, pas de fichier)."""
 
 
