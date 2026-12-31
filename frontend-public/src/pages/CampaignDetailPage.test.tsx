@@ -134,6 +134,6 @@ describe('CampaignDetailPage', () => {
     expect(screen.getByText('Donateur-ABCDEF12')).toBeInTheDocument()
     expect(screen.getByText('Don anonyme')).toBeInTheDocument()
     expect(screen.getByAltText('Avatar par défaut de Donateur-ABCDEF12')).toBeInTheDocument()
-    expect(screen.getByText('31 décembre 2026')).toBeInTheDocument()
+    expect(screen.getAllByText('31 décembre 2026')).toHaveLength(2)
   })
 })

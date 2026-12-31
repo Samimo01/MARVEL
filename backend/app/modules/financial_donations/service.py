@@ -207,9 +207,7 @@ def list_campaign_donations(session: Session, id_campaign: UUID) -> list[Financi
     return [FinancialDonOut.model_validate(d) for d in dons]
 
 
-def list_public_campaign_donations(
-    session: Session, id_campaign: UUID
-) -> list[dict]:
+def list_public_campaign_donations(session: Session, id_campaign: UUID) -> list[dict]:
     """Liste publique des dons réussis avec identité masquée si nécessaire."""
     rows = don_repo.list_public_donations_by_campaign(session, id_campaign)
     result = []

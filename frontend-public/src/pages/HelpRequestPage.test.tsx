@@ -36,37 +36,38 @@ describe('HelpRequestPage', () => {
       status: 'Submissive',
     })
 
-    it('keeps the hero and offers login or registration when unauthenticated', () => {
-      authMocks.isAuthenticated = false
-
-      render(
-        <MemoryRouter>
-          <HelpRequestPage />
-        </MemoryRouter>,
-      )
-
-      expect(
-        screen.getByRole('heading', { name: /Parlons de votre situation/ }),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByRole('heading', {
-          name: 'Connectez-vous pour demander une aide',
-        }),
-      ).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
-        'href',
-        '/auth?mode=login&next=%2Fdemande-aide',
-      )
-      expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
-        'href',
-        '/auth?mode=register&next=%2Fdemande-aide',
-      )
-      expect(screen.queryByLabelText('Étapes de la demande d’aide')).not.toBeInTheDocument()
-    })
     vi.mocked(createAssociationHelpRequest).mockResolvedValue({
       id_help_req: 'request-2',
       status: 'Submissive',
     })
+  })
+
+  it('keeps the hero and offers login or registration when unauthenticated', () => {
+    authMocks.isAuthenticated = false
+
+    render(
+      <MemoryRouter>
+        <HelpRequestPage />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: /Parlons de votre situation/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Connectez-vous pour demander une aide',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+      'href',
+      '/auth?mode=login&next=%2Fdemande-aide',
+    )
+    expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
+      'href',
+      '/auth?mode=register&next=%2Fdemande-aide',
+    )
+    expect(screen.queryByLabelText('Étapes de la demande d’aide')).not.toBeInTheDocument()
   })
 
   it('submits the individual fields supported by the backend', async () => {
