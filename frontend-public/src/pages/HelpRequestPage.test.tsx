@@ -8,11 +8,13 @@ import {
   createIndividualHelpRequest,
 } from '@/features/requests/api.ts'
 
+const authMocks = vi.hoisted(() => ({
+  isAuthenticated: true,
+  isLoading: false,
+}))
+
 vi.mock('@/features/auth/useAuth.ts', () => ({
-  useAuth: () => ({
-    isAuthenticated: true,
-    isLoading: false,
-  }),
+  useAuth: () => authMocks,
 }))
 
 vi.mock('@/features/requests/api.ts', () => ({
@@ -27,9 +29,39 @@ vi.mock('@/pages/PublicLayout.tsx', () => ({
 describe('HelpRequestPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    authMocks.isAuthenticated = true
+    authMocks.isLoading = false
     vi.mocked(createIndividualHelpRequest).mockResolvedValue({
       id_help_req: 'request-1',
       status: 'Submissive',
+    })
+
+    it('keeps the hero and offers login or registration when unauthenticated', () => {
+      authMocks.isAuthenticated = false
+
+      render(
+        <MemoryRouter>
+          <HelpRequestPage />
+        </MemoryRouter>,
+      )
+
+      expect(
+        screen.getByRole('heading', { name: /Parlons de votre situation/ }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', {
+          name: 'Connectez-vous pour demander une aide',
+        }),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+        'href',
+        '/auth?mode=login&next=%2Fdemande-aide',
+      )
+      expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute(
+        'href',
+        '/auth?mode=register&next=%2Fdemande-aide',
+      )
+      expect(screen.queryByLabelText('Étapes de la demande d’aide')).not.toBeInTheDocument()
     })
     vi.mocked(createAssociationHelpRequest).mockResolvedValue({
       id_help_req: 'request-2',
