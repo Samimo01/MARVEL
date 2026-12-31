@@ -259,3 +259,52 @@ def update_event(
 def delete_event(session: Session, event: Event) -> None:
     session.delete(event)
     session.flush()
+
+
+def list_campaigns_by_beneficiary(
+    session: Session,
+    beneficiary_id: UUID,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Campaign]:
+    """Campagnes dont l'utilisateur est le bénéficiaire (toutes, y compris Draft)."""
+    stmt = (
+        select(Campaign)
+        .where(Campaign.id_beneficiary == beneficiary_id)
+        .order_by(Campaign.created_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return list(session.scalars(stmt).all())
+
+
+def list_published_campaigns_by_beneficiary(
+    session: Session,
+    beneficiary_id: UUID,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Campaign]:
+    """Campagnes publiées d'un bénéficiaire (status != Draft)."""
+    stmt = (
+        select(Campaign)
+        .where(
+            Campaign.id_beneficiary == beneficiary_id,
+            Campaign.status != "Draft",
+        )
+        .order_by(Campaign.created_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return list(session.scalars(stmt).all())
+
+
+def get_campaigns_by_beneficiary(session: Session, beneficiary_id: UUID) -> list[Campaign]:
+    """Toutes les campagnes d'un bénéficiaire (sans pagination, pour usage interne)."""
+    stmt = (
+        select(Campaign)
+        .where(Campaign.id_beneficiary == beneficiary_id)
+        .order_by(Campaign.created_at.desc())
+    )
+    return list(session.scalars(stmt).all())
