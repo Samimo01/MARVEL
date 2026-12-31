@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
-import { ArrowRightIcon, HeartIcon } from '@/components/icons/index.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { HeartIcon } from '@/components/icons/index.tsx'
 import type { Campaign } from '@/features/campaigns/types.ts'
 import { fetchPublicCampaigns } from '@/features/campaigns/api.ts'
 import { useAuth } from '@/features/auth/useAuth.ts'
@@ -73,6 +75,8 @@ const heartProgress = [8, 28, 50, 72, 92]
 
 export default function DonationPage() {
   const { isAuthenticated, isLoading } = useAuth()
+  const [searchParams] = useSearchParams()
+  const preselectedCampaignId = searchParams.get('campaign')
   const [method, setMethod] = useState<DonationMethod | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
 
@@ -144,7 +148,13 @@ export default function DonationPage() {
   }, [isAuthenticated, isLoading])
 
   const finished = Boolean(financialDonation || naturalDonation)
-  const campaignIdForFlow = finished ? '' : campaignId
+  const campaignIdForFlow = finished
+    ? ''
+    : campaignId ||
+      (preselectedCampaignId &&
+      campaigns.some((item) => item.id_campaign === preselectedCampaignId)
+        ? preselectedCampaignId
+        : '')
 
   const campaign = useMemo(
     () => campaigns.find((item) => item.id_campaign === campaignIdForFlow),
@@ -378,12 +388,36 @@ export default function DonationPage() {
       >
         <div className="mx-auto w-full max-w-[1180px]">
           {isLoading ? (
-            <p
+            <section
               role="status"
-              className="rounded-2xl border border-border bg-surface p-6 text-center text-muted"
+              aria-label="Chargement du parcours de don"
+              aria-busy="true"
+              className="mx-auto max-w-4xl space-y-7 rounded-[28px] border border-border bg-surface p-6 shadow-sm sm:p-9"
             >
-              Vérification de votre session…
-            </p>
+              <div className="flex items-center justify-between gap-3">
+                <Skeleton className="h-3 w-28 rounded-full" />
+                <Skeleton className="h-3 w-24 rounded-full" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <div className="space-y-4">
+                <Skeleton className="h-8 w-64 max-w-full rounded-lg" />
+                <Skeleton className="h-4 w-full max-w-xl rounded-full" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[0, 1].map((item) => (
+                  <div
+                    key={item}
+                    className="space-y-4 rounded-2xl border border-border p-5"
+                  >
+                    <Skeleton className="size-12 rounded-2xl" />
+                    <Skeleton className="h-6 w-2/3 rounded-full" />
+                    <Skeleton className="h-4 w-full rounded-full" />
+                    <Skeleton className="h-4 w-4/5 rounded-full" />
+                  </div>
+                ))}
+              </div>
+              <Skeleton className="h-12 w-40 rounded-full" />
+            </section>
           ) : !isAuthenticated ? (
             <section className="mx-auto max-w-2xl rounded-[28px] border border-border bg-surface p-6 text-center shadow-sm sm:p-9">
               <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/15 text-primary">
@@ -402,7 +436,7 @@ export default function DonationPage() {
                   to="/auth?mode=login&next=%2Fdon"
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
                 >
-                  Se connecter <ArrowRightIcon className="ml-2 size-4" />
+                  Se connecter <ActionArrow className="ml-2" />
                 </Link>
                 <Link
                   to="/auth?mode=register&next=%2Fdon"
@@ -554,9 +588,10 @@ export default function DonationPage() {
                           setStepIndex((current) => Math.max(0, current - 1))
                         }}
                         disabled={stepIndex === 0}
-                        className="min-h-11 rounded-full px-4 font-bold text-muted transition hover:bg-surface-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-muted transition hover:bg-surface-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
                       >
-                        ← Retour
+                        <ActionArrow direction="left" />
+                        Retour
                       </button>
                       {stepIndex < 4 ? (
                         <button
@@ -564,7 +599,7 @@ export default function DonationPage() {
                           onClick={continueStep}
                           className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-primary-foreground shadow-[0_8px_22px_rgba(255,107,74,.2)] transition hover:-translate-y-0.5 hover:bg-primary-hover"
                         >
-                          Continuer <ArrowRightIcon className="ml-2 size-4" />
+                          Continuer <ActionArrow className="ml-2" />
                         </button>
                       ) : (
                         <span className="text-right text-xs font-semibold text-muted">
@@ -731,7 +766,7 @@ function ThankYouPanel({
           className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 font-bold text-primary-foreground transition hover:bg-primary-hover"
         >
           {isFinancial ? 'Retrouver mes dons' : 'Suivre ma proposition'}
-          <ArrowRightIcon className="ml-2 size-4" />
+          <ActionArrow className="ml-2" />
         </Link>
         <button
           type="button"

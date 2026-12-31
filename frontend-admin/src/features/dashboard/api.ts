@@ -1,8 +1,5 @@
-import {
-  dashboardOverview,
-  financialTrend,
-  naturalCategories,
-} from "@/features/dashboard/mocks/dashboard-data";
-export const getDashboardOverview = async () => dashboardOverview;
-export const getFinancialDonationTrend = async () => financialTrend;
-export const getNaturalDonationBreakdown = async () => naturalCategories;
+import { apiRequest } from "@/app/api-client";
+import type { Dashboard } from "@/features/dashboard/types";
+
+export const getDashboard = () =>
+  apiRequest<Dashboard>("/admin/dashboard");

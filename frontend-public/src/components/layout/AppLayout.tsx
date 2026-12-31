@@ -10,6 +10,7 @@ type AppLayoutProps = {
   footerText: string
   children: ReactNode
   isAuthenticated?: boolean
+  authLoading?: boolean
   user?: AuthSession['user'] | null
   onLogout?: () => void
   logoutPending?: boolean
@@ -24,6 +25,7 @@ export default function AppLayout({
   footerText,
   children,
   isAuthenticated,
+  authLoading,
   user,
   onLogout,
   logoutPending,
@@ -37,6 +39,7 @@ export default function AppLayout({
         title={title}
         items={navItems}
         isAuthenticated={isAuthenticated}
+        authLoading={authLoading}
         user={user}
         onLogout={onLogout}
         logoutPending={logoutPending}

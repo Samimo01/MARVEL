@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import ErrorMessage from '@/components/feedback/ErrorMessage.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import Button from '@/components/ui/Button.tsx'
 import PasswordInput from '@/components/ui/PasswordInput.tsx'
 import TextInput from '@/components/ui/TextInput.tsx'
@@ -13,6 +14,7 @@ import { hasBackofficeAccess } from '@/features/auth/roles.ts'
 import { useAuth } from '@/features/auth/useAuth.ts'
 import { ApiError } from '@/lib/api-client.ts'
 import { config } from '@/lib/config.ts'
+import ForgotPasswordLink from '@/features/auth/components/ForgotPasswordLink.tsx'
 
 type AuthMode = 'login' | 'register'
 
@@ -148,7 +150,7 @@ export default function AuthPage() {
 
   const isRegister = mode === 'register'
   const confirmInvalid = confirmTouched && confirmPassword !== password
-
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
   return (
     <AuthLayout mode={mode} onModeChange={changeMode}>
       {isRegister ? (
@@ -171,8 +173,18 @@ export default function AuthPage() {
           }}
           onSubmit={handleRegister}
         />
+      ) : showForgotPassword ? (
+        <ForgotPasswordLink onClose={() => setShowForgotPassword(false)} />
       ) : (
-        <LoginForm error={error} pending={pending} onSubmit={handleLogin} />
+        <LoginForm
+          error={error}
+          pending={pending}
+          onSubmit={handleLogin}
+          onForgotPassword={() => {
+            setError('')
+            setShowForgotPassword(true)
+          }}
+        />
       )}
     </AuthLayout>
   )
@@ -182,9 +194,10 @@ type LoginFormProps = {
   error: string
   pending: boolean
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onForgotPassword: () => void
 }
 
-function LoginForm({ error, pending, onSubmit }: LoginFormProps) {
+function LoginForm({ error, pending, onSubmit, onForgotPassword }: LoginFormProps) {
   return (
     <>
       <AuthFormHeading
@@ -197,8 +210,21 @@ function LoginForm({ error, pending, onSubmit }: LoginFormProps) {
         </div>
       )}
       <form className="mt-4 space-y-4" onSubmit={onSubmit}>
-        <TextInput name="email" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autoComplete="email" required />
-        <PasswordInput name="password" placeholder="Mot de passe" aria-label="Mot de passe" autoComplete="current-password" required />
+        <TextInput
+          name="email"
+          type="email"
+          placeholder="Adresse e-mail"
+          aria-label="Adresse e-mail"
+          autoComplete="email"
+          required
+        />
+        <PasswordInput
+          name="password"
+          placeholder="Mot de passe"
+          aria-label="Mot de passe"
+          autoComplete="current-password"
+          required
+        />
         <label className="flex cursor-pointer items-center gap-3 text-sm text-muted">
           <input
             className="h-4 w-4 cursor-pointer accent-primary"
@@ -208,8 +234,17 @@ function LoginForm({ error, pending, onSubmit }: LoginFormProps) {
           Rester connecté
         </label>
         <Button type="submit" loading={pending}>
-          {pending ? 'Connexion...' : <>Se connecter <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span></>}
+          {pending ? 'Connexion...' : <><span>Se connecter</span> <ActionArrow className="ml-2" /></>}
         </Button>
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            Mot de passe oublié ?
+          </button>
+        </div>
       </form>
     </>
   )
@@ -309,7 +344,7 @@ function RegisterForm({
           </span>
         </label>
         <Button type="submit" loading={pending} className="mt-2">
-          {pending ? 'Création...' : <>Créer mon compte <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span></>}
+          {pending ? 'Création...' : <>Créer mon compte <ActionArrow className="ml-2" /></>}
         </Button>
       </form>
     </>

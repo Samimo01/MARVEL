@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 
-import { ArrowRightIcon } from '@/components/icons/index.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import { focusRing } from '@/components/layout/classes.ts'
 import JoinButton from '@/components/layout/JoinButton.tsx'
 import type { NavItem } from '@/components/layout/types.ts'
@@ -64,7 +64,7 @@ export default function MobileMenu({
                       />
                       {item.label}
                     </span>
-                    <ArrowRightIcon className="h-4 w-4 text-primary opacity-0 transition duration-200 group-hover:translate-x-1 group-hover:opacity-100" />
+                    <ActionArrow className="text-primary opacity-0 group-hover:opacity-100" />
                   </>
                 )}
               </NavLink>

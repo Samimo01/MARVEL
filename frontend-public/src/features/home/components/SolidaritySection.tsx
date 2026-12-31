@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom'
+import { fetchPublicEvents } from '@/features/campaigns/api.ts'
 import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns.ts'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { useAsync } from '@/hooks/useAsync.ts'
 import { formatAmount } from '@/lib/format.ts'
-import type { Campaign } from '@/features/campaigns/types.ts'
+import type { Campaign, PublicEvent } from '@/features/campaigns/types.ts'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
   const collected = Math.max(0, Number(campaign.collected_amount) || 0)
@@ -17,9 +22,17 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
     <article className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[26px] bg-deep text-white shadow-sm lg:col-span-7 lg:row-span-2">
       {/* Zone visuelle pleine largeur, collée au haut de la carte */}
       <div
-        aria-label="Emplacement réservé à l'image de la campagne"
         className="relative aspect-[16/7] min-h-[170px] w-full shrink-0 overflow-hidden bg-white/5"
       >
+        {campaign.image_url && (
+          <img
+            src={campaign.image_url}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/10"
@@ -92,11 +105,11 @@ function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
           </div>
 
           <Link
-            to="/campagnes"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+            to={`/campagnes/${campaign.id_campaign}`}
+            className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"
           >
             Découvrir la campagne
-            <span aria-hidden="true">→</span>
+            <ActionArrow />
           </Link>
         </div>
       </div>
@@ -133,28 +146,126 @@ function FeaturedCampaignFallback() {
 
         <Link
           to="/campagnes"
-          className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+          className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
         >
-          Découvrir les campagnes →
+          Découvrir les campagnes
+          <ActionArrow />
         </Link>
       </div>
     </article>
   )
 }
 
+function FeaturedCampaignSkeleton() {
+  return (
+    <article
+      role="status"
+      aria-label="Chargement de la campagne à la une"
+      className="relative flex min-h-[440px] flex-col overflow-hidden rounded-[26px] bg-deep text-white shadow-sm lg:col-span-7 lg:row-span-2"
+    >
+      <Skeleton
+        tone="inverse"
+        className="aspect-[16/7] min-h-[170px] w-full shrink-0 rounded-none"
+      />
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div className="space-y-4">
+          <Skeleton tone="inverse" className="h-7 w-40 rounded-full" />
+          <Skeleton tone="inverse" className="h-8 w-3/4 rounded-lg" />
+          <Skeleton tone="inverse" className="h-4 w-full rounded-full" />
+          <Skeleton tone="inverse" className="h-4 w-4/5 rounded-full" />
+        </div>
+        <div className="mt-6 space-y-4">
+          <Skeleton tone="inverse" className="h-7 w-32 rounded-lg" />
+          <Skeleton tone="inverse" className="h-2 w-full rounded-full" />
+          <Skeleton tone="inverse" className="h-10 w-48 rounded-full" />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function selectFeaturedCampaign(campaigns: Campaign[]): Campaign | undefined {
+  let featuredCampaign: Campaign | undefined
+  let highestProgress = -1
+
+  for (const campaign of campaigns) {
+    const goal = Number(campaign.goal)
+    const collected = Number(campaign.collected_amount)
+
+    if (
+      !Number.isFinite(goal) ||
+      goal <= 0 ||
+      !Number.isFinite(collected) ||
+      collected < 0 ||
+      collected >= goal
+    ) {
+      continue
+    }
+
+    const progress = collected / goal
+    if (progress > highestProgress) {
+      featuredCampaign = campaign
+      highestProgress = progress
+    }
+  }
+
+  return featuredCampaign
+}
+
+function selectUpcomingEvent(events: PublicEvent[]): PublicEvent | undefined {
+  const now = Date.now()
+  let upcomingEvent: PublicEvent | undefined
+  let earliestDate = Number.POSITIVE_INFINITY
+
+  for (const event of events) {
+    if (!event.event_at) continue
+
+    const eventDate = new Date(event.event_at).getTime()
+    if (
+      !Number.isFinite(eventDate) ||
+      eventDate < now ||
+      eventDate >= earliestDate
+    ) {
+      continue
+    }
+
+    upcomingEvent = event
+    earliestDate = eventDate
+  }
+
+  return upcomingEvent
+}
+
+function formatEventDate(value: string): string {
+  return new Intl.DateTimeFormat('fr-DZ', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(value))
+}
+
 export default function SolidaritySection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
   const state = useCampaigns()
+  const eventState = useAsync(fetchPublicEvents)
 
   const featuredCampaign =
-    state.status === 'success' ? state.data[0] : undefined
+    state.status === 'success'
+      ? selectFeaturedCampaign(state.data)
+      : undefined
+  const nextEvent =
+    eventState.status === 'success'
+      ? selectUpcomingEvent(eventState.data)
+      : undefined
 
   return (
     <section
+      ref={ref}
       id="actions"
       aria-labelledby="actions-title"
-      className="bg-surface-muted px-6 py-16 text-foreground sm:py-20"
+      className={`${revealClassName} bg-surface-muted py-16 text-foreground sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1180px]">
+      <div className="home-container">
         <div className="mb-8 max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-text">
             <span className="h-[2px] w-6 bg-primary" />
@@ -175,7 +286,9 @@ export default function SolidaritySection() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[minmax(214px,auto)]">
-          {featuredCampaign ? (
+          {state.status === 'loading' ? (
+            <FeaturedCampaignSkeleton />
+          ) : featuredCampaign ? (
             <FeaturedCampaign campaign={featuredCampaign} />
           ) : (
             <FeaturedCampaignFallback />
@@ -214,12 +327,13 @@ export default function SolidaritySection() {
               ))}
             </div>
 
-            <a
-              href="#don"
-              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
+            <Link
+              to="/don"
+              className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
-              Proposer un don →
-            </a>
+              Proposer un don
+              <ActionArrow />
+            </Link>
           </article>
 
           {/* Événement */}
@@ -234,25 +348,54 @@ export default function SolidaritySection() {
             </div>
 
             <div className="mt-4">
-              <h3 className="font-display text-xl font-bold">
-                Aucun événement annoncé
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Les prochaines collectes seront affichées ici dès leur
-                publication.
-              </p>
+              {eventState.status === 'loading' ? (
+                <div
+                  role="status"
+                  aria-label="Chargement de la prochaine collecte"
+                  aria-busy="true"
+                  className="space-y-3"
+                >
+                  <Skeleton className="h-7 w-4/5 rounded-lg" />
+                  <Skeleton className="h-4 w-28 rounded-full" />
+                  <Skeleton className="h-4 w-full rounded-full" />
+                </div>
+              ) : (
+                <>
+                  <h3 className="font-display text-xl font-bold">
+                    {eventState.status === 'error'
+                      ? 'Collecte indisponible'
+                      : nextEvent?.title ?? 'Aucun événement à venir'}
+                  </h3>
+                  {nextEvent ? (
+                    <div className="mt-2 space-y-1 text-sm leading-relaxed text-muted">
+                      {nextEvent.event_at && (
+                        <p>{formatEventDate(nextEvent.event_at)}</p>
+                      )}
+                      {nextEvent.place && <p>{nextEvent.place}</p>}
+                      {nextEvent.description && <p>{nextEvent.description}</p>}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      {eventState.status === 'error'
+                        ? 'Impossible de charger les événements pour le moment.'
+                        : 'Aucune collecte future n’est programmée pour le moment.'}
+                    </p>
+                  )}
+                </>
+              )}
             </div>
 
-            <a
-              href="#evenements"
-              className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text transition hover:gap-3"
+            <Link
+              to="/evenements"
+              className="group mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-accent-text"
             >
-              Découvrir les événements →
-            </a>
+              Découvrir les événements
+              <ActionArrow />
+            </Link>
           </article>
 
           {/* Bénévolat */}
-          <article className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep p-5 text-white shadow-sm lg:col-span-4">
+          <article className="relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[26px] bg-deep p-5 text-white shadow-sm lg:col-span-6">
             <div
               aria-hidden="true"
               className="absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/10"
@@ -272,36 +415,15 @@ export default function SolidaritySection() {
 
             <a
               href="#benevolat"
-              className="relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary transition hover:gap-3"
+              className="group relative mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-primary"
             >
-              Devenir bénévole →
-            </a>
-          </article>
-
-          {/* Dons */}
-          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-primary p-5 text-primary-foreground shadow-sm lg:col-span-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">
-                Faire un don
-              </span>
-              <h3 className="mt-4 font-display text-xl font-bold">
-                Chaque don trouve sa place.
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed opacity-80">
-                En argent ou en nature, à votre mesure.
-              </p>
-            </div>
-
-            <a
-              href="#don"
-              className="mt-5 inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-secondary px-5 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
-            >
-              Faire un don →
+              Devenir bénévole
+              <ActionArrow />
             </a>
           </article>
 
           {/* Demande d'aide */}
-          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-champagne-surface p-5 text-champagne-foreground shadow-sm lg:col-span-4">
+          <article className="flex min-h-[230px] flex-col justify-between rounded-[26px] bg-champagne-surface p-5 text-champagne-foreground shadow-sm lg:col-span-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.12em] text-champagne-muted">
                 Accompagnement
@@ -314,12 +436,13 @@ export default function SolidaritySection() {
               </p>
             </div>
 
-            <a
-              href="#aide"
-              className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold transition hover:gap-3"
+            <Link
+              to="/demande-aide"
+              className="group mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold"
             >
-              Demander une aide →
-            </a>
+              Demander une aide
+              <ActionArrow />
+            </Link>
           </article>
         </div>
       </div>

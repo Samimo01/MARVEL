@@ -1,53 +1,104 @@
-import { useMemo, useState } from "react";
-import { useAsyncResource } from "@/hooks/use-async-resource";
-import { listBeneficiaries } from "@/features/beneficiaries/api";
+import { useCallback, useEffect, useState } from "react";
+import { useSession } from "@/app/auth/session-context";
+import { ROLE } from "@/app/auth/permissions";
+import {
+  closeBeneficiary,
+  getBeneficiary,
+  listBeneficiaries,
+  updateBeneficiaryStatus,
+} from "@/features/beneficiaries/api";
+import type {
+  BeneficiaryFile,
+  BeneficiaryFileDetail,
+  BeneficiaryFileListResponse,
+} from "@/features/beneficiaries/types";
 
 export function useBeneficiaries() {
-  const resource = useAsyncResource(listBeneficiaries);
+  const { roles } = useSession();
   const [search, setSearch] = useState("");
-  const [area, setArea] = useState("all");
   const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [response, setResponse] = useState<BeneficiaryFileListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [detail, setDetail] = useState<BeneficiaryFileDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
 
-  const areas = useMemo(
-    () =>
-      Array.from(
-        new Set((resource.data ?? []).map((item) => item.area)),
-      ).sort((a, b) => a.localeCompare(b, "fr")),
-    [resource.data],
-  );
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setResponse(
+        await listBeneficiaries({
+          status: status === "all" ? undefined : status,
+          search: search.trim() || undefined,
+          page,
+          page_size: 20,
+        }),
+      );
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Impossible de charger les dossiers.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [page, search, status]);
 
-  const statuses = useMemo(
-    () =>
-      Array.from(
-        new Set((resource.data ?? []).map((item) => item.status)),
-      ).sort((a, b) => a.localeCompare(b, "fr")),
-    [resource.data],
-  );
+  useEffect(() => {
+    const timeout = window.setTimeout(() => void reload(), 250);
+    return () => window.clearTimeout(timeout);
+  }, [reload]);
 
-  const filteredData = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase("fr");
-    return (resource.data ?? []).filter((item) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        item.id.toLocaleLowerCase("fr").includes(normalizedSearch) ||
-        item.name.toLocaleLowerCase("fr").includes(normalizedSearch) ||
-        item.area.toLocaleLowerCase("fr").includes(normalizedSearch);
-      const matchesArea = area === "all" || item.area === area;
-      const matchesStatus = status === "all" || item.status === status;
-      return matchesSearch && matchesArea && matchesStatus;
-    });
-  }, [area, resource.data, search, status]);
+  useEffect(() => {
+    setPage(1);
+  }, [search, status]);
+
+  const openDetail = async (row: BeneficiaryFile) => {
+    setDetailLoading(true);
+    setDetailError("");
+    setDetail(null);
+    try {
+      setDetail(await getBeneficiary(row.id_ben_file));
+    } catch (caught) {
+      setDetailError(
+        caught instanceof Error ? caught.message : "Impossible de charger le dossier.",
+      );
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const runMutation = async (mutation: () => Promise<unknown>) => {
+    await mutation();
+    await reload();
+  };
+
+  const canManage =
+    roles.includes(ROLE.collection) || roles.includes(ROLE.administrator);
 
   return {
-    ...resource,
-    data: filteredData,
+    data: response?.items ?? [],
+    total: response?.total ?? 0,
+    page: response?.page ?? page,
+    pageSize: response?.page_size ?? 20,
+    loading,
+    error,
+    reload,
     search,
     setSearch,
-    area,
-    setArea,
     status,
     setStatus,
-    areas,
-    statuses,
+    statuses: ["activated", "Suspended", "Closed"],
+    setPage,
+    canManage,
+    detail,
+    detailLoading,
+    detailError,
+    openDetail,
+    updateStatus: (id: string, nextStatus: "activated" | "Suspended") =>
+      runMutation(() => updateBeneficiaryStatus(id, nextStatus)),
+    close: (id: string) => runMutation(() => closeBeneficiary(id)),
   };
 }

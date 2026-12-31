@@ -1,7 +1,9 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import { ArrowRightIcon, HeartIcon, LockIcon } from '@/components/icons/index.tsx'
+import Skeleton from '@/components/feedback/Skeleton.tsx'
+import ActionArrow from '@/components/icons/ActionArrow.tsx'
+import { HeartIcon, LockIcon } from '@/components/icons/index.tsx'
 import type { Campaign } from '@/features/campaigns/types.ts'
 import type { DonationMethod } from '@/features/donations/components/DonationMethodSelector.tsx'
 import type {
@@ -158,9 +160,26 @@ export function CampaignStep({
         description="Votre don aidera une action concrète. Choisissez la campagne qui vous parle."
       />
       {loading ? (
-        <p role="status" className="rounded-2xl border border-border p-5 text-muted">
-          Chargement des campagnes…
-        </p>
+        <div
+          role="status"
+          aria-label="Chargement des campagnes"
+          aria-busy="true"
+          className="grid gap-3"
+        >
+          {[0, 1, 2].map((item) => (
+            <div
+              key={item}
+              className="flex gap-4 rounded-2xl border border-border p-4"
+            >
+              <Skeleton className="size-5 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-3">
+                <Skeleton className="h-5 w-2/3 rounded-full" />
+                <Skeleton className="h-4 w-full rounded-full" />
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : error ? (
         <p role="alert" className="rounded-2xl bg-danger/10 p-4 text-sm text-danger">
           Impossible de charger les campagnes : {error}
@@ -425,9 +444,25 @@ export function NaturalItemsStep({
         description="Ajoutez un ou plusieurs objets, puis indiquez leur quantité et leur état."
       />
       {loading ? (
-        <p role="status" className="rounded-2xl border border-border p-5 text-muted">
-          Chargement des types d’objets…
-        </p>
+        <div
+          role="status"
+          aria-label="Chargement des types d’objets"
+          aria-busy="true"
+          className="space-y-4"
+        >
+          {[0, 1].map((item) => (
+            <div
+              key={item}
+              className="rounded-2xl border border-border p-4"
+            >
+              <Skeleton className="mb-4 h-5 w-40 rounded-full" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-12 rounded-xl" />
+                <Skeleton className="h-12 rounded-xl" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : error ? (
         <p role="alert" className="rounded-2xl bg-danger/10 p-4 text-sm text-danger">
           Impossible de charger les types d’objets : {error}
@@ -748,7 +783,7 @@ export function AccountStep({ authenticated }: AccountStepProps) {
               to="/auth?mode=login&next=%2Fdon"
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary-hover"
             >
-              Se connecter <ArrowRightIcon className="ml-2 size-4" />
+              Se connecter <ActionArrow className="ml-2" />
             </Link>
             <Link
               to="/auth?mode=register&next=%2Fdon"

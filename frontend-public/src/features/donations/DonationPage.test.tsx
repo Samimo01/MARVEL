@@ -174,6 +174,21 @@ describe('DonationPage', () => {
     expect(getFinancialPaymentStatus).toHaveBeenCalledWith('donation-1')
   })
 
+  it('preselects a campaign passed in the donation page URL', async () => {
+    render(
+      <MemoryRouter initialEntries={['/don?campaign=campaign-1']}>
+        <DonationPage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('radio', { name: /Don financier/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    expect(
+      await screen.findByRole('radio', { name: /Campagne solidaire/i }),
+    ).toBeChecked()
+  })
+
   it('advances to the next step when a donation choice is double-clicked', async () => {
     render(
       <MemoryRouter>

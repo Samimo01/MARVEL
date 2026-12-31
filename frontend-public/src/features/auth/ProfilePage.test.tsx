@@ -56,6 +56,7 @@ describe('ProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.user.image_url = null
+    mocks.user.nickname = null
     Object.defineProperty(URL, 'createObjectURL', {
       configurable: true,
       value: vi.fn(() => 'blob:profile-preview'),
@@ -80,9 +81,12 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
     fireEvent.change(screen.getByLabelText('Prénom'), {
       target: { value: 'Augusta' },
     })
+    expect(screen.getByText('Augusta', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('Lovelace', { selector: 'span' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
 
     await waitFor(() =>
@@ -107,7 +111,8 @@ describe('ProfilePage', () => {
     )
     const image = new File(['image'], 'avatar.png', { type: 'image/png' })
 
-    fireEvent.change(screen.getByLabelText('Choisir une photo'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+    fireEvent.change(screen.getByLabelText('Changer ma photo'), {
       target: { files: [image] },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la photo' }))
@@ -120,7 +125,68 @@ describe('ProfilePage', () => {
     )
   })
 
-  it('shows the generated nickname as read-only', () => {
+  it('cancels profile edits without changing the displayed information', () => {
+    render(
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+    fireEvent.change(screen.getByLabelText('Prénom'), {
+      target: { value: 'Augusta' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    expect(screen.getByText('Ada', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Prénom')).not.toBeInTheDocument()
+    expect(updateCurrentUserProfile).not.toHaveBeenCalled()
+  })
+
+  it('cancels a selected profile picture without uploading it', () => {
+    render(
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>,
+    )
+    const image = new File(['image'], 'avatar.png', { type: 'image/png' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+    fireEvent.change(screen.getByLabelText('Changer ma photo'), {
+      target: { files: [image] },
+    })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Annuler la sélection de la photo',
+      }),
+    )
+
+    expect(uploadCurrentUserImage).not.toHaveBeenCalled()
+    expect(
+      screen.queryByRole('button', { name: 'Enregistrer la photo' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: 'Photo de profil de Ada Lovelace' }),
+    ).toHaveAttribute('src', '/profil.webp')
+  })
+
+  it('only shows photo and password controls after choosing to edit the profile', () => {
+    render(
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByLabelText('Changer ma photo')).not.toBeInTheDocument()
+    expect(screen.queryByText('Changer mon mot de passe')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+
+    expect(screen.getByLabelText('Changer ma photo')).toBeInTheDocument()
+    expect(screen.getByText('Changer mon mot de passe')).toBeInTheDocument()
+  })
+
+  it('shows the generated nickname on the member card without an editable field', () => {
     mocks.user.nickname = 'ada-lovelace'
 
     render(
@@ -129,9 +195,22 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
-    const nickname = screen.getByLabelText('Pseudo')
-    expect(nickname).toHaveValue('ada-lovelace')
-    expect(nickname).toHaveAttribute('readonly')
+    expect(screen.getByText('ada-lovelace')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Pseudo')).not.toBeInTheDocument()
+  })
+
+  it('shows account identity and membership information on the member card', () => {
+    render(
+      <MemoryRouter>
+        <ProfilePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Ada', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('Lovelace', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('Membre MARVEL')).toBeInTheDocument()
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument()
+    expect(screen.getByText('Membre depuis janvier 2026')).toBeInTheDocument()
   })
 
   it('uses the default profile image when the user has no picture', () => {
@@ -155,6 +234,7 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
     fireEvent.click(screen.getByRole('button', { name: 'Retirer ma photo' }))
 
     await waitFor(() => expect(removeCurrentUserImage).toHaveBeenCalledOnce())
@@ -171,6 +251,8 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+    fireEvent.click(screen.getByText('Changer mon mot de passe'))
     fireEvent.change(screen.getByLabelText('Mot de passe actuel'), {
       target: { value: 'old-password' },
     })
@@ -195,6 +277,8 @@ describe('ProfilePage', () => {
       </MemoryRouter>,
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Modifier mes infos' }))
+    fireEvent.click(screen.getByText('Changer mon mot de passe'))
     fireEvent.change(screen.getByLabelText('Mot de passe actuel'), {
       target: { value: 'old-password' },
     })

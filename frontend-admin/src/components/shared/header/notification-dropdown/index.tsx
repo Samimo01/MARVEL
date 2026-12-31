@@ -1,35 +1,36 @@
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslations } from "@/i18n";
-import { BellIcon, DotIcon, XIcon } from "@/icons";
-import { cn, getInitials } from "@/utils";
-import { Fragment, useState } from "react";
+import { BellIcon, XIcon } from "@/icons";
+import { cn } from "@/utils";
+import { useState } from "react";
 import { Link } from "react-router";
-import { notifications } from "./data";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
 
 export default function NotificationDropdown() {
   const t = useTranslations("header.notifications");
   const [isOpen, setIsOpen] = useState(false);
-  const [notifying, setNotifying] = useState(true);
+  const {
+    notifications,
+    unreadCount,
+    loading,
+    actionLoading,
+    error,
+    reload,
+    markRead,
+    markAllRead,
+    remove,
+  } = useNotifications({ pageSize: 8 });
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
-    if (open) {
-      setNotifying(false);
-    }
+    if (open) void reload();
   };
 
   return (
@@ -40,17 +41,17 @@ export default function NotificationDropdown() {
             variant="outline"
             size="icon-lg"
             className="relative"
-            aria-label="Toggle notifications"
+            aria-label={`${t("title")}${unreadCount ? ` (${unreadCount})` : ""}`}
           >
-            <span
-              className={cn(
-                "absolute inset-e-0 -top-0.5 z-10 h-2 w-2 translate-x-1/2 rounded-full bg-orange-400 rtl:-inset-e-1.5",
-                !notifying ? "hidden" : "flex",
-              )}
-            >
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
-            </span>
             <BellIcon className="size-auto!" />
+            {unreadCount > 0 && (
+              <span
+                className="absolute -top-2 -end-2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white"
+                aria-hidden="true"
+              >
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </Button>
         }
       />
@@ -61,51 +62,102 @@ export default function NotificationDropdown() {
         className="w-87.5 overflow-hidden p-3 sm:w-90.25 dark:bg-[#1E2635]"
       >
         <div className="flex items-center justify-between pb-3">
-          <h5 className="text-title-sm font-semibold text-gray-800 dark:text-gray-200">
-            {t("title")}
-          </h5>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            onClick={() => setIsOpen(false)}
-            className="size-"
-            aria-label="Close notifications"
-          >
-            <XIcon className="size-5" />
-          </Button>
+          <div>
+            <h5 className="text-title-sm font-semibold text-gray-800 dark:text-gray-200">
+              {t("title")}
+            </h5>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {t("unreadCount", { count: unreadCount })}
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            {unreadCount > 0 && (
+              <Button
+                variant="link"
+                size="sm"
+                disabled={actionLoading}
+                onClick={() => void markAllRead()}
+              >
+                {t("markAllRead")}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => setIsOpen(false)}
+              aria-label={t("close")}
+            >
+              <XIcon className="size-5" />
+            </Button>
+          </div>
         </div>
 
         <DropdownMenuSeparator className="my-0" />
 
         <ScrollArea scrollbars="vertical" className="h-96">
-          <div className="flex flex-col pe-2">
+          <div className="flex flex-col gap-2 py-2 pe-2">
+            {loading && (
+              <p role="status" className="py-8 text-center text-sm text-gray-500">
+                {t("loading")}
+              </p>
+            )}
+            {error && (
+              <div role="alert" className="text-sm text-red-600">
+                {error}{" "}
+                <button
+                  type="button"
+                  className="font-medium underline"
+                  onClick={() => void reload()}
+                >
+                  {t("retry")}
+                </button>
+              </div>
+            )}
+            {!loading && notifications.length === 0 && !error && (
+              <p className="py-8 text-center text-sm text-gray-500">
+                {t("empty")}
+              </p>
+            )}
             {notifications.map((item) => (
-              <Fragment key={item.id}>
-                <DropdownMenuItem className="flex items-start gap-3 rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
-                  <Avatar size="default">
-                    <AvatarImage alt={item.name} />
-                    <AvatarFallback>{getInitials(item.name)}</AvatarFallback>
-                    <AvatarBadge variant={item.status} />
-                  </Avatar>
-                  <span className="block flex-1 text-start">
-                    <span className="mb-1.5 block space-x-1 text-sm text-gray-500 dark:text-gray-400">
-                      <span className="font-medium text-gray-800 dark:text-white/90">
-                        {item.name}
-                      </span>{" "}
-                      <span>{t(item.actionKey)}</span>{" "}
-                      <span className="font-medium text-gray-800 dark:text-white/90">
-                        {item.project}
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                      <span>{t("project")}</span>
-                      <DotIcon className="size-2 text-gray-400 dark:text-gray-500" />
-                      <span>{t(item.timeKey, { count: item.timeCount })}</span>
-                    </span>
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="my-0.5 bg-gray-100 last-of-type:hidden dark:bg-gray-700" />
-              </Fragment>
+              <div
+                key={item.id_notif}
+                className={cn(
+                  "rounded-lg border border-gray-100 p-3 dark:border-gray-800",
+                  !item.is_read && "bg-brand-50/70 dark:bg-brand-500/10",
+                )}
+              >
+                <p className="font-medium text-gray-800 dark:text-white/90">
+                  {item.title ?? t("untitled")}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">
+                  {item.message}
+                </p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <time className="text-xs text-gray-400">
+                    {new Date(item.sent_at ?? item.created_at).toLocaleString()}
+                  </time>
+                  <div className="flex gap-2">
+                    {!item.is_read && (
+                      <button
+                        type="button"
+                        className="text-xs font-medium text-brand-600"
+                        disabled={actionLoading}
+                        onClick={() => void markRead(item.id_notif)}
+                      >
+                        {t("markRead")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="text-xs text-red-600"
+                      disabled={actionLoading}
+                      onClick={() => void remove(item.id_notif)}
+                    >
+                      {t("delete")}
+                    </button>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </ScrollArea>
@@ -114,7 +166,7 @@ export default function NotificationDropdown() {
           variant="outline"
           size="default"
           nativeButton={false}
-          render={<Link to="/" />}
+          render={<Link to="/notifications" />}
           className="mt-3 w-full"
           onClick={() => setIsOpen(false)}
         >

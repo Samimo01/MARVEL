@@ -101,3 +101,32 @@ export function logout(): Promise<{ message: string }> {
     method: 'POST',
   })
 }
+
+export type ForgotPasswordPayload = {
+  email: string
+}
+
+export type ResetPasswordPayload = {
+  token: string
+  new_password: string
+}
+
+export function forgotPassword(
+  payload: ForgotPasswordPayload,
+): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('/auth/password/forgot', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: payload.email.trim().toLowerCase() }),
+  })
+}
+
+export function resetPassword(
+  payload: ResetPasswordPayload,
+): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('/auth/password/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}

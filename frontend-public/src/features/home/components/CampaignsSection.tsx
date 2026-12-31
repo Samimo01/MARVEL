@@ -1,13 +1,17 @@
 import CampaignList from '@/features/campaigns/components/CampaignList'
+import useScrollReveal from '@/features/home/useScrollReveal.ts'
 
 export default function CampaignsSection() {
+  const { ref, className: revealClassName } = useScrollReveal<HTMLElement>()
+
   return (
     <section
+      ref={ref}
       id="campagnes"
       aria-labelledby="campaigns-title"
-      className="bg-surface-alt px-6 py-16 text-foreground sm:py-20"
+      className={`${revealClassName} bg-surface-alt py-16 text-foreground sm:py-20`}
     >
-      <div className="mx-auto w-full max-w-[1280px]">
+      <div className="home-container">
         <div className="mb-9 max-w-3xl">
           <div className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-text">
             <span className="h-[2px] w-6 bg-primary" />

@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     supabase_url: str = "https://mock.supabase.co"
     supabase_service_role_key: str = "mock-service-role-key"
 
+    PASSWORD_RESET_TTL_MINUTES: int = 30
+    FRONTEND_URL: str = "http://localhost:5173"
+
+    EMAIL_BACKEND: str = "console"
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = "noreply@marvel.local"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

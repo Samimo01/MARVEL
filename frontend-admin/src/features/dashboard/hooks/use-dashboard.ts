@@ -1,31 +1,36 @@
-import { useEffect, useState } from "react";
-import {
-  getDashboardOverview,
-  getFinancialDonationTrend,
-  getNaturalDonationBreakdown,
-} from "@/features/dashboard/api";
+import { useCallback, useEffect, useState } from "react";
+import { ApiError } from "@/app/api-client";
+import { getDashboard } from "@/features/dashboard/api";
+import type { Dashboard } from "@/features/dashboard/types";
+
 export function useDashboard() {
-  const [data, setData] = useState<{
-    overview: Awaited<ReturnType<typeof getDashboardOverview>>;
-    financial: Awaited<ReturnType<typeof getFinancialDonationTrend>>;
-    natural: Awaited<ReturnType<typeof getNaturalDonationBreakdown>>;
-  } | null>(null);
-  useEffect(() => {
-    let active = true;
-    void Promise.all([
-      getDashboardOverview(),
-      getFinancialDonationTrend(),
-      getNaturalDonationBreakdown(),
-    ])
-      .then(([overview, financial, natural]) => {
-        if (active) setData({ overview, financial, natural });
-      })
-      .catch((caught: unknown) => {
-        console.error("Erreur lors du chargement du tableau de bord.", caught);
-      });
-    return () => {
-      active = false;
-    };
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setData(await getDashboard());
+
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 403) {
+        setError("Ce tableau de bord est réservé aux administrateurs.");
+      } else if (caught instanceof ApiError) {
+        setError(caught.message);
+      } else {
+        setError("Impossible de charger le tableau de bord.");
+      }
+
+    } finally {
+      setLoading(false);
+    }
   }, []);
-  return { data, loading: !data };
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  return { data, loading, error, reload };
 }

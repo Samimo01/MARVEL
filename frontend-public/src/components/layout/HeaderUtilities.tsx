@@ -12,7 +12,11 @@ export default function HeaderUtilities({ isDark, onToggleTheme }: HeaderUtiliti
     <div className="flex items-center gap-2">
       <button
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-foreground/5 text-muted transition-colors duration-200 hover:bg-foreground/10 hover:text-foreground"
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-200 ${
+          isDark
+            ? 'border-border/60 bg-foreground/5 text-muted hover:bg-foreground/10 hover:text-foreground'
+            : 'border-white/20 bg-white/10 text-white/85 hover:bg-white/20 hover:text-white'
+        }`}
         aria-label={isDark ? 'Activer le mode clair' : 'Activer le mode sombre'}
         aria-pressed={isDark}
         title={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}

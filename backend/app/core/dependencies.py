@@ -49,6 +49,28 @@ def get_access_token(
     return token
 
 
+def _require_role(user_id: UUID, db: Session, allowed: set[str]) -> None:
+    from sqlalchemy import select
+
+    from app.modules.auth.models import Role, RoleAssignment
+
+    roles = set(
+        db.scalars(
+            select(Role.role_name)
+            .join(RoleAssignment, RoleAssignment.id_role == Role.id_role)
+            .where(
+                RoleAssignment.id_user == user_id,
+                RoleAssignment.assignment_type == "assigned",
+            )
+        ).all()
+    )
+    if not roles & allowed:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            f"Rôle requis : {' ou '.join(sorted(allowed))}.",
+        )
+
+
 def get_current_user(
     token: Annotated[str, Depends(get_access_token)],
     session: Annotated[Session, Depends(get_db)],
@@ -75,6 +97,73 @@ def get_current_user(
     if not user.active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Compte désactivé")
     return user
+
+
+# ============================================================
+# Dépendances par rôle (style Annotated, pas de Depends en défaut)
+# ============================================================
+def require_collection_manager_or_admin(
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Autorise Collection_Manager ou Administrator."""
+    for role_name in ("Collection_Manager", "Administrator"):
+        assignment = auth_repo.get_latest_role_assignment(session, user.id_user, role_name)
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return user
+
+    raise HTTPException(
+        status.HTTP_403_FORBIDDEN,
+        "Rôle requis : Collection_Manager ou Administrator.",
+    )
+
+
+def require_treasurer_or_admin(
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Autorise Treasurer ou Administrator."""
+    for role_name in ("Treasurer", "Administrator"):
+        assignment = auth_repo.get_latest_role_assignment(session, user.id_user, role_name)
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return user
+
+    raise HTTPException(
+        status.HTTP_403_FORBIDDEN,
+        "Rôle requis : Treasurer ou Administrator.",
+    )
+
+
+def require_beneficiary_or_admin(
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Autorise Beneficiary ou Administrator."""
+    for role_name in ("Beneficiary", "Administrator"):
+        assignment = auth_repo.get_latest_role_assignment(session, user.id_user, role_name)
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return user
+
+    raise HTTPException(
+        status.HTTP_403_FORBIDDEN,
+        "Rôle requis : Beneficiary ou Administrator.",
+    )
+
+
+def require_volunteer_or_admin(
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Autorise Volunteer ou Administrator."""
+    for role_name in ("Volunteer", "Administrator"):
+        assignment = auth_repo.get_latest_role_assignment(session, user.id_user, role_name)
+        if assignment is not None and assignment.assignment_type == "assigned":
+            return user
+
+    raise HTTPException(
+        status.HTTP_403_FORBIDDEN,
+        "Rôle requis : Volunteer ou Administrator.",
+    )
 
 
 def require_campaign_editor(

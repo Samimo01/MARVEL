@@ -153,6 +153,7 @@ class RoleName(StrEnum):
     STOCK_MANAGER = "Stock_Manager"
     TREASURER = "Treasurer"
     ADMINISTRATOR = "Administrator"
+    BENEFICIARY = "Beneficiary"
 
 
 class UserOut(BaseModel):
@@ -213,3 +214,16 @@ class UserDetailOut(UserOut):
     natural_donations: list[NaturalDonWithItemsOut] = Field(default_factory=list)
     collections: list[CollectOut] = Field(default_factory=list)
     treasury_operations: list[FundOut] = Field(default_factory=list)
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(..., min_length=20, max_length=200)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class MessageOut(BaseModel):
+    message: str
