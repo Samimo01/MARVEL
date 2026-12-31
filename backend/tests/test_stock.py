@@ -228,6 +228,7 @@ def _create_distribution_with_stock(
         session.flush()
 
         distribution_id = distribution.id_distribution
+
         line = DistributionLine(
             id_distribution=distribution_id,
             id_distribution_line=uuid4(),

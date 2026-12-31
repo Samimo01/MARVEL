@@ -123,6 +123,11 @@ def create_campaign(session: Session, *, user: User, payload: CampaignCreate) ->
     if campaign_repo.get_campaign_by_title(session, payload.title) is not None:
         raise CampaignTitleAlreadyExistsError(f"Campagne '{payload.title}' déjà existante")
 
+    if payload.id_beneficiary is not None and payload.id_beneficiary == user.id_user:
+        raise InvalidStatusTransitionError(
+            "Le bénéficiaire doit être différent du créateur de la campagne."
+        )
+
     campaign = Campaign(**payload.model_dump(), id_user=user.id_user, status="Draft")
     campaign_repo.add_campaign(session, campaign)
     session.commit()
@@ -144,6 +149,17 @@ def update_campaign(
 ) -> CampaignOut:
     campaign = _get_or_raise(session, id_campaign)
     data = payload.model_dump(exclude_unset=True)
+
+    if "id_beneficiary" in data and data["id_beneficiary"] is not None:
+        if data["id_beneficiary"] == campaign.id_user:
+            raise InvalidStatusTransitionError(
+                "Le bénéficiaire doit être différent du créateur de la campagne."
+            )
+        beneficiary = session.get(User, data["id_beneficiary"])
+        if beneficiary is None or not beneficiary.active:
+            raise CampaignNotFoundError(
+                f"Bénéficiaire {data['id_beneficiary']} introuvable ou inactif."
+            )
 
     new_title = data.get("title")
     if new_title is not None and new_title != campaign.title:
@@ -395,3 +411,23 @@ def list_upcoming_events(session: Session) -> list[EventOut]:
     """CAT-03 : Liste publique des événements à venir."""
     events = campaign_repo.list_upcoming_events(session)
     return [EventOut.model_validate(event) for event in events]
+
+
+def list_my_campaigns(
+    session: Session,
+    *,
+    user: User,
+    only_published: bool = False,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[CampaignOut]:
+    """Campagnes dont l'utilisateur connecté est le bénéficiaire."""
+    if only_published:
+        campaigns = campaign_repo.list_published_campaigns_by_beneficiary(
+            session, user.id_user, limit=limit, offset=offset
+        )
+    else:
+        campaigns = campaign_repo.list_campaigns_by_beneficiary(
+            session, user.id_user, limit=limit, offset=offset
+        )
+    return [CampaignOut.model_validate(c) for c in campaigns]
