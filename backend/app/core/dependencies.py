@@ -299,5 +299,3 @@ def require_beneficiary_file_manager(
         status.HTTP_403_FORBIDDEN,
         "Rôle requis : Collection_Manager ou Administrator.",
     )
-
-
