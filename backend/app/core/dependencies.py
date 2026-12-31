@@ -301,21 +301,3 @@ def require_beneficiary_file_manager(
     )
 
 
-def require_beneficiary_or_admin(
-    user: Annotated[User, Depends(get_current_user)],
-    session: Annotated[Session, Depends(get_db)],
-) -> User:
-    """Autorise Beneficiary ou Administrator."""
-    for role_name in ("Beneficiary", "Administrator"):
-        assignment = auth_repo.get_latest_role_assignment(
-            session,
-            user.id_user,
-            role_name,
-        )
-        if assignment is not None and assignment.assignment_type == "assigned":
-            return user
-
-    raise HTTPException(
-        status.HTTP_403_FORBIDDEN,
-        "Rôle requis : Beneficiary ou Administrator.",
-    )
