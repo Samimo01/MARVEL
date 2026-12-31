@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import String, create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -28,12 +28,21 @@ def campaigns_client(
         "test-jwt-secret-for-tests-at-least-32-bytes",
     )
     monkeypatch.setattr(settings, "access_token_expire_minutes", 30 * 24 * 60)
-
+    for col in (
+        Campaign.__table__.c.status,
+        Event.__table__.c.expected_donation_types,
+    ):
+        monkeypatch.setattr(col, "type", String())
+        monkeypatch.setattr(col, "server_default", None)
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    @event.listens_for(engine, "connect")
+    def register_sqlite_functions(dbapi_connection, _connection_record):
+        dbapi_connection.create_function("gen_random_uuid", 0, lambda: uuid4().hex)
 
     test_tables = [
         User.__table__,
@@ -63,6 +72,23 @@ def campaigns_client(
         app.dependency_overrides.clear()
         Base.metadata.drop_all(engine, tables=test_tables)
         engine.dispose()
+
+
+def _assign_beneficiary_role(test_session, user_id: UUID) -> None:
+    with test_session() as session:
+        role = session.scalar(select(Role).where(Role.role_name == "Beneficiary"))
+        if role is None:
+            role = Role(role_name="Beneficiary")
+            session.add(role)
+            session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=user_id,
+                id_role=role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
 
 
 def _register_test_user(client: TestClient, email: str) -> tuple[UUID, str]:
@@ -531,3 +557,210 @@ def test_public_event_catalog(campaigns_client) -> None:
 
     assert response.status_code == 200
     assert response.json()["id_event"] == event_id
+
+
+# ============================================================
+# CAM-15 : GET /campaigns/me
+# ============================================================
+def test_my_campaigns_empty_for_beneficiary(campaigns_client) -> None:
+    """Un bénéficiaire sans campagne reçoit une liste vide."""
+    client, test_session = campaigns_client
+    user_id, token = _register_test_user(client, "ben_empty@example.com")
+    _assign_beneficiary_role(test_session, user_id)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.get("/api/v1/campaigns/me", headers=headers)
+
+    assert response.status_code == 200, response.text
+    assert response.json() == []
+
+
+def test_my_campaigns_returns_only_user_campaigns(campaigns_client) -> None:
+    """Le bénéficiaire ne voit que les campagnes dont il est le bénéficiaire."""
+    client, test_session = campaigns_client
+
+    ben_id, ben_token = _register_test_user(client, "ben_me@example.com")
+    _assign_beneficiary_role(test_session, ben_id)
+
+    other_id, other_token = _register_test_user(client, "other_me@example.com")
+    _assign_beneficiary_role(test_session, other_id)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Campaign(
+                    id_campaign=uuid4(),
+                    title="Campagne du bénéficiaire",
+                    status="In_Progress",
+                    id_user=other_id,
+                    id_beneficiary=ben_id,
+                ),
+                Campaign(
+                    id_campaign=uuid4(),
+                    title="Campagne d'un autre",
+                    status="In_Progress",
+                    id_user=ben_id,
+                    id_beneficiary=other_id,
+                ),
+                Campaign(
+                    id_campaign=uuid4(),
+                    title="Sans bénéficiaire",
+                    status="In_Progress",
+                    id_user=ben_id,
+                    id_beneficiary=None,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get(
+        "/api/v1/campaigns/me",
+        headers={"Authorization": f"Bearer {ben_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["title"] == "Campagne du bénéficiaire"
+    # id_beneficiary NON exposé
+    assert "id_beneficiary" not in data[0]
+
+
+def test_my_campaigns_only_published_filter(campaigns_client) -> None:
+    """Avec only_published=true, seules les campagnes non-Draft sont retournées."""
+    client, test_session = campaigns_client
+    ben_id, ben_token = _register_test_user(client, "ben_pub@example.com")
+    _assign_beneficiary_role(test_session, ben_id)
+    other_id, _ = _register_test_user(client, "other_pub@example.com")
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Campaign(
+                    id_campaign=uuid4(),
+                    title="Brouillon",
+                    status="Draft",
+                    id_user=other_id,
+                    id_beneficiary=ben_id,
+                ),
+                Campaign(
+                    id_campaign=uuid4(),
+                    title="Publiée",
+                    status="In_Progress",
+                    id_user=other_id,
+                    id_beneficiary=ben_id,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get(
+        "/api/v1/campaigns/me",
+        params={"only_published": True},
+        headers={"Authorization": f"Bearer {ben_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["title"] == "Publiée"
+
+
+def test_my_campaigns_forbidden_for_non_beneficiary(campaigns_client) -> None:
+    """Un Volunteer ne peut pas accéder à /campaigns/me (403)."""
+    client, test_session = campaigns_client
+    user_id, token = _register_test_user(client, "vol_me@example.com")
+    with test_session() as session:
+        role = Role(role_name="Volunteer")
+        session.add(role)
+        session.flush()
+        session.add(
+            RoleAssignment(
+                id_user=user_id,
+                id_role=role.id_role,
+                assignment_type="assigned",
+            )
+        )
+        session.commit()
+
+    response = client.get(
+        "/api/v1/campaigns/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_my_campaigns_requires_authentication(campaigns_client) -> None:
+    """Sans token, /campaigns/me renvoie 401."""
+    client, _ = campaigns_client
+    client.cookies.delete(ACCESS_TOKEN_COOKIE)
+
+    response = client.get("/api/v1/campaigns/me")
+
+    assert response.status_code == 401
+
+
+def test_admin_can_access_my_campaigns(campaigns_client) -> None:
+    """Un Administrator peut accéder à /campaigns/me (200)."""
+    client, test_session = campaigns_client
+    admin_id, admin_token = _register_test_user(client, "admin_me@example.com")
+    _assign_administrator_role(test_session, admin_id)
+
+    response = client.get(
+        "/api/v1/campaigns/me",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+
+    assert response.status_code == 200, response.text
+
+
+# ============================================================
+# Règle : id_beneficiary != id_user
+# ============================================================
+def test_create_campaign_rejects_same_creator_and_beneficiary(campaigns_client) -> None:
+    """Le bénéficiaire doit être différent du créateur."""
+    client, test_session = campaigns_client
+    user_id, token = _register_test_user(client, "editor_same@example.com")
+    _assign_administrator_role(test_session, user_id)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.post(
+        "/api/v1/campaigns",
+        json={
+            "title": "Campagne invalide",
+            "id_beneficiary": str(user_id),  # même que le créateur
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert "différent" in response.json()["detail"].lower()
+
+
+def test_beneficiary_cannot_publish_campaign(campaigns_client) -> None:
+    """Un Beneficiary ne peut pas publier une campagne (403)."""
+    client, test_session = campaigns_client
+    ben_id, ben_token = _register_test_user(client, "ben_nopub@example.com")
+    _assign_beneficiary_role(test_session, ben_id)
+
+    creator_id, _ = _register_test_user(client, "creator_pub@example.com")
+
+    with test_session() as session:
+        campaign = Campaign(
+            id_campaign=uuid4(),
+            title="Campagne à publier",
+            status="Draft",
+            id_user=creator_id,
+            id_beneficiary=ben_id,
+        )
+        session.add(campaign)
+        session.commit()
+        cid = campaign.id_campaign
+
+    response = client.post(
+        f"/api/v1/campaigns/{cid}/publish",
+        headers={"Authorization": f"Bearer {ben_token}"},
+    )
+
+    assert response.status_code == 403

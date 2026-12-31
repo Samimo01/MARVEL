@@ -94,6 +94,12 @@ class Campaign(Base):
         ForeignKey("users.id_user", ondelete="CASCADE"),
         nullable=False,
     )
+    id_beneficiary: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id_user", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
 
 class Event(Base):
