@@ -4,9 +4,18 @@ import { Link, useParams } from 'react-router-dom'
 import ActionArrow from '@/components/icons/ActionArrow.tsx'
 import PublicLayout from '@/pages/PublicLayout.tsx'
 import Skeleton from '@/components/feedback/Skeleton.tsx'
-import { fetchPublicCampaign, fetchCampaignEvents } from '@/features/campaigns/api.ts'
+import {
+  fetchCampaignDonations,
+  fetchPublicCampaign,
+  fetchCampaignEvents,
+} from '@/features/campaigns/api.ts'
+import ProfileAvatar from '@/features/auth/components/ProfileAvatar.tsx'
 import { formatAmount } from '@/lib/format.ts'
-import type { Campaign, PublicEvent } from '@/features/campaigns/types.ts'
+import type {
+  Campaign,
+  CampaignDonation,
+  PublicEvent,
+} from '@/features/campaigns/types.ts'
 import './campaign-detail.css'
 
 type PageState = 'loading' | 'success' | 'error'
@@ -166,6 +175,65 @@ function EventCard({ event }: { event: PublicEvent }) {
   )
 }
 
+function CampaignDonations({ donations }: { donations: CampaignDonation[] }) {
+  return (
+    <section aria-labelledby="campaign-donations-title" className="space-y-4">
+      <h2
+        id="campaign-donations-title"
+        className="font-display text-2xl font-bold text-foreground"
+      >
+        Donateurs de la campagne
+      </h2>
+      {donations.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border px-5 py-8 text-center text-sm text-muted">
+          Aucun don réussi n’est affiché pour cette campagne.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {donations.map((donation) => (
+            <article
+              key={donation.id_don_f}
+              className="flex items-center gap-4 rounded-[20px] border border-border bg-surface-raised p-4"
+            >
+              <ProfileAvatar
+                imageUrl={donation.is_anonymous ? null : donation.image_url}
+                defaultImageUrl={
+                  donation.is_anonymous ? '/anonyme.webp' : '/profil.webp'
+                }
+                darkModeInverted={donation.is_anonymous}
+                alt={
+                  donation.is_anonymous
+                    ? `Avatar par défaut de ${donation.display_name}`
+                    : `Photo de profil de ${donation.display_name}`
+                }
+                initials={donation.display_name.slice(0, 2).toUpperCase()}
+                className="size-12 shrink-0 overflow-hidden rounded-full bg-primary-soft text-sm font-bold text-accent-text"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-foreground">
+                  {donation.display_name}
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  {donation.is_anonymous ? 'Don anonyme' : 'Donateur identifié'}
+                </p>
+                <time
+                  dateTime={donation.created_at}
+                  className="mt-1 block text-xs text-muted"
+                >
+                  {formatDate(donation.created_at)}
+                </time>
+              </div>
+              <p className="shrink-0 font-display text-lg font-extrabold text-primary">
+                {formatAmount(Number(donation.amount) || 0)}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 type EventFilter = 'upcoming' | 'past' | 'undated'
 
 function CampaignEvents({
@@ -244,6 +312,7 @@ export default function CampaignDetailPage() {
 
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [events, setEvents] = useState<PublicEvent[]>([])
+  const [donations, setDonations] = useState<CampaignDonation[]>([])
   const [pageState, setPageState] = useState<PageState>('loading')
   const [settledCampaignId, setSettledCampaignId] = useState<string | null>(null)
 
@@ -261,17 +330,20 @@ export default function CampaignDetailPage() {
       setSettledCampaignId(null)
       setCampaign(null)
       setEvents([])
+      setDonations([])
 
       try {
-        const [campaignData, eventData] = await Promise.all([
+        const [campaignData, eventData, donationData] = await Promise.all([
           fetchPublicCampaign(campaignId),
           fetchCampaignEvents(campaignId),
+          fetchCampaignDonations(campaignId),
         ])
 
         if (!active) return
 
         setCampaign(campaignData)
         setEvents(eventData)
+        setDonations(donationData)
         setSettledCampaignId(campaignId)
         setPageState('success')
       } catch {
@@ -439,10 +511,11 @@ export default function CampaignDetailPage() {
               />
             </div>
 
-            <aside
-              aria-label="Suivi de la collecte et actions"
-              className="self-start rounded-[24px] border border-border bg-surface-raised p-5 sm:p-6 lg:sticky lg:top-24"
-            >
+            <div className="self-start space-y-5">
+              <aside
+                aria-label="Suivi de la collecte et actions"
+                className="self-start rounded-[24px] border border-border bg-surface-raised p-5 sm:p-6"
+              >
               <p className="font-display text-3xl leading-tight font-extrabold break-words text-foreground">
                 {formatAmount(collected)}
               </p>
@@ -509,10 +582,12 @@ export default function CampaignDetailPage() {
                 </dd>
               </dl>
 
-              <p className="mt-4 text-xs leading-5 text-muted">
-                Le parcours de don vous guidera à chaque étape.
-              </p>
-            </aside>
+                <p className="mt-4 text-xs leading-5 text-muted">
+                  Le parcours de don vous guidera à chaque étape.
+                </p>
+              </aside>
+              <CampaignDonations donations={donations} />
+            </div>
           </div>
 
           <Link

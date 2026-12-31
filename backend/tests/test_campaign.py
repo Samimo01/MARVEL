@@ -241,6 +241,69 @@ def test_get_gauge(campaigns_client) -> None:
     assert response.json()["percentage"] == 0.0
 
 
+def test_public_campaign_donations_mask_anonymous_donor(campaigns_client) -> None:
+    client, test_session = campaigns_client
+    admin_id, _ = _register_test_user(client, "admin_public_donations@example.com")
+    donor_id, _ = _register_test_user(client, "donor_public_donations@example.com")
+
+    with test_session() as session:
+        donor = session.get(User, donor_id)
+        donor.image_url = "https://example.com/donor.webp"
+        campaign = Campaign(
+            title="Campagne dons publics",
+            description="Test de la liste publique",
+            goal=Decimal("10000"),
+            status="In_progress",
+            id_user=admin_id,
+        )
+        session.add(campaign)
+        session.flush()
+        campaign_id = campaign.id_campaign
+        session.add_all(
+            [
+                FinancialDon(
+                    id_user=donor_id,
+                    id_campaign=campaign_id,
+                    amount=Decimal("2500"),
+                    status="Success",
+                    is_anonymous=False,
+                ),
+                FinancialDon(
+                    id_user=donor_id,
+                    id_campaign=campaign_id,
+                    amount=Decimal("1000"),
+                    status="Success",
+                    is_anonymous=True,
+                ),
+                FinancialDon(
+                    id_user=donor_id,
+                    id_campaign=campaign_id,
+                    amount=Decimal("500"),
+                    status="Pending",
+                    is_anonymous=False,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get(
+        f"/api/v1/catalog/campaigns/{campaign_id}/donations",
+    )
+
+    assert response.status_code == 200
+    donations = response.json()
+    assert len(donations) == 2
+    identified = next(donation for donation in donations if not donation["is_anonymous"])
+    anonymous = next(donation for donation in donations if donation["is_anonymous"])
+    assert identified["display_name"] == "Ada Lovelace"
+    assert identified["image_url"] == "https://example.com/donor.webp"
+    assert identified["amount"] == "2500.00"
+    assert anonymous["display_name"].startswith("Donateur-")
+    assert len(anonymous["display_name"]) == 17
+    assert anonymous["image_url"] is None
+    assert "id_user" not in anonymous
+
+
 @patch("app.modules.campaigns.service.convert_image_to_webp")
 @patch("app.modules.campaigns.service.supabase_admin")
 def test_cam12_upload_image_success(mock_supabase, mock_convert, campaigns_client) -> None:

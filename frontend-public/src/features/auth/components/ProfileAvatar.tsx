@@ -5,6 +5,8 @@ type ProfileAvatarProps = {
   alt: string
   initials: string
   className: string
+  defaultImageUrl?: string
+  darkModeInverted?: boolean
 }
 
 const defaultAvatarUrl = '/profil.webp'
@@ -14,12 +16,14 @@ export default function ProfileAvatar({
   alt,
   initials,
   className,
+  defaultImageUrl = defaultAvatarUrl,
+  darkModeInverted = false,
 }: ProfileAvatarProps) {
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const [defaultImageFailed, setDefaultImageFailed] = useState(false)
   const displayImageUrl =
-    imageUrl && imageUrl !== failedImageUrl ? imageUrl : defaultAvatarUrl
-  const showingDefaultImage = displayImageUrl === defaultAvatarUrl
+    imageUrl && imageUrl !== failedImageUrl ? imageUrl : defaultImageUrl
+  const showingDefaultImage = displayImageUrl === defaultImageUrl
 
   return (
     <span className={className}>
@@ -29,7 +33,7 @@ export default function ProfileAvatar({
         <img
           src={displayImageUrl}
           alt={alt}
-          className="size-full object-cover"
+          className={`size-full object-cover ${darkModeInverted ? 'anonymous-avatar-image' : ''}`}
           onError={() => {
             if (showingDefaultImage) {
               setDefaultImageFailed(true)

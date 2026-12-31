@@ -1,6 +1,7 @@
 import { apiGet } from '@/lib/api-client.ts'
 import type {
   Campaign,
+  CampaignDonation,
   PublicEvent,
 } from '@/features/campaigns/types.ts'
 
@@ -23,6 +24,14 @@ export function fetchCampaignEvents(
 ): Promise<PublicEvent[]> {
   return apiGet<PublicEvent[]>(
     `/catalog/campaigns/${idCampaign}/events`,
+  )
+}
+
+export function fetchCampaignDonations(
+  idCampaign: string,
+): Promise<CampaignDonation[]> {
+  return apiGet<CampaignDonation[]>(
+    `/catalog/campaigns/${idCampaign}/donations`,
   )
 }
 

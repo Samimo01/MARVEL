@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import CampaignDetailPage from '@/pages/CampaignDetailPage.tsx'
-import { fetchCampaignEvents, fetchPublicCampaign } from '@/features/campaigns/api.ts'
+import {
+  fetchCampaignDonations,
+  fetchCampaignEvents,
+  fetchPublicCampaign,
+} from '@/features/campaigns/api.ts'
 
 vi.mock('@/pages/PublicLayout.tsx', () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -11,6 +15,7 @@ vi.mock('@/pages/PublicLayout.tsx', () => ({
 
 vi.mock('@/features/campaigns/api.ts', () => ({
   fetchCampaignEvents: vi.fn(),
+  fetchCampaignDonations: vi.fn(),
   fetchPublicCampaign: vi.fn(),
 }))
 
@@ -31,6 +36,7 @@ describe('CampaignDetailPage', () => {
       progress_percent: 35,
     })
     vi.mocked(fetchCampaignEvents).mockResolvedValue([])
+    vi.mocked(fetchCampaignDonations).mockResolvedValue([])
   })
 
   it('uses the campaign data and links donations to that campaign', async () => {
@@ -94,5 +100,40 @@ describe('CampaignDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Passés (1)' }))
     expect(screen.getByText('Distribution passée')).toBeInTheDocument()
     expect(screen.queryByText('Collecte à venir')).not.toBeInTheDocument()
+  })
+
+  it('shows identified and anonymous campaign donors', async () => {
+    vi.mocked(fetchCampaignDonations).mockResolvedValue([
+      {
+        id_don_f: 'don-identified',
+        amount: 2500,
+        created_at: '2026-12-31T12:00:00Z',
+        is_anonymous: false,
+        display_name: 'Ada Lovelace',
+        image_url: 'https://example.com/ada.webp',
+      },
+      {
+        id_don_f: 'don-anonymous',
+        amount: 1000,
+        created_at: '2026-12-31T11:00:00Z',
+        is_anonymous: true,
+        display_name: 'Donateur-ABCDEF12',
+        image_url: null,
+      },
+    ])
+
+    render(
+      <MemoryRouter initialEntries={['/campagnes/campaign-from-api']}>
+        <Routes>
+          <Route path="/campagnes/:id_campaign" element={<CampaignDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.getByText('Donateur-ABCDEF12')).toBeInTheDocument()
+    expect(screen.getByText('Don anonyme')).toBeInTheDocument()
+    expect(screen.getByAltText('Avatar par défaut de Donateur-ABCDEF12')).toBeInTheDocument()
+    expect(screen.getByText('31 décembre 2026')).toBeInTheDocument()
   })
 })

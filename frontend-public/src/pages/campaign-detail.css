@@ -41,3 +41,10 @@
     animation-duration: 1ms;
   }
 }
+.anonymous-avatar-image {
+  filter: none;
+}
+
+:root[data-theme='dark'] .anonymous-avatar-image {
+  filter: invert(1);
+}

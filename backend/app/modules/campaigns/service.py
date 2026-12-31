@@ -224,6 +224,12 @@ def get_campaign_donations(session: Session, id_campaign: UUID) -> list[Financia
     return don_service.list_campaign_donations(session, id_campaign)
 
 
+def get_public_campaign_donations(session: Session, id_campaign: UUID) -> list[dict]:
+    """Liste publique des dons réussis d'une campagne."""
+    _get_or_raise(session, id_campaign)
+    return don_service.list_public_campaign_donations(session, id_campaign)
+
+
 def list_user_drafts(session: Session, id_user: UUID) -> list[CampaignOut]:
     """CAM-08 : Brouillons d'un utilisateur spécifique."""
     drafts = campaign_repo.list_user_drafts(session, id_user)

@@ -513,14 +513,14 @@ export default function DonationPage() {
                             campaign={campaign}
                             onDoubleClick={continueStep}
                           />
-                          <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+                          <label className="mt-5 grid cursor-pointer grid-cols-[20px_1fr] items-start gap-3 text-sm leading-5">
                             <input
                               type="checkbox"
                               checked={anonymous}
                               onChange={(event) => setAnonymous(event.target.checked)}
-                              className="mt-1 size-5 shrink-0 accent-primary"
+                              className="size-5 shrink-0 accent-primary"
                             />
-                            <span>
+                            <span className="relative top-[2px]">
                               Rester anonyme sur le justificatif de don. Le don restera
                               visible dans votre espace donateur.
                             </span>

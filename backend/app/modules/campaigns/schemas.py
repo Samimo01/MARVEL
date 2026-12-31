@@ -102,6 +102,17 @@ class FinancialDonOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PublicCampaignDonationOut(BaseModel):
+    """Dons publics affichés sur la page d'une campagne."""
+
+    id_don_f: UUID
+    amount: Decimal
+    created_at: datetime
+    is_anonymous: bool
+    display_name: str
+    image_url: str | None
+
+
 # ============================================================
 # Ã‰vÃ©nements de collecte
 # ============================================================

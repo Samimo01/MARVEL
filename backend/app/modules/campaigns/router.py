@@ -25,6 +25,7 @@ from app.modules.campaigns.schemas import (
     EventUpdate,
     FinancialDonOut,
     GaugeOut,
+    PublicCampaignDonationOut,
 )
 from app.modules.campaigns.service import (
     CampaignNotFoundError,
@@ -104,6 +105,21 @@ def cat05_list_campaign_events(
             status.HTTP_404_NOT_FOUND,
             str(exc),
         ) from exc
+
+
+@campaign_catalog_router.get(
+    "/{id_campaign}/donations",
+    response_model=list[PublicCampaignDonationOut],
+)
+def cat06_list_campaign_donations(
+    id_campaign: UUID,
+    session: DbSession,
+):
+    """CAT-06 : Liste publique des dons réussis d'une campagne."""
+    try:
+        return campaign_service.get_public_campaign_donations(session, id_campaign)
+    except CampaignNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
 @campaign_catalog_router.get("/{id_campaign}", response_model=CampaignProgressOut)
