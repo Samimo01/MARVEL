@@ -329,6 +329,52 @@
       }
     }
   },
+  "collects": {
+    "meta": {
+      "title": "Collectes",
+      "description": "Gestion des collectes planifiées et de leur réception."
+    },
+    "heading": {
+      "title": "Collectes",
+      "description": "Consultez les collectes planifiées et confirmez leur réception."
+    },
+    "table": {
+      "title": "Collectes planifiées",
+      "place": "Lieu",
+      "plannedAt": "Date prévue",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune collecte à afficher."
+    },
+    "statuses": {
+      "planned": "Planifiée",
+      "done": "Terminée"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "confirm": "Confirmer la collecte"
+    },
+    "confirm": {
+      "reception": "Confirmer la réception de cette collecte ?"
+    },
+    "dialog": {
+      "title": "Modifier la collecte",
+      "description": "Modifiez la date prévue ou le lieu de collecte.",
+      "plannedAt": "Date prévue",
+      "place": "Lieu",
+      "placePlaceholder": "Lieu de collecte",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "unexpected": "Une erreur est survenue.",
+      "confirmSuccess": "Collecte confirmée.",
+      "updateSuccess": "Collecte mise à jour."
+    }
+  },
   "financialDonations": {
     "meta": {
       "title": "Dons financiers",
@@ -397,6 +443,117 @@
       "campaignsLoadError": "Impossible de charger la liste des campagnes",
       "receiptOpened": "Reçu PDF ouvert dans un nouvel onglet.",
       "receiptError": "Impossible d’afficher le reçu."
+    }
+  },
+  "missions": {
+    "meta": {
+      "title": "Missions",
+      "description": "Gestion des missions et des inscriptions bénévoles."
+    },
+    "heading": {
+      "title": "Missions",
+      "description": "Créez et gérez les missions, leurs transitions et les inscriptions bénévoles."
+    },
+    "actions": {
+      "create": "Nouvelle mission",
+      "details": "Détail / inscriptions",
+      "edit": "Modifier",
+      "publish": "Publier",
+      "complete": "Terminer",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "validateSignIn": "Valider",
+      "removeValidation": "Retirer la validation"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "published": "Publiée",
+      "completed": "Terminée",
+      "canceled": "Annulée"
+    },
+    "table": {
+      "title": "Missions",
+      "mission": "Mission",
+      "placeToConfirm": "Lieu à confirmer",
+      "start": "Début",
+      "toPlan": "À planifier",
+      "seats": "Places",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune mission à afficher."
+    },
+    "dialog": {
+      "createTitle": "Créer une mission",
+      "editTitle": "Modifier la mission",
+      "description": "Les nouvelles missions sont créées en brouillon.",
+      "title": "Titre",
+      "start": "Début",
+      "finish": "Fin",
+      "seats": "Nombre de places",
+      "skills": "Compétences requises",
+      "skillsPlaceholder": "Premiers secours, logistique",
+      "eventIdOptional": "Événement (facultatif)",
+      "collectIdOptional": "Collecte (facultatif)",
+      "noEvent": "Aucun événement",
+      "loadingEvents": "Chargement des événements…",
+      "noCollect": "Aucune collecte",
+      "loadingCollects": "Chargement des collectes…",
+      "invalidDateOrder": "La date de fin doit être postérieure à la date de début.",
+      "saveError": "Impossible d’enregistrer la mission.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "detail": {
+      "defaultTitle": "Détail de la mission",
+      "description": "Informations de mission et inscriptions bénévoles.",
+      "status": "Statut",
+      "remainingSeats": "Places restantes",
+      "unlimited": "Non limité",
+      "place": "Lieu",
+      "placeToConfirm": "À confirmer",
+      "start": "Début",
+      "toPlan": "À planifier",
+      "finish": "Fin",
+      "skills": "Compétences",
+      "noSkills": "Aucune compétence spécifiée",
+      "signInsTitle": "Inscriptions ({count})",
+      "emptySignIns": "Aucune inscription pour cette mission.",
+      "columns": {
+        "volunteer": "Bénévole",
+        "appliedAt": "Date d’inscription",
+        "state": "État",
+        "validation": "Validation",
+        "action": "Action"
+      },
+      "signInStates": {
+        "canceled": "Annulée",
+        "active": "Active",
+        "validated": "Validée",
+        "pending": "En attente"
+      }
+    },
+    "confirm": {
+      "complete": "Marquer cette mission comme terminée ?",
+      "cancel": "Annuler cette mission ?",
+      "delete": "Supprimer cette mission en brouillon ?"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "unexpected": "L’opération a échoué.",
+      "detailLoadError": "Impossible de charger la mission et ses inscriptions.",
+      "eventsLoadError": "Impossible de charger la liste des événements.",
+      "collectsLoadError": "Impossible de charger la liste des collectes.",
+      "publishSuccess": "Mission publiée.",
+      "completeSuccess": "Mission terminée.",
+      "cancelSuccess": "Mission annulée.",
+      "deleteSuccess": "Mission supprimée.",
+      "createSuccess": "Mission créée en brouillon.",
+      "updateSuccess": "Mission mise à jour.",
+      "signInValidated": "Inscription validée.",
+      "signInValidationRemoved": "Validation de l’inscription retirée.",
+      "signInUpdateError": "Impossible de modifier l’inscription."
     }
   },
   "naturalDonations": {

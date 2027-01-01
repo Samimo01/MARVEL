@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { useMissions } from "@/features/missions/hooks/use-missions";
+import { useMissionFormOptions } from "@/features/missions/hooks/use-mission-form-options";
 import MissionTable from "@/features/missions/components/mission-table";
 import MissionDialog from "@/features/missions/components/mission-dialog";
 import MissionDetailDialog from "@/features/missions/components/mission-detail-dialog";
@@ -11,8 +13,20 @@ import type {
   MissionPayload,
   MissionSignIn,
 } from "@/features/missions/types";
+import { useTranslations } from "@/i18n";
 
 export default function MissionsPage() {
+  const t = useTranslations("missions");
+  const {
+    events,
+    eventsError,
+    eventsLoading,
+    reloadEvents,
+    collects,
+    collectsError,
+    collectsLoading,
+    reloadCollects,
+  } = useMissionFormOptions();
   const {
     rows,
     loading,
@@ -46,7 +60,9 @@ export default function MissionsPage() {
       showToast({
         type: "error",
         message:
-          caught instanceof Error ? caught.message : "L’opération a échoué.",
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.unexpected"),
       });
     }
   };
@@ -68,7 +84,7 @@ export default function MissionsPage() {
       setDetailError(
         caught instanceof Error
           ? caught.message
-          : "Impossible de charger la mission et ses inscriptions.",
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -81,10 +97,10 @@ export default function MissionsPage() {
   ) => {
     if (id) {
       await update(id, payload);
-      showToast({ type: "success", message: "Mission mise à jour." });
+      showToast({ type: "success", message: t("feedback.updateSuccess") });
     } else {
       await create(payload);
-      showToast({ type: "success", message: "Mission créée en brouillon." });
+      showToast({ type: "success", message: t("feedback.createSuccess") });
     }
   };
 
@@ -107,8 +123,8 @@ export default function MissionsPage() {
       showToast({
         type: "success",
         message: isValidated
-          ? "Inscription validée."
-          : "Validation de l’inscription retirée.",
+          ? t("feedback.signInValidated")
+          : t("feedback.signInValidationRemoved"),
       });
     } catch (caught) {
       showToast({
@@ -116,7 +132,7 @@ export default function MissionsPage() {
         message:
           caught instanceof Error
             ? caught.message
-            : "Impossible de modifier l’inscription.",
+            : t("feedback.signInUpdateError"),
       });
     } finally {
       setPendingUserId(null);
@@ -125,9 +141,13 @@ export default function MissionsPage() {
 
   return (
     <div>
+      <PageMeta
+        title={t("meta.title")}
+        description={t("meta.description")}
+      />
       <PageHeading
-        title="Missions"
-        description="Créez et gérez les missions, leurs transitions et les inscriptions bénévoles."
+        title={t("heading.title")}
+        description={t("heading.description")}
         action={
           <Button
             onClick={() => {
@@ -135,27 +155,45 @@ export default function MissionsPage() {
               setFormOpen(true);
             }}
           >
-            Nouvelle mission
+            {t("actions.create")}
           </Button>
         }
       />
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button type="button" onClick={() => void reload()}>Réessayer</button>
+          {error} <button type="button" onClick={() => void reload()}>{t("feedback.retry")}</button>
+        </p>
+      )}
+      {eventsError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {t("feedback.eventsLoadError")}: {eventsError}{" "}
+          <button type="button" onClick={() => void reloadEvents()}>
+            {t("feedback.retry")}
+          </button>
+        </p>
+      )}
+      {collectsError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {t("feedback.collectsLoadError")}: {collectsError}{" "}
+          <button type="button" onClick={() => void reloadCollects()}>
+            {t("feedback.retry")}
+          </button>
         </p>
       )}
       <MissionTable
         rows={rows}
         loading={loading}
-        onPublish={(id) => void run(() => publish(id), "Mission publiée.")}
+        onPublish={(id) =>
+          void run(() => publish(id), t("feedback.publishSuccess"))
+        }
         onComplete={(id) => {
-          if (window.confirm("Marquer cette mission comme terminée ?")) {
-            void run(() => complete(id), "Mission terminée.");
+          if (window.confirm(t("confirm.complete"))) {
+            void run(() => complete(id), t("feedback.completeSuccess"));
           }
         }}
         onCancel={(id) => {
-          if (window.confirm("Annuler cette mission ?")) {
-            void run(() => cancel(id), "Mission annulée.");
+          if (window.confirm(t("confirm.cancel"))) {
+            void run(() => cancel(id), t("feedback.cancelSuccess"));
           }
         }}
         onDetail={(id) => void openDetail(id)}
@@ -164,8 +202,8 @@ export default function MissionsPage() {
           setFormOpen(true);
         }}
         onDelete={(id) => {
-          if (window.confirm("Supprimer cette mission en brouillon ?")) {
-            void run(() => remove(id), "Mission supprimée.");
+          if (window.confirm(t("confirm.delete"))) {
+            void run(() => remove(id), t("feedback.deleteSuccess"));
           }
         }}
       />
@@ -173,6 +211,10 @@ export default function MissionsPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         mission={editingMission}
+        events={events}
+        eventsLoading={eventsLoading}
+        collects={collects}
+        collectsLoading={collectsLoading}
         onSave={saveMission}
       />
       <MissionDetailDialog

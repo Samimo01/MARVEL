@@ -329,6 +329,52 @@
       }
     }
   },
+  "collects": {
+    "meta": {
+      "title": "عمليات الجمع",
+      "description": "إدارة عمليات الجمع المجدولة واستلامها."
+    },
+    "heading": {
+      "title": "عمليات الجمع",
+      "description": "راجع عمليات الجمع المجدولة وأكد استلامها."
+    },
+    "table": {
+      "title": "عمليات الجمع المجدولة",
+      "place": "الموقع",
+      "plannedAt": "التاريخ المجدول",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد عمليات جمع لعرضها."
+    },
+    "statuses": {
+      "planned": "مجدولة",
+      "done": "مكتملة"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "confirm": "تأكيد عملية الجمع"
+    },
+    "confirm": {
+      "reception": "هل تريد تأكيد استلام هذه المجموعة؟"
+    },
+    "dialog": {
+      "title": "تعديل عملية الجمع",
+      "description": "عدّل التاريخ المجدول أو موقع الجمع.",
+      "plannedAt": "التاريخ المجدول",
+      "place": "الموقع",
+      "placePlaceholder": "موقع الجمع",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "confirmSuccess": "تم تأكيد عملية الجمع.",
+      "updateSuccess": "تم تحديث عملية الجمع."
+    }
+  },
   "financialDonations": {
     "meta": {
       "title": "التبرعات المالية",
@@ -397,6 +443,117 @@
       "campaignsLoadError": "تعذر تحميل قائمة الحملات",
       "receiptOpened": "تم فتح إيصال PDF في علامة تبويب جديدة.",
       "receiptError": "تعذر عرض الإيصال."
+    }
+  },
+  "missions": {
+    "meta": {
+      "title": "المهام",
+      "description": "إدارة المهام وتسجيلات المتطوعين."
+    },
+    "heading": {
+      "title": "المهام",
+      "description": "أنشئ المهام وأدرها وتابع حالاتها وتسجيلات المتطوعين."
+    },
+    "actions": {
+      "create": "مهمة جديدة",
+      "details": "التفاصيل / التسجيلات",
+      "edit": "تعديل",
+      "publish": "نشر",
+      "complete": "إنهاء",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "validateSignIn": "تحقق",
+      "removeValidation": "إزالة التحقق"
+    },
+    "statuses": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "completed": "مكتملة",
+      "canceled": "ملغاة"
+    },
+    "table": {
+      "title": "المهام",
+      "mission": "المهمة",
+      "placeToConfirm": "الموقع قيد التأكيد",
+      "start": "البداية",
+      "toPlan": "تحتاج إلى جدولة",
+      "seats": "الأماكن",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد مهام لعرضها."
+    },
+    "dialog": {
+      "createTitle": "إنشاء مهمة",
+      "editTitle": "تعديل المهمة",
+      "description": "تُنشأ المهام الجديدة كمسودات.",
+      "title": "العنوان",
+      "start": "البداية",
+      "finish": "النهاية",
+      "seats": "عدد الأماكن",
+      "skills": "المهارات المطلوبة",
+      "skillsPlaceholder": "الإسعافات الأولية، اللوجستيات",
+      "eventIdOptional": "الفعالية (اختياري)",
+      "collectIdOptional": "عملية الجمع (اختياري)",
+      "noEvent": "لا توجد فعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "noCollect": "لا توجد عملية جمع",
+      "loadingCollects": "جارٍ تحميل عمليات الجمع…",
+      "invalidDateOrder": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية.",
+      "saveError": "تعذر حفظ المهمة.",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…"
+    },
+    "detail": {
+      "defaultTitle": "تفاصيل المهمة",
+      "description": "معلومات المهمة وتسجيلات المتطوعين.",
+      "status": "الحالة",
+      "remainingSeats": "الأماكن المتبقية",
+      "unlimited": "غير محدود",
+      "place": "الموقع",
+      "placeToConfirm": "قيد التأكيد",
+      "start": "البداية",
+      "toPlan": "تحتاج إلى جدولة",
+      "finish": "النهاية",
+      "skills": "المهارات",
+      "noSkills": "لم تُحدد مهارات",
+      "signInsTitle": "التسجيلات ({count})",
+      "emptySignIns": "لا توجد تسجيلات لهذه المهمة.",
+      "columns": {
+        "volunteer": "المتطوع",
+        "appliedAt": "تاريخ التسجيل",
+        "state": "الحالة",
+        "validation": "التحقق",
+        "action": "الإجراء"
+      },
+      "signInStates": {
+        "canceled": "ملغى",
+        "active": "نشط",
+        "validated": "تم التحقق",
+        "pending": "قيد الانتظار"
+      }
+    },
+    "confirm": {
+      "complete": "هل تريد وضع علامة مكتملة على المهمة؟",
+      "cancel": "هل تريد إلغاء هذه المهمة؟",
+      "delete": "هل تريد حذف هذه المهمة المسودة؟"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "فشلت العملية.",
+      "detailLoadError": "تعذر تحميل المهمة وتسجيلات المتطوعين.",
+      "eventsLoadError": "تعذر تحميل قائمة الفعاليات.",
+      "collectsLoadError": "تعذر تحميل قائمة عمليات الجمع.",
+      "publishSuccess": "تم نشر المهمة.",
+      "completeSuccess": "اكتملت المهمة.",
+      "cancelSuccess": "تم إلغاء المهمة.",
+      "deleteSuccess": "تم حذف المهمة.",
+      "createSuccess": "تم إنشاء المهمة كمسودة.",
+      "updateSuccess": "تم تحديث المهمة.",
+      "signInValidated": "تم التحقق من التسجيل.",
+      "signInValidationRemoved": "تمت إزالة التحقق من التسجيل.",
+      "signInUpdateError": "تعذر تحديث التسجيل."
     }
   },
   "naturalDonations": {

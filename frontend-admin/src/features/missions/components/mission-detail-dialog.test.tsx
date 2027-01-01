@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import MissionDetailDialog from "@/features/missions/components/mission-detail-dialog";
+import i18n from "@/i18n/config";
 
 describe("MissionDetailDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("shows loading and error states", () => {
     const { rerender } = render(
       <MissionDetailDialog

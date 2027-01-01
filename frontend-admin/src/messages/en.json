@@ -329,6 +329,52 @@
       }
     }
   },
+  "collects": {
+    "meta": {
+      "title": "Collections",
+      "description": "Manage scheduled collections and their receipt."
+    },
+    "heading": {
+      "title": "Collections",
+      "description": "Review scheduled collections and confirm their receipt."
+    },
+    "table": {
+      "title": "Scheduled collections",
+      "place": "Location",
+      "plannedAt": "Scheduled date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No collections to display."
+    },
+    "statuses": {
+      "planned": "Planned",
+      "done": "Completed"
+    },
+    "actions": {
+      "edit": "Edit",
+      "confirm": "Confirm collection"
+    },
+    "confirm": {
+      "reception": "Confirm receipt of this collection?"
+    },
+    "dialog": {
+      "title": "Edit collection",
+      "description": "Update the scheduled date or collection location.",
+      "plannedAt": "Scheduled date",
+      "place": "Location",
+      "placePlaceholder": "Collection location",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "confirmSuccess": "Collection confirmed.",
+      "updateSuccess": "Collection updated."
+    }
+  },
   "financialDonations": {
     "meta": {
       "title": "Financial donations",
@@ -397,6 +443,117 @@
       "campaignsLoadError": "Unable to load the campaign list",
       "receiptOpened": "PDF receipt opened in a new tab.",
       "receiptError": "Unable to display the receipt."
+    }
+  },
+  "missions": {
+    "meta": {
+      "title": "Missions",
+      "description": "Manage missions and volunteer registrations."
+    },
+    "heading": {
+      "title": "Missions",
+      "description": "Create and manage missions, their status transitions, and volunteer registrations."
+    },
+    "actions": {
+      "create": "New mission",
+      "details": "Details / registrations",
+      "edit": "Edit",
+      "publish": "Publish",
+      "complete": "Complete",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "validateSignIn": "Validate",
+      "removeValidation": "Remove validation"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published",
+      "completed": "Completed",
+      "canceled": "Canceled"
+    },
+    "table": {
+      "title": "Missions",
+      "mission": "Mission",
+      "placeToConfirm": "Location to be confirmed",
+      "start": "Start",
+      "toPlan": "To be scheduled",
+      "seats": "Seats",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No missions to display."
+    },
+    "dialog": {
+      "createTitle": "Create mission",
+      "editTitle": "Edit mission",
+      "description": "New missions are created as drafts.",
+      "title": "Title",
+      "start": "Start",
+      "finish": "End",
+      "seats": "Number of seats",
+      "skills": "Required skills",
+      "skillsPlaceholder": "First aid, logistics",
+      "eventIdOptional": "Event (optional)",
+      "collectIdOptional": "Collection (optional)",
+      "noEvent": "No event",
+      "loadingEvents": "Loading events…",
+      "noCollect": "No collection",
+      "loadingCollects": "Loading collections…",
+      "invalidDateOrder": "The end date must be after the start date.",
+      "saveError": "Unable to save the mission.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "detail": {
+      "defaultTitle": "Mission details",
+      "description": "Mission information and volunteer registrations.",
+      "status": "Status",
+      "remainingSeats": "Seats remaining",
+      "unlimited": "Unlimited",
+      "place": "Location",
+      "placeToConfirm": "To be confirmed",
+      "start": "Start",
+      "toPlan": "To be scheduled",
+      "finish": "End",
+      "skills": "Skills",
+      "noSkills": "No skills specified",
+      "signInsTitle": "Registrations ({count})",
+      "emptySignIns": "No registrations for this mission.",
+      "columns": {
+        "volunteer": "Volunteer",
+        "appliedAt": "Registration date",
+        "state": "State",
+        "validation": "Validation",
+        "action": "Action"
+      },
+      "signInStates": {
+        "canceled": "Canceled",
+        "active": "Active",
+        "validated": "Validated",
+        "pending": "Pending"
+      }
+    },
+    "confirm": {
+      "complete": "Mark this mission as completed?",
+      "cancel": "Cancel this mission?",
+      "delete": "Delete this draft mission?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "The operation failed.",
+      "detailLoadError": "Unable to load the mission and its registrations.",
+      "eventsLoadError": "Unable to load the event list.",
+      "collectsLoadError": "Unable to load the collection list.",
+      "publishSuccess": "Mission published.",
+      "completeSuccess": "Mission completed.",
+      "cancelSuccess": "Mission canceled.",
+      "deleteSuccess": "Mission deleted.",
+      "createSuccess": "Draft mission created.",
+      "updateSuccess": "Mission updated.",
+      "signInValidated": "Registration validated.",
+      "signInValidationRemoved": "Registration validation removed.",
+      "signInUpdateError": "Unable to update the registration."
     }
   },
   "naturalDonations": {

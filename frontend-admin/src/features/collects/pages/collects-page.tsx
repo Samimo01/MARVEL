@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
 import { useCollects } from "@/features/collects/hooks/use-collects";
 import CollectTable from "@/features/collects/components/collect-table";
@@ -13,8 +14,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { Collect } from "@/features/collects/types";
+import { useTranslations } from "@/i18n";
 
 export default function CollectsPage() {
+  const t = useTranslations("collects");
   const { rows, loading, error, confirm, reload, updateCollect } = useCollects();
   const { showToast } = useToast();
   const [editing, setEditing] = useState<(Collect & { canConfirm: boolean }) | null>(null);
@@ -23,17 +26,17 @@ export default function CollectsPage() {
   const [saving, setSaving] = useState(false);
 
   const handle = async (id: string) => {
-    if (!window.confirm("Confirmer la réception de cette collecte ?")) {
+    if (!window.confirm(t("confirm.reception"))) {
       return;
     }
 
     try {
       await confirm(id);
-      showToast({ type: "success", message: "Collecte confirmée." });
+      showToast({ type: "success", message: t("feedback.confirmSuccess") });
     } catch (e) {
       showToast({
         type: "error",
-        message: e instanceof Error ? e.message : "Erreur.",
+        message: e instanceof Error ? e.message : t("feedback.unexpected"),
       });
     }
   };
@@ -58,12 +61,15 @@ export default function CollectsPage() {
         place: place.trim(),
       });
       setEditing(null);
-      showToast({ type: "success", message: "Collecte mise à jour." });
+      showToast({ type: "success", message: t("feedback.updateSuccess") });
 
     } catch (caught) {
       showToast({
         type: "error",
-        message: caught instanceof Error ? caught.message : "Erreur.",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.unexpected"),
       });
     } finally {
       setSaving(false);
@@ -72,14 +78,18 @@ export default function CollectsPage() {
 
   return (
     <div>
+      <PageMeta
+        title={t("meta.title")}
+        description={t("meta.description")}
+      />
       <PageHeading
-        title="Collectes"
-        description="Consultez les collectes planifiées et confirmez leur réception."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>Réessayer</button>
+          {error} <button onClick={reload}>{t("feedback.retry")}</button>
         </p>
       )}
 
@@ -92,33 +102,41 @@ export default function CollectsPage() {
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Modifier la collecte</DialogTitle>
+            <DialogTitle>{t("dialog.title")}</DialogTitle>
             <DialogDescription>
-              Modifiez la date prévue ou le lieu de collecte.
+              {t("dialog.description")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3">
-            <Input
+            <label className="block text-sm font-medium">
+              {t("dialog.plannedAt")}
+              <Input
+                className="mt-1.5"
               type="datetime-local"
               value={plannedAt}
               onChange={(event) => setPlannedAt(event.target.value)}
-            />
-            <Input
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              {t("dialog.place")}
+              <Input
+                className="mt-1.5"
               value={place}
               onChange={(event) => setPlace(event.target.value)}
-              placeholder="Lieu de collecte"
-            />
+              placeholder={t("dialog.placePlaceholder")}
+              />
+            </label>
 
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditing(null)}>
-                Annuler
+                {t("dialog.cancel")}
               </Button>
               <Button
                 disabled={saving || !plannedAt || !place.trim()}
                 onClick={() => void saveEdit()}
               >
-                Enregistrer
+                {saving ? t("dialog.saving") : t("dialog.save")}
               </Button>
             </div>
           </div>
