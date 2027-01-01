@@ -13,7 +13,14 @@ vi.mock("@/features/dashboard/hooks/use-dashboard", () => ({
 }));
 
 vi.mock("@/features/dashboard/components/donation-chart", () => ({
-  default: () => <div>Graphiques du tableau de bord</div>,
+  default: ({ natural }: { natural: { category: string }[] }) => (
+    <div>
+      Graphiques du tableau de bord
+      {natural.map((item) => (
+        <span key={item.category}>{item.category}</span>
+      ))}
+    </div>
+  ),
 }));
 
 const dashboard = {
@@ -126,5 +133,23 @@ describe("DashboardPage", () => {
     renderPage();
 
     expect(screen.getByText("Aucune activité récente.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["en", "Food"],
+    ["fr", "Nourriture"],
+    ["ar", "طعام"],
+  ])("translates raw donation categories in %s", async (locale, expected) => {
+    await i18n.changeLanguage(locale);
+    mocks.useDashboard.mockReturnValue({
+      data: dashboard,
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(screen.getByText(expected)).toBeInTheDocument();
   });
 });

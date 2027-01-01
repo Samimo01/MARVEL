@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import NaturalDonationsPage from "@/features/natural-donations/pages/natural-donations-page";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useNaturalDonations: vi.fn(),
@@ -49,8 +50,9 @@ describe("NaturalDonationsPage", () => {
     );
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useNaturalDonations.mockReturnValue({
       rows: [donation],
       loading: false,
@@ -142,5 +144,17 @@ describe("NaturalDonationsPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Service indisponible.");
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(mocks.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["en", "In-kind donations"],
+    ["fr", "Dons en nature"],
+    ["ar", "التبرعات العينية"],
+  ])("translates the page heading in %s", async (locale, expected) => {
+    await i18n.changeLanguage(locale);
+
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: expected })).toBeInTheDocument();
   });
 });

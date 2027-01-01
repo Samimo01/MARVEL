@@ -9,7 +9,10 @@
     "filter": "Filtrer",
     "seeAll": "Tout voir",
     "confirm": "Confirmer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "unexpectedError": "Une erreur est survenue.",
+    "rowActions": "Actions de la ligne",
+    "moreActions": "Autres actions"
   },
   "sidebar": {
     "groups": {
@@ -175,6 +178,99 @@
       "retry": "Réessayer",
       "forbidden": "Ce tableau de bord est réservé aux administrateurs.",
       "loadError": "Impossible de charger le tableau de bord."
+    }
+  },
+  "naturalDonations": {
+    "meta": {
+      "title": "Dons en nature",
+      "description": "Gestion des déclarations et de la réception des dons en nature."
+    },
+    "heading": {
+      "title": "Dons en nature",
+      "description": "Validez les déclarations, organisez leur réception et suivez les entrées en stock."
+    },
+    "table": {
+      "title": "Déclarations de dons en nature",
+      "description": "Validez les dons et suivez leur réception.",
+      "reference": "Référence",
+      "recoveryMode": "Mode de réception",
+      "address": "Adresse",
+      "date": "Date",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune déclaration de don en nature."
+    },
+    "actions": {
+      "details": "Détail",
+      "validate": "Valider",
+      "reject": "Refuser",
+      "stockIn": "Entrée en stock",
+      "plan": "Planifier"
+    },
+    "statuses": {
+      "declared": "Déclaré",
+      "collectionPlanned": "Collecte planifiée",
+      "validated": "Validé",
+      "refused": "Refusé",
+      "inStock": "En stock"
+    },
+    "recoveryModes": {
+      "deposit": "Dépôt",
+      "collect": "Collecte",
+      "dropOff": "Dépôt"
+    },
+    "states": {
+      "new": "Neuf",
+      "veryGood": "Très bon état",
+      "good": "Bon état",
+      "fair": "État correct",
+      "damaged": "Endommagé",
+      "unusable": "Inutilisable"
+    },
+    "detail": {
+      "title": "Détail du don en nature",
+      "description": "Articles déclarés, réception et planification de collecte.",
+      "status": "Statut",
+      "recoveryMode": "Mode",
+      "address": "Adresse",
+      "planCollection": "Planifier la collecte",
+      "collectionAddress": "Adresse de collecte",
+      "items": "Articles",
+      "item": "Article",
+      "declaredQuantity": "Quantité déclarée",
+      "receivedQuantity": "Quantité reçue",
+      "receivedState": "État reçu",
+      "selectState": "Sélectionner un état",
+      "compliant": "Conforme",
+      "noncomplianceReason": "Motif de non-conformité",
+      "saveReception": "Enregistrer la réception"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "unexpected": "Une erreur est survenue.",
+      "detailLoadError": "Impossible de charger le détail du don.",
+      "operationFailed": "L’opération a échoué.",
+      "rejectPrompt": "Motif du refus (5 caractères minimum) :",
+      "confirmStockIn": "Confirmer l'entrée en stock des articles conformes ?",
+      "validateSuccess": "Don en nature validé.",
+      "rejectSuccess": "Don en nature refusé.",
+      "stockInSuccess": "Articles ajoutés au stock.",
+      "collectionPlanned": "Collecte planifiée.",
+      "receptionSaved": "Réception enregistrée."
+    },
+    "categoryNames": {
+      "food": "Nourriture",
+      "blankets": "Couvertures",
+      "schoolSupplies": "Fournitures scolaires",
+      "oil": "Huile",
+      "toys": "Jouets",
+      "medicine": "Médicaments",
+      "furniture": "Meubles",
+      "hygieneProducts": "Produits d’hygiène",
+      "rice": "Riz",
+      "clothing": "Vêtements",
+      "clothingAndShoes": "Vêtements et chaussures"
     }
   },
   "notFound": {

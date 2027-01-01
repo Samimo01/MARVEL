@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
 import { useNaturalDonations } from "@/features/natural-donations/hooks/use-natural-donations";
 import NaturalDonationTable from "@/features/natural-donations/components/natural-donation-table";
 import NaturalDonationDialog from "@/features/natural-donations/components/natural-donation-dialog";
 import type { NaturalDonationDetail } from "@/features/natural-donations/types";
+import { useTranslations } from "@/i18n";
 
 export default function NaturalDonationsPage() {
+  const t = useTranslations("naturalDonations");
   const { rows, loading, error, validate, reject, stockIn, reload, getDetail, planCollection, updateReception } =
     useNaturalDonations();
 
@@ -23,7 +26,7 @@ export default function NaturalDonationsPage() {
     } catch (e) {
       showToast({
         type: "error",
-        message: e instanceof Error ? e.message : "Erreur.",
+        message: e instanceof Error ? e.message : t("feedback.unexpected"),
       });
     }
   };
@@ -36,7 +39,11 @@ export default function NaturalDonationsPage() {
     try {
       setDetail(await getDetail(id));
     } catch (caught) {
-      setDialogError(caught instanceof Error ? caught.message : "Impossible de charger le détail.");
+      setDialogError(
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
+      );
     } finally {
       setDialogLoading(false);
     }
@@ -49,34 +56,32 @@ export default function NaturalDonationsPage() {
 
   return (
     <div>
+      <PageMeta title={t("meta.title")} description={t("meta.description")} />
       <PageHeading
-        title="Dons en nature"
-        description="Validez les déclarations, organisez leur réception et suivez les entrées en stock."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>Réessayer</button>
+          {error} <button onClick={reload}>{t("feedback.retry")}</button>
         </p>
       )}
 
       <NaturalDonationTable
         rows={rows}
         loading={loading}
-        onValidate={(id) => void run(() => validate(id), "Don en nature validé.")}
+        onValidate={(id) =>
+          void run(() => validate(id), t("feedback.validateSuccess"))
+        }
         onReject={(id) => {
-          const reason = window.prompt(
-            "Motif du refus (5 caractères minimum) :",
-          );
-          if (reason) void run(() => reject(id, reason), "Don en nature refusé.");
+          const reason = window.prompt(t("feedback.rejectPrompt"));
+          if (reason)
+            void run(() => reject(id, reason), t("feedback.rejectSuccess"));
         }}
         onStockIn={(id) => {
-          if (
-            window.confirm(
-              "Confirmer l'entrée en stock des articles conformes ?",
-            )
-          )
-            void run(() => stockIn(id), "Articles ajoutés au stock.");
+          if (window.confirm(t("feedback.confirmStockIn")))
+            void run(() => stockIn(id), t("feedback.stockInSuccess"));
         }}
         onDetail={(id) => void openDetail(id)}
         onPlan={(row) => void openDetail(row.id_don_n)}

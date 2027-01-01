@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { XIcon } from "@/icons";
+import { useTranslations } from "@/i18n";
 import { cn } from "@/utils";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as React from "react";
@@ -46,6 +47,7 @@ function DialogContent({
   showCloseButton?: boolean;
   fullScreen?: boolean;
 }) {
+  const t = useTranslations("common");
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -75,7 +77,7 @@ function DialogContent({
                 size={fullScreen ? "icon-lg" : "icon-sm"}
               >
                 <XIcon className={fullScreen ? "size-6" : undefined} />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{t("close")}</span>
               </Button>
             }
           />
@@ -103,6 +105,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations("common");
   return (
     <div
       data-slot="dialog-footer"
@@ -115,7 +118,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close
-          render={<Button variant="outline">Close</Button>}
+          render={<Button variant="outline">{t("close")}</Button>}
         />
       )}
     </div>

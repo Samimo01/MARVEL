@@ -6,6 +6,7 @@ import {
 import { PageMeta } from "@/components/shared/page-meta";
 // import { useSession } from "@/app/auth/session-context";
 import { useDashboard } from "@/features/dashboard/hooks/use-dashboard";
+import { translateCategoryName } from "@/features/natural-donations/categories";
 import DonationChart from "@/features/dashboard/components/donation-chart";
 import StatCard from "@/features/dashboard/components/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,7 @@ function formatActivityStatus(
 export default function DashboardPage() {
   const { data, loading, error, reload } = useDashboard();
   const t = useTranslations("dashboard");
+  const tCategories = useTranslations("naturalDonations");
   const locale = useLocale();
   // const { user } = useSession();
   const financial = data?.financial_donations;
@@ -54,7 +56,7 @@ export default function DashboardPage() {
   }));
 
   const naturalBreakdown = (natural?.by_category ?? []).map((item) => ({
-    category: item.name,
+    category: translateCategoryName(item.name, tCategories),
     quantity: Number(item.quantity),
   }));
 
@@ -63,7 +65,8 @@ export default function DashboardPage() {
     label: t(`activity.types.${activityTypeKeys[item.entity_type]}`),
     detail: item.subtitle ?? "—",
     date: new Date(item.occurred_at).toLocaleString(locale),
-    status: formatActivityStatus(item.status, t),
+    status: item.status,
+    statusLabel: formatActivityStatus(item.status, t),
   }));
 
   const stats = [
@@ -173,7 +176,12 @@ export default function DashboardPage() {
               {
                 key: "status",
                 label: t("activity.columns.status"),
-                render: (row) => <StatusPill value={String(row.status)} />,
+                render: (row) => (
+                  <StatusPill
+                    value={String(row.statusLabel)}
+                    colorValue={String(row.status)}
+                  />
+                ),
               },
             ]}
           />

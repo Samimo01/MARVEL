@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { HorizontalDotsIcon } from "@/icons";
+import { useTranslations } from "@/i18n";
 import { cn } from "@/utils";
 
 export type TableActionVariant =
@@ -76,6 +77,7 @@ function TableActionButton({ action }: { action: TableAction }) {
 }
 
 export function TableActions({ actions }: { actions: TableAction[] }) {
+  const t = useTranslations("common");
   if (actions.length === 0) return null;
 
   const visibleActions = actions.slice(0, VISIBLE_ACTION_LIMIT);
@@ -84,7 +86,7 @@ export function TableActions({ actions }: { actions: TableAction[] }) {
   return (
     <div
       role="group"
-      aria-label="Actions de la ligne"
+      aria-label={t("rowActions")}
       className="flex min-w-max flex-wrap items-center gap-1"
     >
       {visibleActions.map((action) => (
@@ -98,8 +100,8 @@ export function TableActions({ actions }: { actions: TableAction[] }) {
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Autres actions"
-                title="Autres actions"
+                aria-label={t("moreActions")}
+                title={t("moreActions")}
                 className="size-8 rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
               />
             }

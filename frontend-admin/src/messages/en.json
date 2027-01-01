@@ -9,7 +9,10 @@
     "filter": "Filter",
     "seeAll": "See all",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "unexpectedError": "An unexpected error occurred.",
+    "rowActions": "Row actions",
+    "moreActions": "More actions"
   },
   "sidebar": {
     "groups": {
@@ -175,6 +178,99 @@
       "retry": "Retry",
       "forbidden": "This dashboard is reserved for administrators.",
       "loadError": "Unable to load the dashboard."
+    }
+  },
+  "naturalDonations": {
+    "meta": {
+      "title": "In-kind donations",
+      "description": "Manage in-kind donation declarations and reception."
+    },
+    "heading": {
+      "title": "In-kind donations",
+      "description": "Review declarations, organize reception, and track stock intake."
+    },
+    "table": {
+      "title": "In-kind donation declarations",
+      "description": "Review donations and track their reception.",
+      "reference": "Reference",
+      "recoveryMode": "Recovery mode",
+      "address": "Address",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No in-kind donation declarations."
+    },
+    "actions": {
+      "details": "Details",
+      "validate": "Validate",
+      "reject": "Reject",
+      "stockIn": "Add to stock",
+      "plan": "Schedule"
+    },
+    "statuses": {
+      "declared": "Declared",
+      "collectionPlanned": "Collection scheduled",
+      "validated": "Validated",
+      "refused": "Rejected",
+      "inStock": "In stock"
+    },
+    "recoveryModes": {
+      "deposit": "Drop-off",
+      "collect": "Collection",
+      "dropOff": "Drop-off"
+    },
+    "states": {
+      "new": "New",
+      "veryGood": "Very good",
+      "good": "Good",
+      "fair": "Fair",
+      "damaged": "Damaged",
+      "unusable": "Unusable"
+    },
+    "detail": {
+      "title": "In-kind donation details",
+      "description": "Declared items, reception, and collection scheduling.",
+      "status": "Status",
+      "recoveryMode": "Mode",
+      "address": "Address",
+      "planCollection": "Schedule collection",
+      "collectionAddress": "Collection address",
+      "items": "Items",
+      "item": "Item",
+      "declaredQuantity": "Declared quantity",
+      "receivedQuantity": "Received quantity",
+      "receivedState": "Received condition",
+      "selectState": "Select a condition",
+      "compliant": "Compliant",
+      "noncomplianceReason": "Reason for non-compliance",
+      "saveReception": "Save reception"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "detailLoadError": "Unable to load donation details.",
+      "operationFailed": "The operation failed.",
+      "rejectPrompt": "Reason for rejection (at least 5 characters):",
+      "confirmStockIn": "Confirm adding compliant items to stock?",
+      "validateSuccess": "In-kind donation validated.",
+      "rejectSuccess": "In-kind donation rejected.",
+      "stockInSuccess": "Items added to stock.",
+      "collectionPlanned": "Collection scheduled.",
+      "receptionSaved": "Reception recorded."
+    },
+    "categoryNames": {
+      "food": "Food",
+      "blankets": "Blankets",
+      "schoolSupplies": "School supplies",
+      "oil": "Oil",
+      "toys": "Toys",
+      "medicine": "Medicine",
+      "furniture": "Furniture",
+      "hygieneProducts": "Hygiene products",
+      "rice": "Rice",
+      "clothing": "Clothing",
+      "clothingAndShoes": "Clothing and shoes"
     }
   },
   "notFound": {

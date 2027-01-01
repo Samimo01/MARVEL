@@ -9,7 +9,10 @@
     "filter": "تصفية",
     "seeAll": "عرض الكل",
     "confirm": "تأكيد",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "unexpectedError": "حدث خطأ غير متوقع.",
+    "rowActions": "إجراءات الصف",
+    "moreActions": "إجراءات أخرى"
   },
   "sidebar": {
     "groups": {
@@ -175,6 +178,99 @@
       "retry": "إعادة المحاولة",
       "forbidden": "لوحة التحكم هذه مخصصة للمسؤولين.",
       "loadError": "تعذر تحميل لوحة التحكم."
+    }
+  },
+  "naturalDonations": {
+    "meta": {
+      "title": "التبرعات العينية",
+      "description": "إدارة التصريحات عن التبرعات العينية واستلامها."
+    },
+    "heading": {
+      "title": "التبرعات العينية",
+      "description": "راجع التصريحات ونظّم الاستلام وتابع إدخال العناصر إلى المخزون."
+    },
+    "table": {
+      "title": "تصريحات التبرعات العينية",
+      "description": "راجع التبرعات وتابع استلامها.",
+      "reference": "المرجع",
+      "recoveryMode": "طريقة الاستلام",
+      "address": "العنوان",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد تصريحات تبرع عيني."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "validate": "تحقق",
+      "reject": "رفض",
+      "stockIn": "إضافة إلى المخزون",
+      "plan": "جدولة"
+    },
+    "statuses": {
+      "declared": "مصرح به",
+      "collectionPlanned": "تمت جدولة الجمع",
+      "validated": "تم التحقق",
+      "refused": "مرفوض",
+      "inStock": "في المخزون"
+    },
+    "recoveryModes": {
+      "deposit": "إيداع",
+      "collect": "جمع",
+      "dropOff": "تسليم"
+    },
+    "states": {
+      "new": "جديد",
+      "veryGood": "جيد جداً",
+      "good": "جيد",
+      "fair": "مقبول",
+      "damaged": "متضرر",
+      "unusable": "غير قابل للاستعمال"
+    },
+    "detail": {
+      "title": "تفاصيل التبرع العيني",
+      "description": "العناصر المصرح بها والاستلام وجدولة الجمع.",
+      "status": "الحالة",
+      "recoveryMode": "الطريقة",
+      "address": "العنوان",
+      "planCollection": "جدولة الجمع",
+      "collectionAddress": "عنوان الجمع",
+      "items": "العناصر",
+      "item": "عنصر",
+      "declaredQuantity": "الكمية المصرح بها",
+      "receivedQuantity": "الكمية المستلمة",
+      "receivedState": "حالة العنصر عند الاستلام",
+      "selectState": "اختر الحالة",
+      "compliant": "مطابق",
+      "noncomplianceReason": "سبب عدم المطابقة",
+      "saveReception": "حفظ الاستلام"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "detailLoadError": "تعذر تحميل تفاصيل التبرع.",
+      "operationFailed": "تعذر إتمام العملية.",
+      "rejectPrompt": "سبب الرفض (خمسة أحرف على الأقل):",
+      "confirmStockIn": "هل تريد تأكيد إضافة العناصر المطابقة إلى المخزون؟",
+      "validateSuccess": "تم التحقق من التبرع العيني.",
+      "rejectSuccess": "تم رفض التبرع العيني.",
+      "stockInSuccess": "تمت إضافة العناصر إلى المخزون.",
+      "collectionPlanned": "تمت جدولة الجمع.",
+      "receptionSaved": "تم تسجيل الاستلام."
+    },
+    "categoryNames": {
+      "food": "طعام",
+      "blankets": "أغطية",
+      "schoolSupplies": "لوازم مدرسية",
+      "oil": "زيت",
+      "toys": "ألعاب",
+      "medicine": "أدوية",
+      "furniture": "أثاث",
+      "hygieneProducts": "منتجات النظافة",
+      "rice": "أرز",
+      "clothing": "ملابس",
+      "clothingAndShoes": "ملابس وأحذية"
     }
   },
   "notFound": {

@@ -170,8 +170,14 @@ export function ActionButton({
     </Button>
   );
 }
-export function StatusPill({ value }: { value: string }) {
-  const normalized = value.toLowerCase();
+export function StatusPill({
+  value,
+  colorValue = value,
+}: {
+  value: string;
+  colorValue?: string;
+}) {
+  const normalized = colorValue.toLowerCase();
   const color = [
     "active",
     "published",
@@ -192,9 +198,9 @@ export function StatusPill({ value }: { value: string }) {
           (part) => normalized.includes(part),
         )
       ? "warning"
-      : ["rejected", "cancelled", "failed", "closed", "inactive"].some((part) =>
-            normalized.includes(part),
-          )
+      : ["rejected", "refus", "cancelled", "failed", "closed", "inactive"].some(
+          (part) => normalized.includes(part),
+        )
         ? "error"
         : "light";
   return (
