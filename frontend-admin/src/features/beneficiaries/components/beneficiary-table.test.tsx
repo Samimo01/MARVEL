@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import BeneficiaryTable from "@/features/beneficiaries/components/beneficiary-table";
+import i18n from "@/i18n/config";
 
 function beneficiary(status: "activated" | "Suspended" | "Closed") {
   return {
@@ -37,6 +38,10 @@ function beneficiary(status: "activated" | "Suspended" | "Closed") {
 }
 
 describe("BeneficiaryTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("offers suspend and close actions for an active managed beneficiary", () => {
     const callbacks = {
       onDetail: vi.fn(),
@@ -45,7 +50,14 @@ describe("BeneficiaryTable", () => {
       onClose: vi.fn(),
     };
     const row = beneficiary("activated");
-    render(<BeneficiaryTable rows={[row]} loading={false} canManage {...callbacks} />);
+    render(
+      <BeneficiaryTable
+        rows={[row]}
+        loading={false}
+        canManage
+        {...callbacks}
+      />,
+    );
 
     expect(screen.getByText("Ada Admin")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Suspendre" }));
@@ -88,6 +100,8 @@ describe("BeneficiaryTable", () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Suspendre" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Suspendre" }),
+    ).not.toBeInTheDocument();
   });
 });

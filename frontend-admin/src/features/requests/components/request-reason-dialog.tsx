@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/shared/toast-provider";
+import { useTranslations } from "@/i18n";
 
 export default function RequestReasonDialog({
   open,
@@ -26,6 +27,7 @@ export default function RequestReasonDialog({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const { showToast } = useToast();
+  const t = useTranslations("requests");
 
   useEffect(() => {
     if (open) {
@@ -36,7 +38,7 @@ export default function RequestReasonDialog({
 
   const submit = async () => {
     if (!reason.trim()) {
-      setError("Le motif est obligatoire.");
+      setError(t("reasonDialog.reasonRequired"));
       return;
     }
     setError("");
@@ -45,8 +47,8 @@ export default function RequestReasonDialog({
       showToast({
         type: "success",
         message: isRejection
-          ? "Demande refusée."
-          : "Complément demandé.",
+          ? t("feedback.rejectSuccess")
+          : t("feedback.complementSuccess"),
       });
       onOpenChange(false);
     } catch (caught) {
@@ -55,7 +57,7 @@ export default function RequestReasonDialog({
         message:
           caught instanceof Error
             ? caught.message
-            : "La demande n'a pas pu être traitée. Consultez le message affiché sur la page.",
+            : t("feedback.reasonSubmitError"),
       });
     }
   };
@@ -66,29 +68,37 @@ export default function RequestReasonDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isRejection ? "Refuser la demande" : "Demander un complément"}
+            {isRejection
+              ? t("reasonDialog.rejectTitle")
+              : t("reasonDialog.complementTitle")}
           </DialogTitle>
-          <DialogDescription>
-            Indiquez le motif qui sera communiqué au demandeur.
-          </DialogDescription>
+          <DialogDescription>{t("reasonDialog.description")}</DialogDescription>
         </DialogHeader>
         <Textarea
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder="Motif obligatoire"
-          aria-label="Motif"
+          placeholder={t("reasonDialog.reasonPlaceholder")}
+          aria-label={t("reasonDialog.reasonLabel")}
         />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("reasonDialog.cancel")}
           </Button>
           <Button
             variant={isRejection ? "destructive" : "default"}
             disabled={pending || !reason.trim()}
             onClick={() => void submit()}
           >
-            {pending ? "Traitement…" : isRejection ? "Refuser" : "Envoyer"}
+            {pending
+              ? t("reasonDialog.pending")
+              : isRejection
+                ? t("actions.reject")
+                : t("reasonDialog.send")}
           </Button>
         </div>
       </DialogContent>

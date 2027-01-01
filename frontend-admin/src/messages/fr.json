@@ -556,6 +556,202 @@
       "signInUpdateError": "Impossible de modifier l’inscription."
     }
   },
+  "requests": {
+    "heading": {
+      "title": "Demandes à traiter",
+      "description": "Examinez les demandes d'aide et de bénévolat."
+    },
+    "types": {
+      "help": "Aide",
+      "individual": "Aide individuelle",
+      "association": "Aide association",
+      "collective": "Collectif",
+      "volunteer": "Bénévolat"
+    },
+    "statuses": {
+      "submitted": "Soumise",
+      "inProgress": "En cours",
+      "incomplete": "Complément demandé",
+      "accepted": "Acceptée",
+      "refused": "Refusée"
+    },
+    "filters": {
+      "type": "Filtrer par type de demande",
+      "allTypes": "Tous les types",
+      "status": "Filtrer par statut",
+      "allStatuses": "Tous les statuts",
+      "dateFrom": "Date de début",
+      "dateTo": "Date de fin"
+    },
+    "table": {
+      "title": "Demandes",
+      "description": "Demandes d'aide et de bénévolat accessibles au personnel de collecte.",
+      "reference": "Référence",
+      "type": "Type",
+      "requester": "Demandeur",
+      "submittedAt": "Soumise le",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune demande ne correspond aux filtres."
+    },
+    "actions": {
+      "details": "Détail",
+      "review": "Prendre en charge",
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "requestComplement": "Demander un complément"
+    },
+    "detail": {
+      "title": "Détail de la demande",
+      "description": "Informations de la demande et justificatifs associés.",
+      "type": "Type",
+      "status": "Statut",
+      "requester": "Demandeur",
+      "submittedAt": "Soumise le",
+      "repliedAt": "Réponse le",
+      "reason": "Motif",
+      "availability": "Disponibilités",
+      "skills": "Compétences",
+      "motivations": "Motivations",
+      "need": "Besoin",
+      "address": "Adresse",
+      "people": "Nombre de personnes",
+      "household": "Composition du foyer",
+      "employment": "Situation professionnelle",
+      "income": "Revenus",
+      "association": "Association",
+      "registrationNumber": "N° d'enregistrement",
+      "representative": "Représentant",
+      "representativeRole": "Fonction",
+      "publicSupport": "Soutien public",
+      "refusalInformation": "Informations sur le refus",
+      "documents": "Justificatifs",
+      "noDocuments": "Aucun justificatif disponible pour cette demande.",
+      "documentFallback": "Justificatif PDF",
+      "openDocument": "Ouvrir"
+    },
+    "reasonDialog": {
+      "rejectTitle": "Refuser la demande",
+      "complementTitle": "Demander un complément",
+      "description": "Indiquez le motif qui sera communiqué au demandeur.",
+      "reasonLabel": "Motif",
+      "reasonPlaceholder": "Motif obligatoire",
+      "reasonRequired": "Le motif est obligatoire.",
+      "cancel": "Annuler",
+      "send": "Envoyer",
+      "pending": "Traitement…"
+    },
+    "confirm": {
+      "approve": "Approuver cette demande ?"
+    },
+    "pagination": {
+      "range": "{from}–{to} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "unexpected": "Une erreur est survenue.",
+      "listLoadError": "Impossible de charger les demandes.",
+      "detailLoadError": "Impossible de charger le détail de la demande.",
+      "actionError": "Impossible de traiter la demande.",
+      "documentOpenError": "Impossible d'ouvrir le justificatif.",
+      "reasonSubmitError": "La demande n'a pas pu être traitée.",
+      "reviewSuccess": "Demande prise en charge.",
+      "approveSuccess": "Demande approuvée.",
+      "rejectSuccess": "Demande refusée.",
+      "complementSuccess": "Complément demandé."
+    }
+  },
+  "beneficiaries": {
+    "heading": {
+      "title": "Bénéficiaires",
+      "description": "Suivi des dossiers bénéficiaires de l'association."
+    },
+    "filters": {
+      "search": "Rechercher un bénéficiaire",
+      "status": "Filtrer par statut",
+      "allStatuses": "Tous les statuts"
+    },
+    "statuses": {
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "closed": "Clôturé"
+    },
+    "table": {
+      "title": "Bénéficiaires",
+      "description": "Dossiers bénéficiaires enregistrés.",
+      "reference": "Référence",
+      "beneficiary": "Bénéficiaire",
+      "location": "Localité",
+      "status": "Statut",
+      "createdAt": "Créé le",
+      "actions": "Actions",
+      "empty": "Aucun dossier ne correspond aux filtres."
+    },
+    "actions": {
+      "details": "Détail",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "close": "Clôturer"
+    },
+    "detail": {
+      "title": "Dossier bénéficiaire",
+      "description": "Informations du bénéficiaire, demande d'origine et distributions.",
+      "phone": "Téléphone",
+      "fileCreatedAt": "Création du dossier",
+      "requestOrigin": "Origine de la demande",
+      "need": "Besoin",
+      "location": "Localité",
+      "requestStatus": "Statut de la demande",
+      "requestDate": "Date de la demande",
+      "responseDate": "Date de réponse",
+      "reason": "Motif",
+      "requestType": "Type de demande",
+      "denomination": "Dénomination",
+      "registrationNumber": "Numéro d'immatriculation",
+      "representative": "Représentant",
+      "representativeRole": "Fonction du représentant",
+      "publicSupport": "Soutien public",
+      "people": "Nombre de personnes",
+      "household": "Composition du foyer",
+      "employment": "Situation professionnelle",
+      "income": "Revenus",
+      "distributionsReceived": "Distributions reçues",
+      "noDistributions": "Aucune distribution enregistrée.",
+      "dateUndefined": "Date non définie",
+      "distributionLines": "{count, plural, one {# ligne} other {# lignes}}",
+      "distributionStatuses": {
+        "planned": "Planifiée",
+        "stockExited": "Stock sorti",
+        "delivered": "Distribuée",
+        "canceled": "Annulée"
+      }
+    },
+    "confirm": {
+      "suspend": "Suspendre ce dossier bénéficiaire ?",
+      "reactivate": "Réactiver ce dossier bénéficiaire ?",
+      "close": "Clôturer définitivement ce dossier ?"
+    },
+    "pagination": {
+      "range": "{from}–{to} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "listLoadError": "Impossible de charger les dossiers bénéficiaires.",
+      "detailLoadError": "Impossible de charger le dossier bénéficiaire.",
+      "suspendSuccess": "Dossier bénéficiaire suspendu.",
+      "suspendError": "Impossible de suspendre le dossier.",
+      "reactivateSuccess": "Dossier bénéficiaire réactivé.",
+      "reactivateError": "Impossible de réactiver le dossier.",
+      "closeSuccess": "Dossier bénéficiaire clôturé.",
+      "closeError": "Impossible de clôturer le dossier."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "Dons en nature",

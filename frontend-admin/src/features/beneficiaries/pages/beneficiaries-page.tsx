@@ -7,8 +7,10 @@ import { useBeneficiaries } from "@/features/beneficiaries/hooks/use-beneficiari
 import BeneficiaryTable from "@/features/beneficiaries/components/beneficiary-table";
 import BeneficiaryDetailDialog from "@/features/beneficiaries/components/beneficiary-detail-dialog";
 import type { BeneficiaryFile } from "@/features/beneficiaries/types";
+import { useTranslations } from "@/i18n";
 
 export default function BeneficiariesPage() {
+  const t = useTranslations("beneficiaries");
   const {
     data,
     loading,
@@ -62,40 +64,42 @@ export default function BeneficiariesPage() {
   return (
     <div>
       <PageHeading
-        title="Bénéficiaires"
-        description="Suivi des dossiers bénéficiaires de l'association."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}{" "}
-          <button type="button" className="font-medium underline" onClick={() => void reload()}>
-            Réessayer
+          <button
+            type="button"
+            className="font-medium underline"
+            onClick={() => void reload()}
+          >
+            {t("feedback.retry")}
           </button>
         </p>
       )}
 
-      {/* Elements filtrage */}
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_220px]">
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Rechercher un bénéficiaire"
+          placeholder={t("filters.search")}
+          aria-label={t("filters.search")}
         />
         <select
           value={status}
           onChange={(event) => setStatus(event.target.value)}
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par statut"
+          aria-label={t("filters.status")}
         >
-          <option value="all">Tous les statuts</option>
+          <option value="all">{t("filters.allStatuses")}</option>
           {statuses.map((item) => (
             <option key={item} value={item}>
-              {item === "activated"
-                ? "Actif"
-                : item === "Suspended"
-                  ? "Suspendu"
-                  : "Clôturé"}
+              {t(
+                `statuses.${item === "activated" ? "active" : item === "Suspended" ? "suspended" : "closed"}`,
+              )}
             </option>
           ))}
         </select>
@@ -107,43 +111,50 @@ export default function BeneficiariesPage() {
         canManage={canManage}
         onDetail={showDetail}
         onSuspend={(row) => {
-          if (window.confirm("Suspendre ce dossier bénéficiaire ?")) {
+          if (window.confirm(t("confirm.suspend"))) {
             void runAction(
               () => updateStatus(row.id_ben_file, "Suspended"),
-              "Dossier bénéficiaire suspendu.",
-              "Impossible de suspendre.",
+              t("feedback.suspendSuccess"),
+              t("feedback.suspendError"),
             );
           }
         }}
         onReactivate={(row) => {
-          if (window.confirm("Réactiver ce dossier bénéficiaire ?")) {
+          if (window.confirm(t("confirm.reactivate"))) {
             void runAction(
               () => updateStatus(row.id_ben_file, "activated"),
-              "Dossier bénéficiaire réactivé.",
-              "Impossible de réactiver.",
+              t("feedback.reactivateSuccess"),
+              t("feedback.reactivateError"),
             );
           }
         }}
         onClose={(row) => {
-          if (window.confirm("Clôturer définitivement ce dossier ?")) {
+          if (window.confirm(t("confirm.close"))) {
             void runAction(
               () => close(row.id_ben_file),
-              "Dossier bénéficiaire clôturé.",
-              "Impossible de clôturer.",
+              t("feedback.closeSuccess"),
+              t("feedback.closeError"),
             );
           }
         }}
       />
 
-      {/* Pagination */}
       <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
         <span>
-          {total === 0 ? 0 : (page - 1) * pageSize + 1}-
-          {Math.min(page * pageSize, total)} sur {total}
+          {t("pagination.range", {
+            from: total === 0 ? 0 : (page - 1) * pageSize + 1,
+            to: Math.min(page * pageSize, total),
+            total,
+          })}
         </span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Précédent
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            {t("pagination.previous")}
           </Button>
           <Button
             variant="outline"
@@ -151,7 +162,7 @@ export default function BeneficiariesPage() {
             disabled={page * pageSize >= total}
             onClick={() => setPage(page + 1)}
           >
-            Suivant
+            {t("pagination.next")}
           </Button>
         </div>
       </div>

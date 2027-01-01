@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import RequestsPage from "@/features/requests/pages/requests-page";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useRequests: vi.fn(),
@@ -10,8 +11,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/features/requests/hooks/use-requests", () => ({
   useRequests: mocks.useRequests,
-  requestId: (item: { request: { id_help_req?: string; id_volunt_req?: string } }) =>
-    item.request.id_help_req ?? item.request.id_volunt_req,
+  requestId: (item: {
+    request: { id_help_req?: string; id_volunt_req?: string };
+  }) => item.request.id_help_req ?? item.request.id_volunt_req,
 }));
 vi.mock("@/features/requests/api", () => ({
   openSupportingDocument: mocks.openSupportingDocument,
@@ -57,8 +59,9 @@ describe("RequestsPage", () => {
     requestComplement: vi.fn(),
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useRequests.mockReturnValue({
       items: [volunteerRow],
       total: 45,
@@ -91,18 +94,36 @@ describe("RequestsPage", () => {
     renderPage();
 
     expect(screen.getAllByText("Bénévolat").length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByRole("combobox", { name: "Filtrer par type de demande" }), {
-      target: { value: "volunteer" },
-    });
-    fireEvent.change(screen.getByRole("combobox", { name: "Filtrer par statut" }), {
-      target: { value: "In_progress" },
-    });
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Filtrer par type de demande" }),
+      {
+        target: { value: "volunteer" },
+      },
+    );
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Filtrer par statut" }),
+      {
+        target: { value: "In_progress" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
 
     expect(setters.setRequestType).toHaveBeenCalledWith("volunteer");
     expect(setters.setStatus).toHaveBeenCalledWith("In_progress");
     expect(setters.setPage).toHaveBeenCalledWith(2);
     expect(screen.getByText("1–20 sur 45")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["fr", "Demandes à traiter", "Tous les types"],
+    ["en", "Requests to review", "All types"],
+    ["ar", "الطلبات قيد المراجعة", "جميع الأنواع"],
+  ])("translates the requests page in %s", async (locale, title, allTypes) => {
+    await i18n.changeLanguage(locale);
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: allTypes })).toBeInTheDocument();
   });
 
   it("shows volunteer details when a row is opened", () => {
@@ -126,7 +147,9 @@ describe("RequestsPage", () => {
     });
     renderPage();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Service indisponible.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Service indisponible.",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(setters.reload).toHaveBeenCalledTimes(1);
   });
@@ -148,7 +171,9 @@ describe("RequestsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Approuver" }));
 
     await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("Demande approuvée."),
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Demande approuvée.",
+      ),
     );
     expect(setters.approve).toHaveBeenCalledWith("vol-1");
     confirm.mockRestore();

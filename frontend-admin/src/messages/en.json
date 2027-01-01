@@ -556,6 +556,202 @@
       "signInUpdateError": "Unable to update the registration."
     }
   },
+  "requests": {
+    "heading": {
+      "title": "Requests to review",
+      "description": "Review assistance and volunteer requests."
+    },
+    "types": {
+      "help": "Assistance",
+      "individual": "Individual assistance",
+      "association": "Association assistance",
+      "collective": "Collective",
+      "volunteer": "Volunteer"
+    },
+    "statuses": {
+      "submitted": "Submitted",
+      "inProgress": "In progress",
+      "incomplete": "More information requested",
+      "accepted": "Accepted",
+      "refused": "Refused"
+    },
+    "filters": {
+      "type": "Filter by request type",
+      "allTypes": "All types",
+      "status": "Filter by status",
+      "allStatuses": "All statuses",
+      "dateFrom": "Start date",
+      "dateTo": "End date"
+    },
+    "table": {
+      "title": "Requests",
+      "description": "Assistance and volunteer requests available to collection staff.",
+      "reference": "Reference",
+      "type": "Type",
+      "requester": "Requester",
+      "submittedAt": "Submitted at",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No requests match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "review": "Take ownership",
+      "approve": "Approve",
+      "reject": "Reject",
+      "requestComplement": "Request more information"
+    },
+    "detail": {
+      "title": "Request details",
+      "description": "Request information and supporting documents.",
+      "type": "Type",
+      "status": "Status",
+      "requester": "Requester",
+      "submittedAt": "Submitted at",
+      "repliedAt": "Replied at",
+      "reason": "Reason",
+      "availability": "Availability",
+      "skills": "Skills",
+      "motivations": "Motivations",
+      "need": "Need",
+      "address": "Address",
+      "people": "Number of people",
+      "household": "Household composition",
+      "employment": "Employment status",
+      "income": "Income",
+      "association": "Association",
+      "registrationNumber": "Registration number",
+      "representative": "Representative",
+      "representativeRole": "Role",
+      "publicSupport": "Public support",
+      "refusalInformation": "Refusal information",
+      "documents": "Supporting documents",
+      "noDocuments": "No supporting documents are available for this request.",
+      "documentFallback": "PDF document",
+      "openDocument": "Open"
+    },
+    "reasonDialog": {
+      "rejectTitle": "Reject request",
+      "complementTitle": "Request more information",
+      "description": "Enter the reason that will be shared with the requester.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Reason is required",
+      "reasonRequired": "A reason is required.",
+      "cancel": "Cancel",
+      "send": "Send",
+      "pending": "Processing…"
+    },
+    "confirm": {
+      "approve": "Approve this request?"
+    },
+    "pagination": {
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "listLoadError": "Unable to load requests.",
+      "detailLoadError": "Unable to load request details.",
+      "actionError": "Unable to process the request.",
+      "documentOpenError": "Unable to open the supporting document.",
+      "reasonSubmitError": "The request could not be processed.",
+      "reviewSuccess": "Request taken into review.",
+      "approveSuccess": "Request approved.",
+      "rejectSuccess": "Request rejected.",
+      "complementSuccess": "More information requested."
+    }
+  },
+  "beneficiaries": {
+    "heading": {
+      "title": "Beneficiaries",
+      "description": "Track the association's beneficiary records."
+    },
+    "filters": {
+      "search": "Search beneficiaries",
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "table": {
+      "title": "Beneficiaries",
+      "description": "Registered beneficiary records.",
+      "reference": "Reference",
+      "beneficiary": "Beneficiary",
+      "location": "Location",
+      "status": "Status",
+      "createdAt": "Created at",
+      "actions": "Actions",
+      "empty": "No records match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "close": "Close"
+    },
+    "detail": {
+      "title": "Beneficiary record",
+      "description": "Beneficiary information, originating request, and distributions.",
+      "phone": "Phone",
+      "fileCreatedAt": "Record created at",
+      "requestOrigin": "Request origin",
+      "need": "Need",
+      "location": "Location",
+      "requestStatus": "Request status",
+      "requestDate": "Request date",
+      "responseDate": "Response date",
+      "reason": "Reason",
+      "requestType": "Request type",
+      "denomination": "Organization name",
+      "registrationNumber": "Registration number",
+      "representative": "Representative",
+      "representativeRole": "Representative's role",
+      "publicSupport": "Public support",
+      "people": "Number of people",
+      "household": "Household composition",
+      "employment": "Employment status",
+      "income": "Income",
+      "distributionsReceived": "Distributions received",
+      "noDistributions": "No distributions recorded.",
+      "dateUndefined": "Date not set",
+      "distributionLines": "{count, plural, one {# line} other {# lines}}",
+      "distributionStatuses": {
+        "planned": "Planned",
+        "stockExited": "Stock issued",
+        "delivered": "Delivered",
+        "canceled": "Canceled"
+      }
+    },
+    "confirm": {
+      "suspend": "Suspend this beneficiary record?",
+      "reactivate": "Reactivate this beneficiary record?",
+      "close": "Permanently close this record?"
+    },
+    "pagination": {
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load beneficiary records.",
+      "detailLoadError": "Unable to load the beneficiary record.",
+      "suspendSuccess": "Beneficiary record suspended.",
+      "suspendError": "Unable to suspend the record.",
+      "reactivateSuccess": "Beneficiary record reactivated.",
+      "reactivateError": "Unable to reactivate the record.",
+      "closeSuccess": "Beneficiary record closed.",
+      "closeError": "Unable to close the record."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "In-kind donations",

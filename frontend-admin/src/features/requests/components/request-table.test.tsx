@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import RequestTable from "@/features/requests/components/request-table";
+import i18n from "@/i18n/config";
 
 function makeRequest(status: "Submissive" | "In_progress") {
   return {
@@ -20,6 +21,10 @@ function makeRequest(status: "Submissive" | "In_progress") {
 }
 
 describe("RequestTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders a submitted volunteer request with its review action", () => {
     const row = makeRequest("Submissive");
     const onReview = vi.fn();
@@ -61,7 +66,9 @@ describe("RequestTable", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Approuver" }));
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
-    fireEvent.click(screen.getByRole("button", { name: "Demander un complément" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Demander un complément" }),
+    );
     expect(callbacks.onApprove).toHaveBeenCalledWith(row);
     expect(callbacks.onReject).toHaveBeenCalledWith(row);
     expect(callbacks.onComplement).toHaveBeenCalledWith(row);

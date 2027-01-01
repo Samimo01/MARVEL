@@ -6,31 +6,8 @@ import {
 import { TableActions } from "@/components/shared/table-actions";
 import type { ProcessingRequestListItem } from "@/features/requests/types";
 import { requestId } from "@/features/requests/hooks/use-requests";
-import {
-  CheckCircleIcon,
-  ChatIcon,
-  ClockIcon,
-  EyeIcon,
-  XIcon,
-} from "@/icons";
-
-function requestTypeLabel(type: ProcessingRequestListItem["request_type"]) {
-  if (type === "individual") return "Aide individuelle";
-  if (type === "association") return "Aide association";
-  if (type === "volunteer") return "Bénévolat";
-  return "Aide";
-}
-
-function requestStatusLabel(status: string) {
-  const labels: Record<string, string> = {
-    Submissive: "Soumise",
-    In_progress: "En cours",
-    Incomplete: "Complément demandé",
-    Accept: "Acceptée",
-    Refuse: "Refusée",
-  };
-  return labels[status] ?? status;
-}
+import { useLocale, useTranslations } from "@/i18n";
+import { CheckCircleIcon, ChatIcon, ClockIcon, EyeIcon, XIcon } from "@/icons";
 
 export default function RequestTable({
   rows,
@@ -51,51 +28,74 @@ export default function RequestTable({
   onReject: (row: ProcessingRequestListItem) => void;
   onComplement: (row: ProcessingRequestListItem) => void;
 }) {
+  const t = useTranslations("requests");
+  const locale = useLocale();
+  const statusKeys: Record<string, string> = {
+    Submissive: "submitted",
+    In_progress: "inProgress",
+    Incomplete: "incomplete",
+    Accept: "accepted",
+    Refuse: "refused",
+  };
+  const typeKeys: Record<string, string> = {
+    individual: "individual",
+    association: "association",
+    volunteer: "volunteer",
+    help: "help",
+  };
   const columns: Column<ProcessingRequestListItem>[] = [
     {
       key: "id",
-      label: "Référence",
+      label: t("table.reference"),
       render: (row) => requestId(row).slice(0, 8),
     },
     {
       key: "type",
-      label: "Type",
-      render: (row) => requestTypeLabel(row.request_type),
+      label: t("table.type"),
+      render: (row) => {
+        const key = typeKeys[row.request_type];
+        return key ? t(`types.${key}`) : row.request_type;
+      },
     },
     {
       key: "requester",
-      label: "Demandeur",
+      label: t("table.requester"),
       render: (row) => row.request.id_user_request?.slice(0, 8) ?? "—",
     },
     {
       key: "request_at",
-      label: "Soumise le",
-      render: (row) =>
-        new Date(row.request.request_at).toLocaleString("fr-FR"),
+      label: t("table.submittedAt"),
+      render: (row) => new Date(row.request.request_at).toLocaleString(locale),
     },
     {
       key: "status",
-      label: "Statut",
-      render: (row) => (
-        <StatusPill value={requestStatusLabel(row.request.status)} />
-      ),
+      label: t("table.status"),
+      render: (row) => {
+        const key = statusKeys[row.request.status];
+        return (
+          <StatusPill
+            value={key ? t(`statuses.${key}`) : row.request.status}
+            colorValue={row.request.status}
+          />
+        );
+      },
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => {
         return (
           <TableActions
             actions={[
               {
-                label: "Détail",
+                label: t("actions.details"),
                 icon: <EyeIcon />,
                 onClick: () => onDetail(row),
               },
               ...(row.request.status === "Submissive"
                 ? [
                     {
-                      label: "Prendre en charge",
+                      label: t("actions.review"),
                       icon: <ClockIcon />,
                       variant: "primary" as const,
                       disabled: actionLoading,
@@ -106,21 +106,21 @@ export default function RequestTable({
               ...(row.request.status === "In_progress"
                 ? [
                     {
-                      label: "Approuver",
+                      label: t("actions.approve"),
                       icon: <CheckCircleIcon />,
                       variant: "positive" as const,
                       disabled: actionLoading,
                       onClick: () => onApprove(row),
                     },
                     {
-                      label: "Refuser",
+                      label: t("actions.reject"),
                       icon: <XIcon />,
                       variant: "destructive" as const,
                       disabled: actionLoading,
                       onClick: () => onReject(row),
                     },
                     {
-                      label: "Demander un complément",
+                      label: t("actions.requestComplement"),
                       icon: <ChatIcon />,
                       variant: "primary" as const,
                       disabled: actionLoading,
@@ -137,12 +137,13 @@ export default function RequestTable({
 
   return (
     <DataPanel
-      title="Demandes"
-      description="Demandes d'aide et de bénévolat accessibles au personnel de collecte"
+      title={t("table.title")}
+      description={t("table.description")}
       rows={rows}
       columns={columns}
       loading={loading}
-      empty="Aucune demande ne correspond aux filtres."
+      loadingLabel={t("feedback.loading")}
+      empty={t("table.empty")}
     />
   );
 }

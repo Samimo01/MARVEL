@@ -1,8 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 import RequestReasonDialog from "@/features/requests/components/request-reason-dialog";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 describe("RequestReasonDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("requires a non-empty reason", () => {
     render(
       <RequestReasonDialog
@@ -60,9 +65,7 @@ describe("RequestReasonDialog", () => {
       target: { value: "Document manquant" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Erreur API",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur API");
 
     rerender(
       <RequestReasonDialog

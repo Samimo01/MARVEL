@@ -556,6 +556,202 @@
       "signInUpdateError": "تعذر تحديث التسجيل."
     }
   },
+  "requests": {
+    "heading": {
+      "title": "الطلبات قيد المراجعة",
+      "description": "راجع طلبات المساعدة والتطوع."
+    },
+    "types": {
+      "help": "مساعدة",
+      "individual": "مساعدة فردية",
+      "association": "مساعدة جمعية",
+      "collective": "جماعي",
+      "volunteer": "تطوع"
+    },
+    "statuses": {
+      "submitted": "مقدّم",
+      "inProgress": "قيد المعالجة",
+      "incomplete": "مطلوب معلومات إضافية",
+      "accepted": "مقبول",
+      "refused": "مرفوض"
+    },
+    "filters": {
+      "type": "تصفية حسب نوع الطلب",
+      "allTypes": "جميع الأنواع",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات",
+      "dateFrom": "تاريخ البداية",
+      "dateTo": "تاريخ النهاية"
+    },
+    "table": {
+      "title": "الطلبات",
+      "description": "طلبات المساعدة والتطوع المتاحة لفريق الجمع.",
+      "reference": "المرجع",
+      "type": "النوع",
+      "requester": "مقدم الطلب",
+      "submittedAt": "تاريخ التقديم",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد طلبات تطابق عوامل التصفية."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "review": "استلام المعالجة",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "requestComplement": "طلب معلومات إضافية"
+    },
+    "detail": {
+      "title": "تفاصيل الطلب",
+      "description": "معلومات الطلب والمستندات الداعمة.",
+      "type": "النوع",
+      "status": "الحالة",
+      "requester": "مقدم الطلب",
+      "submittedAt": "تاريخ التقديم",
+      "repliedAt": "تاريخ الرد",
+      "reason": "السبب",
+      "availability": "التوفر",
+      "skills": "المهارات",
+      "motivations": "الدوافع",
+      "need": "الاحتياج",
+      "address": "العنوان",
+      "people": "عدد الأشخاص",
+      "household": "تكوين الأسرة",
+      "employment": "الحالة المهنية",
+      "income": "الدخل",
+      "association": "الجمعية",
+      "registrationNumber": "رقم التسجيل",
+      "representative": "الممثل",
+      "representativeRole": "الصفة",
+      "publicSupport": "الدعم العمومي",
+      "refusalInformation": "معلومات الرفض",
+      "documents": "المستندات الداعمة",
+      "noDocuments": "لا توجد مستندات داعمة لهذا الطلب.",
+      "documentFallback": "مستند PDF",
+      "openDocument": "فتح"
+    },
+    "reasonDialog": {
+      "rejectTitle": "رفض الطلب",
+      "complementTitle": "طلب معلومات إضافية",
+      "description": "أدخل السبب الذي سيتم إبلاغ مقدم الطلب به.",
+      "reasonLabel": "السبب",
+      "reasonPlaceholder": "السبب مطلوب",
+      "reasonRequired": "السبب مطلوب.",
+      "cancel": "إلغاء",
+      "send": "إرسال",
+      "pending": "جارٍ المعالجة…"
+    },
+    "confirm": {
+      "approve": "هل تريد الموافقة على هذا الطلب؟"
+    },
+    "pagination": {
+      "range": "{from}–{to} من {total}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "listLoadError": "تعذر تحميل الطلبات.",
+      "detailLoadError": "تعذر تحميل تفاصيل الطلب.",
+      "actionError": "تعذرت معالجة الطلب.",
+      "documentOpenError": "تعذر فتح المستند الداعم.",
+      "reasonSubmitError": "تعذرت معالجة الطلب.",
+      "reviewSuccess": "تم استلام الطلب للمعالجة.",
+      "approveSuccess": "تمت الموافقة على الطلب.",
+      "rejectSuccess": "تم رفض الطلب.",
+      "complementSuccess": "تم طلب معلومات إضافية."
+    }
+  },
+  "beneficiaries": {
+    "heading": {
+      "title": "المستفيدون",
+      "description": "متابعة ملفات مستفيدي الجمعية."
+    },
+    "filters": {
+      "search": "البحث عن مستفيد",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "active": "نشط",
+      "suspended": "معلّق",
+      "closed": "مغلق"
+    },
+    "table": {
+      "title": "المستفيدون",
+      "description": "ملفات المستفيدين المسجلة.",
+      "reference": "المرجع",
+      "beneficiary": "المستفيد",
+      "location": "الموقع",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "actions": "الإجراءات",
+      "empty": "لا توجد ملفات تطابق عوامل التصفية."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "suspend": "تعليق",
+      "reactivate": "إعادة التفعيل",
+      "close": "إغلاق"
+    },
+    "detail": {
+      "title": "ملف المستفيد",
+      "description": "معلومات المستفيد والطلب الأصلي والتوزيعات.",
+      "phone": "الهاتف",
+      "fileCreatedAt": "تاريخ إنشاء الملف",
+      "requestOrigin": "مصدر الطلب",
+      "need": "الاحتياج",
+      "location": "الموقع",
+      "requestStatus": "حالة الطلب",
+      "requestDate": "تاريخ الطلب",
+      "responseDate": "تاريخ الرد",
+      "reason": "السبب",
+      "requestType": "نوع الطلب",
+      "denomination": "اسم الجمعية",
+      "registrationNumber": "رقم التسجيل",
+      "representative": "الممثل",
+      "representativeRole": "صفة الممثل",
+      "publicSupport": "الدعم العمومي",
+      "people": "عدد الأشخاص",
+      "household": "تكوين الأسرة",
+      "employment": "الحالة المهنية",
+      "income": "الدخل",
+      "distributionsReceived": "التوزيعات المستلمة",
+      "noDistributions": "لا توجد توزيعات مسجلة.",
+      "dateUndefined": "التاريخ غير محدد",
+      "distributionLines": "{count, plural, zero {# أسطر} one {# سطر} two {# سطران} few {# أسطر} many {# سطرًا} other {# سطر}}",
+      "distributionStatuses": {
+        "planned": "مجدول",
+        "stockExited": "تم إخراج المخزون",
+        "delivered": "تم التوزيع",
+        "canceled": "ملغى"
+      }
+    },
+    "confirm": {
+      "suspend": "هل تريد تعليق ملف المستفيد؟",
+      "reactivate": "هل تريد إعادة تفعيل ملف المستفيد؟",
+      "close": "هل تريد إغلاق هذا الملف نهائيًا؟"
+    },
+    "pagination": {
+      "range": "{from}–{to} من {total}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل ملفات المستفيدين.",
+      "detailLoadError": "تعذر تحميل ملف المستفيد.",
+      "suspendSuccess": "تم تعليق ملف المستفيد.",
+      "suspendError": "تعذر تعليق الملف.",
+      "reactivateSuccess": "تمت إعادة تفعيل ملف المستفيد.",
+      "reactivateError": "تعذرت إعادة تفعيل الملف.",
+      "closeSuccess": "تم إغلاق ملف المستفيد.",
+      "closeError": "تعذر إغلاق الملف."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "التبرعات العينية",
