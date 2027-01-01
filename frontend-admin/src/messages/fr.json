@@ -329,6 +329,76 @@
       }
     }
   },
+  "financialDonations": {
+    "meta": {
+      "title": "Dons financiers",
+      "description": "Gestion des dons financiers et de leurs paiements."
+    },
+    "heading": {
+      "title": "Dons financiers",
+      "description": "Consultez les dons financiers et leur statut de paiement. La création et le paiement sont effectués depuis le site public."
+    },
+    "currency": "DA",
+    "filters": {
+      "status": "Statut",
+      "allStatuses": "Tous",
+      "campaign": "Campagne",
+      "allCampaigns": "Toutes les campagnes",
+      "loadingCampaigns": "Chargement des campagnes…",
+      "startDate": "Depuis",
+      "endDate": "Jusqu'au",
+      "apply": "Filtrer",
+      "reset": "Réinitialiser"
+    },
+    "statuses": {
+      "pending": "En attente",
+      "success": "Réussi",
+      "failure": "Échoué"
+    },
+    "donor": {
+      "anonymous": "Anonyme",
+      "identified": "Identifié"
+    },
+    "table": {
+      "title": "Dons financiers",
+      "description": "Dons financiers enregistrés dans l’application.",
+      "reference": "Référence",
+      "amount": "Montant",
+      "campaign": "Campagne",
+      "date": "Date",
+      "status": "Statut",
+      "donor": "Donateur",
+      "actions": "Actions",
+      "empty": "Aucun don financier à afficher."
+    },
+    "actions": {
+      "detail": "Détail",
+      "showReceipt": "Afficher le reçu",
+      "receiptTooltip": "Afficher le reçu PDF",
+      "receiptUnavailable": "Disponible après validation du paiement"
+    },
+    "detail": {
+      "title": "Détail du don financier",
+      "description": "Informations du don et état de paiement retournés par le backend.",
+      "reference": "Référence",
+      "amount": "Montant",
+      "paymentStatus": "Statut de paiement",
+      "paidAt": "Payé le",
+      "paymentReference": "Référence de paiement",
+      "campaign": "Campagne",
+      "failureReason": "Motif d’échec"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "detailLoadError": "Impossible de charger le détail du don.",
+      "detailForbidden": "Vous n’êtes pas autorisé à consulter les détails de ce don.",
+      "detailNotFound": "Ce don est introuvable.",
+      "campaignsLoadError": "Impossible de charger la liste des campagnes",
+      "receiptOpened": "Reçu PDF ouvert dans un nouvel onglet.",
+      "receiptError": "Impossible d’afficher le reçu."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "Dons en nature",

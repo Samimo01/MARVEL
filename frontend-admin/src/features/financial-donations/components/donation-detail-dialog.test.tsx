@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import DonationDetailDialog from "@/features/financial-donations/components/donation-detail-dialog";
+import i18n from "@/i18n/config";
 
 describe("DonationDetailDialog", () => {
   const onOpenChange = vi.fn();
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
   });
 
   it("shows loading and error states", () => {
@@ -63,7 +65,7 @@ describe("DonationDetailDialog", () => {
 
     expect(screen.getByText("donation-1")).toBeInTheDocument();
     expect(screen.getByText(/1\s*500\s*DA/)).toBeInTheDocument();
-    expect(screen.getByText("Paid")).toBeInTheDocument();
+    expect(screen.getByText("Réussi")).toBeInTheDocument();
     expect(screen.getByText("PAY-123")).toBeInTheDocument();
     expect(screen.getByText("campaign-1")).toBeInTheDocument();
   });

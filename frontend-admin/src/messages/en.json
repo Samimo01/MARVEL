@@ -329,6 +329,76 @@
       }
     }
   },
+  "financialDonations": {
+    "meta": {
+      "title": "Financial donations",
+      "description": "Manage financial donations and their payments."
+    },
+    "heading": {
+      "title": "Financial donations",
+      "description": "Review financial donations and their payment status. Donations are created and paid through the public website."
+    },
+    "currency": "DZD",
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All",
+      "campaign": "Campaign",
+      "allCampaigns": "All campaigns",
+      "loadingCampaigns": "Loading campaigns…",
+      "startDate": "From",
+      "endDate": "To",
+      "apply": "Filter",
+      "reset": "Reset"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "success": "Successful",
+      "failure": "Failed"
+    },
+    "donor": {
+      "anonymous": "Anonymous",
+      "identified": "Identified"
+    },
+    "table": {
+      "title": "Financial donations",
+      "description": "Financial donations recorded in the application.",
+      "reference": "Reference",
+      "amount": "Amount",
+      "campaign": "Campaign",
+      "date": "Date",
+      "status": "Status",
+      "donor": "Donor",
+      "actions": "Actions",
+      "empty": "No financial donations to display."
+    },
+    "actions": {
+      "detail": "Details",
+      "showReceipt": "View receipt",
+      "receiptTooltip": "View PDF receipt",
+      "receiptUnavailable": "Available after payment is confirmed"
+    },
+    "detail": {
+      "title": "Financial donation details",
+      "description": "Donation details and payment status returned by the backend.",
+      "reference": "Reference",
+      "amount": "Amount",
+      "paymentStatus": "Payment status",
+      "paidAt": "Paid at",
+      "paymentReference": "Payment reference",
+      "campaign": "Campaign",
+      "failureReason": "Failure reason"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "detailLoadError": "Unable to load donation details.",
+      "detailForbidden": "You are not authorized to view this donation's details.",
+      "detailNotFound": "This donation could not be found.",
+      "campaignsLoadError": "Unable to load the campaign list",
+      "receiptOpened": "PDF receipt opened in a new tab.",
+      "receiptError": "Unable to display the receipt."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "In-kind donations",

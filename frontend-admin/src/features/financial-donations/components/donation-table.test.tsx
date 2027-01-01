@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import DonationTable from "@/features/financial-donations/components/donation-table";
+import i18n from "@/i18n/config";
 
 const successfulDonation = {
   id_don_f: "donation-success-1234",
@@ -12,6 +13,10 @@ const successfulDonation = {
 };
 
 describe("DonationTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders donation details and invokes detail and receipt actions", () => {
     const callbacks = {
       onDetail: vi.fn(),
@@ -20,6 +25,7 @@ describe("DonationTable", () => {
     render(
       <DonationTable
         rows={[successfulDonation]}
+        campaigns={[{ id_campaign: "campaign-1", title: "Campagne Hiver" }]}
         loading={false}
         {...callbacks}
       />,
@@ -28,6 +34,8 @@ describe("DonationTable", () => {
     expect(screen.getByText(/donation/)).toBeInTheDocument();
     expect(screen.getByText(/1\s*500\s*DA/)).toBeInTheDocument();
     expect(screen.getByText("Anonyme")).toBeInTheDocument();
+    expect(screen.getByText("Réussi")).toBeInTheDocument();
+    expect(screen.getByText("Campagne Hiver")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));
     fireEvent.click(screen.getByRole("button", { name: "Afficher le reçu" }));
 
@@ -39,6 +47,7 @@ describe("DonationTable", () => {
     render(
       <DonationTable
         rows={[{ ...successfulDonation, canDownloadReceipt: false }]}
+        campaigns={[]}
         loading={false}
         onDetail={vi.fn()}
         onReceipt={vi.fn()}
@@ -46,5 +55,23 @@ describe("DonationTable", () => {
     );
 
     expect(screen.getByRole("button", { name: "Afficher le reçu" })).toBeDisabled();
+  });
+
+  it("translates failed donation status without changing unknown status values", () => {
+    render(
+      <DonationTable
+        rows={[
+          { ...successfulDonation, status: "Failure", canDownloadReceipt: false },
+          { ...successfulDonation, id_don_f: "donation-unknown", status: "Custom" },
+        ]}
+        campaigns={[]}
+        loading={false}
+        onDetail={vi.fn()}
+        onReceipt={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Échoué")).toBeInTheDocument();
+    expect(screen.getByText("Custom")).toBeInTheDocument();
   });
 });

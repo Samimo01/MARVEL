@@ -329,6 +329,76 @@
       }
     }
   },
+  "financialDonations": {
+    "meta": {
+      "title": "التبرعات المالية",
+      "description": "إدارة التبرعات المالية ومدفوعاتها."
+    },
+    "heading": {
+      "title": "التبرعات المالية",
+      "description": "راجع التبرعات المالية وحالة الدفع. يتم إنشاء التبرعات ودفعها عبر الموقع العام."
+    },
+    "currency": "دج",
+    "filters": {
+      "status": "الحالة",
+      "allStatuses": "الكل",
+      "campaign": "الحملة",
+      "allCampaigns": "جميع الحملات",
+      "loadingCampaigns": "جارٍ تحميل الحملات…",
+      "startDate": "من",
+      "endDate": "إلى",
+      "apply": "تصفية",
+      "reset": "إعادة تعيين"
+    },
+    "statuses": {
+      "pending": "قيد الانتظار",
+      "success": "ناجح",
+      "failure": "فشل"
+    },
+    "donor": {
+      "anonymous": "مجهول",
+      "identified": "معروف"
+    },
+    "table": {
+      "title": "التبرعات المالية",
+      "description": "التبرعات المالية المسجلة في التطبيق.",
+      "reference": "المرجع",
+      "amount": "المبلغ",
+      "campaign": "الحملة",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "donor": "المتبرع",
+      "actions": "الإجراءات",
+      "empty": "لا توجد تبرعات مالية لعرضها."
+    },
+    "actions": {
+      "detail": "التفاصيل",
+      "showReceipt": "عرض الإيصال",
+      "receiptTooltip": "عرض إيصال PDF",
+      "receiptUnavailable": "متاح بعد تأكيد الدفع"
+    },
+    "detail": {
+      "title": "تفاصيل التبرع المالي",
+      "description": "تفاصيل التبرع وحالة الدفع كما أعادها الخادم.",
+      "reference": "المرجع",
+      "amount": "المبلغ",
+      "paymentStatus": "حالة الدفع",
+      "paidAt": "تاريخ الدفع",
+      "paymentReference": "مرجع الدفع",
+      "campaign": "الحملة",
+      "failureReason": "سبب الفشل"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "detailLoadError": "تعذر تحميل تفاصيل التبرع.",
+      "detailForbidden": "غير مصرح لك بالاطلاع على تفاصيل هذا التبرع.",
+      "detailNotFound": "تعذر العثور على هذا التبرع.",
+      "campaignsLoadError": "تعذر تحميل قائمة الحملات",
+      "receiptOpened": "تم فتح إيصال PDF في علامة تبويب جديدة.",
+      "receiptError": "تعذر عرض الإيصال."
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "التبرعات العينية",
