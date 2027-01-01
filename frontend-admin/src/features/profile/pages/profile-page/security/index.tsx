@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/components/shared/toast-provider";
 import { PencilIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useState } from "react";
@@ -19,12 +20,11 @@ export default function SecuritySection({
   onPasswordChange,
   onTwoFactorChange,
 }: SecurityProps) {
+  const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(
     initialSettings.twoFactorEnabled,
   );
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
 
   const handleTwoFactorChange = (checked: boolean) => {
     setTwoFactorEnabled(checked);
@@ -32,8 +32,6 @@ export default function SecuritySection({
   };
 
   const handlePasswordSubmit = async (data: ChangePasswordFormData) => {
-    setPasswordError("");
-    setPasswordSuccess("");
     try {
       await changeCurrentPassword({
         current_password: data.currentPassword,
@@ -41,7 +39,10 @@ export default function SecuritySection({
         confirm_new_password: data.confirmPassword,
       });
       onPasswordChange?.(data);
-      setPasswordSuccess("Mot de passe modifié avec succès.");
+      showToast({
+        type: "success",
+        message: "Mot de passe modifié avec succès.",
+      });
     } catch (caught) {
       if (caught instanceof ApiError) {
         const detail =
@@ -98,14 +99,6 @@ export default function SecuritySection({
             }
           />
         </div>
-        {(passwordError || passwordSuccess) && (
-          <p
-            role={passwordError ? "alert" : "status"}
-            className={`mt-4 text-sm ${passwordError ? "text-red-600" : "text-green-600"}`}
-          >
-            {passwordError || passwordSuccess}
-          </p>
-        )}
       </Card>
 
       <ChangePasswordModal

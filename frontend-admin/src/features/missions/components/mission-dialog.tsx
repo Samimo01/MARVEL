@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type { Mission, MissionPayload } from "@/features/missions/types";
 import { useEffect, useState } from "react";
 
@@ -30,6 +31,7 @@ export default function MissionDialog({
   const [collectId, setCollectId] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setTitle(mission?.title ?? "");
@@ -65,11 +67,13 @@ export default function MissionDialog({
       });
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d’enregistrer la mission.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d’enregistrer la mission.",
+      });
     } finally {
       setPending(false);
     }

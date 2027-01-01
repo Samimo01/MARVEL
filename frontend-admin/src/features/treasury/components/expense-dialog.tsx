@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type { Fund, TreasuryEvent } from "@/features/treasury/types";
 import { useEffect, useState } from "react";
 
@@ -35,6 +36,7 @@ export default function ExpenseDialog({
   const [image, setImage] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setSelectedEventId(expense?.id_event ?? eventId);
@@ -72,9 +74,13 @@ export default function ExpenseDialog({
       await onSave(selectedEventId, expense?.id_fund ?? null, formData);
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Impossible d'enregistrer la dépense.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d'enregistrer la dépense.",
+      });
     } finally {
       setPending(false);
     }

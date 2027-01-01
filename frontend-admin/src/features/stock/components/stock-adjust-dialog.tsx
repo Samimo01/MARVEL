@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type { StockItem } from "@/features/stock/types";
 
 export default function StockAdjustDialog({
@@ -24,24 +25,24 @@ export default function StockAdjustDialog({
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setQuantity(stock?.available_quantity ?? "");
     setReason("");
-    setError("");
   }, [open, stock]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       await onSave(quantity, reason);
+      showToast({ type: "success", message: "Quantité ajustée." });
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Impossible d'ajuster.",
-      );
+      showToast({
+        type: "error",
+        message: caught instanceof Error ? caught.message : "Impossible d'ajuster.",
+      });
     } finally {
       setPending(false);
     }
@@ -80,11 +81,6 @@ export default function StockAdjustDialog({
             />
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Annuler

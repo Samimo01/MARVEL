@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import StockAdjustDialog from "@/features/stock/components/stock-adjust-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 describe("StockAdjustDialog", () => {
   it("requires quantity and reason", () => {

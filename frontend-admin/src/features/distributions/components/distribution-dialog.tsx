@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type { BeneficiaryFile } from "@/features/beneficiaries/types";
 import type { StockItem } from "@/features/stock/types";
 import type {
@@ -38,7 +39,7 @@ export default function DistributionDialog({
   const [stockId, setStockId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setBeneficiaryId(distribution?.id_ben_file ?? "");
@@ -49,12 +50,10 @@ export default function DistributionDialog({
     );
     setStockId(distribution?.lines[0]?.id_stock ?? "");
     setQuantity(distribution?.lines[0]?.quantity ?? "");
-    setError("");
   }, [distribution, open]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       const payload = {
         id_ben_file: beneficiaryId,
@@ -64,11 +63,13 @@ export default function DistributionDialog({
       await onSave(payload);
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d'enregistrer la distribution.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d'enregistrer la distribution.",
+      });
     } finally {
       setPending(false);
     }
@@ -145,11 +146,6 @@ export default function DistributionDialog({
             />
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Annuler

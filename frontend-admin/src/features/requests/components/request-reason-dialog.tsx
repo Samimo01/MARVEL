@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/shared/toast-provider";
 
 export default function RequestReasonDialog({
   open,
@@ -24,6 +25,7 @@ export default function RequestReasonDialog({
 }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (open) {
@@ -40,9 +42,21 @@ export default function RequestReasonDialog({
     setError("");
     try {
       await onSubmit(reason.trim());
+      showToast({
+        type: "success",
+        message: isRejection
+          ? "Demande refusée."
+          : "Complément demandé.",
+      });
       onOpenChange(false);
-    } catch {
-      setError("La demande n'a pas pu être traitée. Consultez le message affiché sur la page.");
+    } catch (caught) {
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "La demande n'a pas pu être traitée. Consultez le message affiché sur la page.",
+      });
     }
   };
 

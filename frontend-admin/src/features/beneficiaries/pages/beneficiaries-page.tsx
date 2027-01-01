@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useBeneficiaries } from "@/features/beneficiaries/hooks/use-beneficiaries";
@@ -30,7 +31,28 @@ export default function BeneficiariesPage() {
     updateStatus,
     close,
   } = useBeneficiaries();
+  const { showToast } = useToast();
   const [detailOpen, setDetailOpen] = useState(false);
+
+  const reportError = (caught: unknown, fallback: string) => {
+    showToast({
+      type: "error",
+      message: caught instanceof Error ? caught.message : fallback,
+    });
+  };
+
+  const runAction = async (
+    action: () => Promise<unknown>,
+    successMessage: string,
+    errorMessage: string,
+  ) => {
+    try {
+      await action();
+      showToast({ type: "success", message: successMessage });
+    } catch (caught) {
+      reportError(caught, errorMessage);
+    }
+  };
 
   const showDetail = (row: BeneficiaryFile) => {
     setDetailOpen(true);
@@ -86,22 +108,28 @@ export default function BeneficiariesPage() {
         onDetail={showDetail}
         onSuspend={(row) => {
           if (window.confirm("Suspendre ce dossier bénéficiaire ?")) {
-            void updateStatus(row.id_ben_file, "Suspended").catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Impossible de suspendre."),
+            void runAction(
+              () => updateStatus(row.id_ben_file, "Suspended"),
+              "Dossier bénéficiaire suspendu.",
+              "Impossible de suspendre.",
             );
           }
         }}
         onReactivate={(row) => {
           if (window.confirm("Réactiver ce dossier bénéficiaire ?")) {
-            void updateStatus(row.id_ben_file, "activated").catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Impossible de réactiver."),
+            void runAction(
+              () => updateStatus(row.id_ben_file, "activated"),
+              "Dossier bénéficiaire réactivé.",
+              "Impossible de réactiver.",
             );
           }
         }}
         onClose={(row) => {
           if (window.confirm("Clôturer définitivement ce dossier ?")) {
-            void close(row.id_ben_file).catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Impossible de clôturer."),
+            void runAction(
+              () => close(row.id_ben_file),
+              "Dossier bénéficiaire clôturé.",
+              "Impossible de clôturer.",
             );
           }
         }}

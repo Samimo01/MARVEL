@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/utils";
+import { useToast } from "@/components/shared/toast-provider";
 import DangerItem from "./danger-item";
 import { defaultDangerActions } from "./data";
 import type { DangerZoneProps } from "./types";
@@ -13,15 +14,31 @@ export default function DangerZone({
   onLogout,
   onDelete,
 }: DangerZoneProps) {
+  const { showToast } = useToast();
+
   const handleAction = (id: string, customOnClick?: () => void) => {
     if (customOnClick) {
       customOnClick();
       return;
     }
     if (id === "logout-all") {
-      onLogout?.();
+      if (onLogout) {
+        onLogout();
+      } else {
+        showToast({
+          type: "error",
+          message: "La déconnexion de tous les appareils n'est pas disponible.",
+        });
+      }
     } else if (id === "delete-account") {
-      onDelete?.();
+      if (onDelete) {
+        onDelete();
+      } else {
+        showToast({
+          type: "error",
+          message: "La suppression du compte n'est pas disponible.",
+        });
+      }
     }
   };
 

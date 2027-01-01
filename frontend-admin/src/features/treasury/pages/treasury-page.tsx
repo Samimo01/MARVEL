@@ -5,6 +5,7 @@ import {
   type Column,
 } from "@/components/shared/feature-page";
 import { TableActions } from "@/components/shared/table-actions";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTreasury } from "@/features/treasury/hooks/use-treasury";
@@ -31,8 +32,7 @@ export default function TreasuryPage() {
     createExpense,
     updateExpense,
   } = useTreasury();
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [eventId, setEventId] = useState("");
   const [expenseRows, setExpenseRows] = useState<Fund[]>([]);
   const [expenseLoading, setExpenseLoading] = useState(false);
@@ -139,35 +139,30 @@ export default function TreasuryPage() {
     expenseId: string | null,
     formData: FormData,
   ) => {
-    setActionError("");
-    try {
-      if (expenseId) {
-        await updateExpense(selectedEventId, expenseId, formData);
-        setMessage("Dépense mise à jour.");
-      } else {
-        await createExpense(selectedEventId, formData);
-        setMessage("Dépense enregistrée.");
-      }
-      setEventId(selectedEventId);
-      setExpenseDialogOpen(false);
-      await reload();
-      await loadExpenses(undefined, selectedEventId);
-    } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "Impossible d’enregistrer la dépense.",
-      );
-      throw caught;
+    if (expenseId) {
+      await updateExpense(selectedEventId, expenseId, formData);
+      showToast({ type: "success", message: "Dépense mise à jour." });
+    } else {
+      await createExpense(selectedEventId, formData);
+      showToast({ type: "success", message: "Dépense enregistrée." });
     }
+    setEventId(selectedEventId);
+    setExpenseDialogOpen(false);
+    await reload();
+    await loadExpenses(undefined, selectedEventId);
   };
 
   const exportReport = async (format: "csv" | "xlsx" | "pdf") => {
-    setActionError("");
     try {
       await download(format);
     } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "Impossible d’exporter le rapport.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d’exporter le rapport.",
+      });
     }
   };
 
@@ -276,8 +271,6 @@ export default function TreasuryPage() {
         }
       />
 
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
-      {actionError && <p role="alert" className="mb-4 text-sm text-red-600">{actionError}</p>}
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error} <button type="button" onClick={() => void reload()}>Réessayer</button>

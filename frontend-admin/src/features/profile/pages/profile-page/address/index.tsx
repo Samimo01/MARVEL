@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PencilIcon } from "@/icons";
+import { useToast } from "@/components/shared/toast-provider";
 import { useState } from "react";
 import AddressItem from "./address-item";
 import { defaultAddressData } from "./data";
@@ -10,11 +11,13 @@ import EditAddressModal from "./edit-address-modal";
 import type { AddressData } from "./types";
 
 export default function AddressSection() {
+  const { showToast } = useToast();
   const [address, setAddress] = useState<AddressData>(defaultAddressData);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleSave = (updatedData: AddressData) => {
     setAddress(updatedData);
+    showToast({ type: "success", message: "Adresse mise à jour." });
   };
 
   return (

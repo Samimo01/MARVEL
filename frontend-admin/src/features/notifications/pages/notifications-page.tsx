@@ -4,9 +4,11 @@ import { PageMeta } from "@/components/shared/page-meta";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useToast } from "@/components/shared/toast-provider";
 
 export default function NotificationsPage() {
   const t = useTranslations("notificationsPage");
+  const { showToast } = useToast();
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const {
     notifications,
@@ -26,6 +28,23 @@ export default function NotificationsPage() {
     pageSize: 20,
     isRead: filter === "all" ? undefined : filter === "read",
   });
+
+  const runAction = (
+    action: () => Promise<void>,
+    successMessage: string,
+  ) => {
+    void action()
+      .then(() => showToast({ type: "success", message: successMessage }))
+      .catch((caught) =>
+        showToast({
+          type: "error",
+          message:
+            caught instanceof Error
+              ? caught.message
+              : "Impossible de mettre à jour les notifications.",
+        }),
+      );
+  };
 
   return (
     <div className="space-y-5">
@@ -71,7 +90,9 @@ export default function NotificationsPage() {
           <Button
             variant="outline"
             disabled={actionLoading}
-            onClick={() => void markAllRead()}
+            onClick={() =>
+              runAction(markAllRead, "Toutes les notifications sont lues.")
+            }
           >
             {t("markAllRead")}
           </Button>
@@ -122,7 +143,12 @@ export default function NotificationsPage() {
                       type="button"
                       className="text-sm font-medium text-brand-600"
                       disabled={actionLoading}
-                      onClick={() => void markRead(notification.id_notif)}
+                      onClick={() =>
+                        runAction(
+                          () => markRead(notification.id_notif),
+                          "Notification marquée comme lue.",
+                        )
+                      }
                     >
                       {t("markRead")}
                     </button>
@@ -131,7 +157,12 @@ export default function NotificationsPage() {
                     type="button"
                     className="text-sm text-red-600"
                     disabled={actionLoading}
-                    onClick={() => void remove(notification.id_notif)}
+                    onClick={() =>
+                      runAction(
+                        () => remove(notification.id_notif),
+                        "Notification supprimée.",
+                      )
+                    }
                   >
                     {t("delete")}
                   </button>

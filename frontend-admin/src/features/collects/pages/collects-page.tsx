@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { useCollects } from "@/features/collects/hooks/use-collects";
 import CollectTable from "@/features/collects/components/collect-table";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import type { Collect } from "@/features/collects/types";
 
 export default function CollectsPage() {
   const { rows, loading, error, confirm, reload, updateCollect } = useCollects();
-  const [message, setMessage] = useState("");
+  const { showToast } = useToast();
   const [editing, setEditing] = useState<(Collect & { canConfirm: boolean }) | null>(null);
   const [plannedAt, setPlannedAt] = useState("");
   const [place, setPlace] = useState("");
@@ -28,9 +29,12 @@ export default function CollectsPage() {
 
     try {
       await confirm(id);
-      setMessage("Collecte confirmée.");
+      showToast({ type: "success", message: "Collecte confirmée." });
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Erreur.");
+      showToast({
+        type: "error",
+        message: e instanceof Error ? e.message : "Erreur.",
+      });
     }
   };
 
@@ -54,10 +58,13 @@ export default function CollectsPage() {
         place: place.trim(),
       });
       setEditing(null);
-      setMessage("Collecte mise à jour.");
+      showToast({ type: "success", message: "Collecte mise à jour." });
 
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "Erreur.");
+      showToast({
+        type: "error",
+        message: caught instanceof Error ? caught.message : "Erreur.",
+      });
     } finally {
       setSaving(false);
     }
@@ -69,8 +76,6 @@ export default function CollectsPage() {
         title="Collectes"
         description="Consultez les collectes planifiées et confirmez leur réception."
       />
-
-      {message && <p className="mb-4 text-sm text-brand-600">{message}</p>}
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">

@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import DistributionDialog from "@/features/distributions/components/distribution-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const beneficiary = {
   id_ben_file: "ben-1",

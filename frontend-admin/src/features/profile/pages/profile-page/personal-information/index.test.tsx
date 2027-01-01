@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { SessionProvider, type UserSession } from "@/app/auth/session-context";
+import { renderWithToast as render } from "@/test/render-with-toast";
 import PersonalInformationSection from "./index";
 
 const mocks = vi.hoisted(() => ({

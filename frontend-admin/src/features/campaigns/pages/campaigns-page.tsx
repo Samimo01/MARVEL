@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { useCampaigns } from "@/features/campaigns/hooks/use-campaigns";
 import CampaignTable from "@/features/campaigns/components/campaign-table";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import type { Campaign } from "@/features/campaigns/types";
 
 export default function CampaignsPage() {
   const { rows, loading, error, publish, close, reload, create, update, deactivate, remove, getDetail, getGauge, getDonations } = useCampaigns();
-  const [message, setMessage] = useState("");
+  const { showToast } = useToast();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -19,12 +20,15 @@ export default function CampaignsPage() {
   const [gauge, setGauge] = useState<{ goal: number | null; collected: number; percentage: number } | null>(null);
   const [detailDonations, setDetailDonations] = useState<Array<{ id_don_f: string; amount: number; status: string; created_at: string; is_anonymous: boolean }>>([]);
   
-  const run = async (action: () => Promise<void>) => {
+  const run = async (action: () => Promise<void>, successMessage: string) => {
     try {
       await action();
-      setMessage("Opération enregistrée.");
+      showToast({ type: "success", message: successMessage });
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Erreur.");
+      showToast({
+        type: "error",
+        message: e instanceof Error ? e.message : "Erreur.",
+      });
     }
   };
 
@@ -75,19 +79,13 @@ export default function CampaignsPage() {
           {error} <button onClick={reload}>Réessayer</button>
         </p>
       )}
-      {message && (
-        <p role="status" className="mb-4 text-sm text-brand-600">
-          {message}
-        </p>
-      )}
-
       <CampaignTable
         rows={rows}
         loading={loading}
-        onPublish={(id) => void run(() => publish(id))}
+        onPublish={(id) => void run(() => publish(id), "Campagne publiée.")}
         onClose={(id) => {
           if (window.confirm("Clôturer cette campagne ?"))
-            void run(() => close(id));
+            void run(() => close(id), "Campagne clôturée.");
         }}
         onDetail={(id) => void openDetail(id)}
         onEdit={(row) => {
@@ -96,11 +94,11 @@ export default function CampaignsPage() {
         }}
         onDeactivate={(id) => {
           if (window.confirm("Désactiver cette campagne ?"))
-            void run(() => deactivate(id));
+            void run(() => deactivate(id), "Campagne désactivée.");
         }}
         onDelete={(id) => {
           if (window.confirm("Supprimer définitivement cette campagne ?"))
-            void run(() => remove(id));
+            void run(() => remove(id), "Campagne supprimée.");
         }}
       />
 
@@ -108,9 +106,15 @@ export default function CampaignsPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         campaign={editing}
-        onSave={(payload) =>
-          editing ? update(editing.id_campaign, payload) : create(payload)
-        }
+        onSave={async (payload) => {
+          if (editing) {
+            await update(editing.id_campaign, payload);
+            showToast({ type: "success", message: "Campagne mise à jour." });
+          } else {
+            await create(payload);
+            showToast({ type: "success", message: "Campagne créée." });
+          }
+        }}
       />
 
       <CampaignDetailDialog

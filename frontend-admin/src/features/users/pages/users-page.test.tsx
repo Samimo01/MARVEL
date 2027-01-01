@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import UsersPage from "@/features/users/pages/users-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const mocks = vi.hoisted(() => ({
   useUserRoles: vi.fn(),

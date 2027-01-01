@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { useNaturalDonations } from "@/features/natural-donations/hooks/use-natural-donations";
 import NaturalDonationTable from "@/features/natural-donations/components/natural-donation-table";
 import NaturalDonationDialog from "@/features/natural-donations/components/natural-donation-dialog";
@@ -9,18 +10,21 @@ export default function NaturalDonationsPage() {
   const { rows, loading, error, validate, reject, stockIn, reload, getDetail, planCollection, updateReception } =
     useNaturalDonations();
 
-  const [message, setMessage] = useState("");
+  const { showToast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogLoading, setDialogLoading] = useState(false);
   const [dialogError, setDialogError] = useState("");
   const [detail, setDetail] = useState<NaturalDonationDetail | null>(null);
 
-  const run = async (fn: () => Promise<void>) => {
+  const run = async (fn: () => Promise<void>, successMessage: string) => {
     try {
       await fn();
-      setMessage("Opération enregistrée.");
+      showToast({ type: "success", message: successMessage });
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Erreur.");
+      showToast({
+        type: "error",
+        message: e instanceof Error ? e.message : "Erreur.",
+      });
     }
   };
 
@@ -50,11 +54,6 @@ export default function NaturalDonationsPage() {
         description="Validez les déclarations, organisez leur réception et suivez les entrées en stock."
       />
 
-      {message && (
-        <p role="status" className="mb-4 text-sm text-brand-600">
-          {message}
-        </p>
-      )}
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error} <button onClick={reload}>Réessayer</button>
@@ -64,12 +63,12 @@ export default function NaturalDonationsPage() {
       <NaturalDonationTable
         rows={rows}
         loading={loading}
-        onValidate={(id) => void run(() => validate(id))}
+        onValidate={(id) => void run(() => validate(id), "Don en nature validé.")}
         onReject={(id) => {
           const reason = window.prompt(
             "Motif du refus (5 caractères minimum) :",
           );
-          if (reason) void run(() => reject(id, reason));
+          if (reason) void run(() => reject(id, reason), "Don en nature refusé.");
         }}
         onStockIn={(id) => {
           if (
@@ -77,7 +76,7 @@ export default function NaturalDonationsPage() {
               "Confirmer l'entrée en stock des articles conformes ?",
             )
           )
-            void run(() => stockIn(id));
+            void run(() => stockIn(id), "Articles ajoutés au stock.");
         }}
         onDetail={(id) => void openDetail(id)}
         onPlan={(row) => void openDetail(row.id_don_n)}

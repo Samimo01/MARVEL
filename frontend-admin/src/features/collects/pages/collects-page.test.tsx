@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import CollectsPage from "@/features/collects/pages/collects-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const mocks = vi.hoisted(() => ({
   useCollects: vi.fn(),

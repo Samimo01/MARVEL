@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useUserRoles } from "@/features/users/hooks/use-user-roles";
@@ -27,8 +28,7 @@ export default function UsersPage() {
     getDetail,
     update,
   } = useUserRoles();
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -63,15 +63,20 @@ export default function UsersPage() {
     ) {
       return;
     }
-    setActionError("");
-    setMessage("");
     try {
       await setActivation(id, active);
-      setMessage(active ? "Compte activé." : "Compte désactivé.");
+      showToast({
+        type: "success",
+        message: active ? "Compte activé." : "Compte désactivé.",
+      });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "Impossible de modifier le compte.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible de modifier le compte.",
+      });
     }
   };
 
@@ -86,19 +91,20 @@ export default function UsersPage() {
       return;
     }
     setDetailError("");
-    setActionError("");
     try {
       await update(role, type);
       if (detailUser) {
         setDetailUser(await getDetail(detailUser.id_user));
       }
-      setMessage("Affectation mise à jour.");
+      showToast({ type: "success", message: "Affectation mise à jour." });
     } catch (caught) {
-      setDetailError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de modifier le rôle.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible de modifier le rôle.",
+      });
     }
   };
 
@@ -135,12 +141,6 @@ export default function UsersPage() {
         </select>
       </div>
 
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
-      {actionError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {actionError}
-        </p>
-      )}
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}{" "}

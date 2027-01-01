@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import StockDialog from "@/features/stock/components/stock-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 describe("StockDialog", () => {
   it("requires a title and object type for creation", () => {
@@ -43,13 +44,14 @@ describe("StockDialog", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Créer" }));
 
-    await vi.waitFor(() =>
+    await vi.waitFor(() => {
       expect(onSave).toHaveBeenCalledWith({
         id_object: "object-1",
         title: "Riz",
         limit_alert: "5",
-      }),
-    );
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("Stock créé.");
+    });
   });
 
   it("shows save errors", async () => {

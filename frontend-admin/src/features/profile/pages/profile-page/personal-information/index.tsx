@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useMutableSession } from "@/app/auth/session-context";
 import { updateCurrentProfile } from "@/features/profile/api";
 import { ApiError } from "@/app/api-client";
+import { useToast } from "@/components/shared/toast-provider";
 import { PencilIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useState } from "react";
@@ -16,6 +17,7 @@ export default function PersonalInformationSection({
   className,
 }: PersonalInfoCardProps) {
   const { session, updateSession } = useMutableSession();
+  const { showToast } = useToast();
   const profileData: PersonalInfo = {
     fullName: `${session.user.firstname} ${session.user.lastname}`.trim(),
     role: session.roles.join(", "),
@@ -26,12 +28,8 @@ export default function PersonalInformationSection({
     phone: session.user.tel ?? "",
   };
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const saveProfile = async (data: PersonalInfo) => {
-    setError("");
-    setSuccess("");
     try {
       const updated = await updateCurrentProfile({
         firstname: data.firstName,
@@ -49,16 +47,25 @@ export default function PersonalInformationSection({
           tel: updated.tel,
         },
       });
-      setSuccess("Informations personnelles mises à jour.");
+      showToast({
+        type: "success",
+        message: "Informations personnelles mises à jour.",
+      });
       setIsDialogOpen(false);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError
-          ? String(caught.detail && typeof caught.detail === "object" && "detail" in caught.detail
-              ? (caught.detail as { detail: unknown }).detail
-              : caught.message)
-          : "Impossible de mettre à jour le profil.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof ApiError
+            ? String(
+                caught.detail &&
+                  typeof caught.detail === "object" &&
+                  "detail" in caught.detail
+                  ? (caught.detail as { detail: unknown }).detail
+                  : caught.message,
+              )
+            : "Impossible de mettre à jour le profil.",
+      });
     }
   };
 
@@ -113,14 +120,6 @@ export default function PersonalInformationSection({
             <InfoField label="Téléphone" value={profileData.phone} />
           </div>
         </div>
-        {(error || success) && (
-          <p
-            role={error ? "alert" : "status"}
-            className={`mt-4 text-sm ${error ? "text-red-600" : "text-green-600"}`}
-          >
-            {error || success}
-          </p>
-        )}
       </Card>
 
       {/* Edit Personal Information Dialog */}

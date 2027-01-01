@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { NaturalDonationDetail, ItemReceptionPayload } from "@/features/natural-donations/types";
+import { useToast } from "@/components/shared/toast-provider";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -31,23 +32,27 @@ export default function NaturalDonationDialog({
 }: Props) {
   const [plannedAt, setPlannedAt] = useState("");
   const [address, setAddress] = useState("");
-  const [actionError, setActionError] = useState("");
   const [pending, setPending] = useState(false);
+  const { showToast } = useToast();
 
   useEffect(() => {
     setAddress(detail?.collection_address ?? "");
-    setActionError("");
   }, [detail]);
 
-  const runAction = async (action: () => Promise<void>) => {
+  const runAction = async (
+    action: () => Promise<void>,
+    successMessage: string,
+  ) => {
     setPending(true);
-    setActionError("");
     try {
       await action();
+      showToast({ type: "success", message: successMessage });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "L'opération a échoué.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : "L'opération a échoué.",
+      });
     } finally {
       setPending(false);
     }
@@ -64,9 +69,9 @@ export default function NaturalDonationDialog({
         </DialogHeader>
 
         {loading && <p className="text-sm text-gray-500">Chargement…</p>}
-        {(error || actionError) && (
+        {error && (
           <p role="alert" className="text-sm text-red-600">
-            {error || actionError}
+            {error}
           </p>
         )}
 
@@ -100,13 +105,16 @@ export default function NaturalDonationDialog({
                   className="mt-3"
                   disabled={pending || !plannedAt || !address.trim()}
                   onClick={() =>
-                    void runAction(async () => {
-                      await onPlan(
-                        new Date(plannedAt).toISOString(),
-                        address.trim(),
-                      );
-                      onOpenChange(false);
-                    })
+                    void runAction(
+                      async () => {
+                        await onPlan(
+                          new Date(plannedAt).toISOString(),
+                          address.trim(),
+                        );
+                        onOpenChange(false);
+                      },
+                      "Collecte planifiée.",
+                    )
                   }
                 >
                   Planifier
@@ -122,7 +130,10 @@ export default function NaturalDonationDialog({
                   item={item}
                   pending={pending}
                   onSave={(payload) =>
-                    runAction(() => onReception(item.id_nat, payload))
+                    runAction(
+                      () => onReception(item.id_nat, payload),
+                      "Réception enregistrée.",
+                    )
                   }
                 />
               ))}

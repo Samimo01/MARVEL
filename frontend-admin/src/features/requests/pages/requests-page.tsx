@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -57,6 +58,7 @@ export default function RequestsPage() {
     reject,
     requestComplement,
   } = useRequests();
+  const { showToast } = useToast();
   const [detailOpen, setDetailOpen] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
   const [reasonAction, setReasonAction] = useState<"reject" | "complement">(
@@ -66,8 +68,18 @@ export default function RequestsPage() {
     null,
   );
 
-  const run = (action: () => Promise<unknown>) => {
-    void action().catch(() => undefined);
+  const run = (
+    action: () => Promise<unknown>,
+    successMessage: string,
+  ) => {
+    void action()
+      .then(() => showToast({ type: "success", message: successMessage }))
+      .catch((caught) =>
+        showToast({
+          type: "error",
+          message: caught instanceof Error ? caught.message : "Erreur.",
+        }),
+      );
   };
 
   const showDetail = (row: ProcessingRequestListItem) => {
@@ -89,19 +101,23 @@ export default function RequestsPage() {
     const id = requestId(selected);
     if (reasonAction === "reject") {
       await reject(id, reason);
+      showToast({ type: "success", message: "Demande refusée." });
     } else {
       await requestComplement(id, reason);
+      showToast({ type: "success", message: "Complément demandé." });
     }
   };
 
   const openDocument = (requestIdValue: string, documentId: string) => {
     void openSupportingDocument(requestIdValue, documentId).catch((caught) =>
-      window.alert(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d'ouvrir le justificatif.",
-      ),
-    );
+        showToast({
+          type: "error",
+          message:
+            caught instanceof Error
+              ? caught.message
+              : "Impossible d'ouvrir le justificatif.",
+        }),
+      );
   };
 
   const detailRequestId = detail ? requestId(detail) : "";
@@ -177,10 +193,12 @@ export default function RequestsPage() {
         loading={loading}
         actionLoading={actionLoading}
         onDetail={showDetail}
-        onReview={(row) => run(() => review(requestId(row)))}
+        onReview={(row) =>
+          run(() => review(requestId(row)), "Demande prise en charge.")
+        }
         onApprove={(row) => {
           if (window.confirm("Approuver cette demande ?")) {
-            run(() => approve(requestId(row)));
+            run(() => approve(requestId(row)), "Demande approuvée.");
           }
         }}
         onReject={(row) => beginReasonAction(row, "reject")}

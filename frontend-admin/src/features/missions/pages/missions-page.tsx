@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { useMissions } from "@/features/missions/hooks/use-missions";
 import MissionTable from "@/features/missions/components/mission-table";
@@ -27,8 +28,7 @@ export default function MissionsPage() {
     getSignIns,
     setSignInValidation,
   } = useMissions();
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [formOpen, setFormOpen] = useState(false);
   const [editingMission, setEditingMission] = useState<Mission | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -39,15 +39,15 @@ export default function MissionsPage() {
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
 
   const run = async (action: () => Promise<void>, successMessage: string) => {
-    setActionError("");
-    setMessage("");
     try {
       await action();
-      setMessage(successMessage);
+      showToast({ type: "success", message: successMessage });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "L’opération a échoué.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : "L’opération a échoué.",
+      });
     }
   };
 
@@ -81,12 +81,11 @@ export default function MissionsPage() {
   ) => {
     if (id) {
       await update(id, payload);
-      setMessage("Mission mise à jour.");
+      showToast({ type: "success", message: "Mission mise à jour." });
     } else {
       await create(payload);
-      setMessage("Mission créée en brouillon.");
+      showToast({ type: "success", message: "Mission créée en brouillon." });
     }
-    setActionError("");
   };
 
   const changeSignInValidation = async (
@@ -105,15 +104,20 @@ export default function MissionsPage() {
       const updatedMission = await getDetail(detailMission.id_mission);
       setSignIns(registrations);
       setDetailMission(updatedMission);
-      setMessage(
-        isValidated
+      showToast({
+        type: "success",
+        message: isValidated
           ? "Inscription validée."
           : "Validation de l’inscription retirée.",
-      );
+      });
     } catch (caught) {
-      setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de modifier l’inscription.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible de modifier l’inscription.",
+      });
     } finally {
       setPendingUserId(null);
     }
@@ -135,8 +139,6 @@ export default function MissionsPage() {
           </Button>
         }
       />
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
-      {actionError && <p role="alert" className="mb-4 text-sm text-red-600">{actionError}</p>}
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error} <button type="button" onClick={() => void reload()}>Réessayer</button>

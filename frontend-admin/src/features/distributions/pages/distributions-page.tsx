@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { useDistributions } from "@/features/distributions/hooks/use-distributions";
 import DistributionTable from "@/features/distributions/components/distribution-table";
@@ -36,6 +37,7 @@ export default function DistributionsPage() {
     confirm,
     cancel,
   } = useDistributions();
+  const { showToast } = useToast();
   const [formOpen, setFormOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [editing, setEditing] = useState<Distribution | null>(null);
@@ -58,6 +60,23 @@ export default function DistributionsPage() {
   const showDetail = (row: DistributionListItem) => {
     setDetailOpen(true);
     void openDetail(row.id_distribution);
+  };
+
+  const runAction = async (
+    action: () => Promise<unknown>,
+    successMessage: string,
+    errorMessage: string,
+  ) => {
+    try {
+      await action();
+      showToast({ type: "success", message: successMessage });
+    } catch (caught) {
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : errorMessage,
+      });
+    }
   };
 
   const openEdit = async (row: DistributionListItem) => {
@@ -124,22 +143,28 @@ export default function DistributionsPage() {
         onEdit={(row) => void openEdit(row)}
         onStockOut={(row) => {
           if (window.confirm("Effectuer la sortie de stock ?")) {
-            void stockOut(row.id_distribution).catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Sortie impossible."),
+            void runAction(
+              () => stockOut(row.id_distribution),
+              "Sortie de stock effectuée.",
+              "Sortie impossible.",
             );
           }
         }}
         onConfirm={(row) => {
           if (window.confirm("Confirmer la remise au bénéficiaire ?")) {
-            void confirm(row.id_distribution).catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Confirmation impossible."),
+            void runAction(
+              () => confirm(row.id_distribution),
+              "Distribution confirmée.",
+              "Confirmation impossible.",
             );
           }
         }}
         onCancel={(row) => {
           if (window.confirm("Annuler cette distribution ?")) {
-            void cancel(row.id_distribution).catch((caught) =>
-              window.alert(caught instanceof Error ? caught.message : "Annulation impossible."),
+            void runAction(
+              () => cancel(row.id_distribution),
+              "Distribution annulée.",
+              "Annulation impossible.",
             );
           }
         }}
@@ -151,11 +176,15 @@ export default function DistributionsPage() {
         distribution={editing}
         beneficiaries={beneficiaries}
         stocks={stocks}
-        onSave={(payload) =>
-          editing
-            ? update(editing.id_distribution, payload)
-            : create(payload as never)
-        }
+        onSave={async (payload) => {
+          if (editing) {
+            await update(editing.id_distribution, payload);
+            showToast({ type: "success", message: "Distribution mise à jour." });
+          } else {
+            await create(payload as never);
+            showToast({ type: "success", message: "Distribution créée." });
+          }
+        }}
       />
 
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>

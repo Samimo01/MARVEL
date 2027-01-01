@@ -12,8 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { changePasswordSchema } from "./schema";
 import type { ChangePasswordFormData, ChangePasswordModalProps } from "./types";
@@ -37,11 +38,10 @@ export default function ChangePasswordModal({
     },
     mode: "onTouched",
   });
-  const [submitError, setSubmitError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
-      setSubmitError("");
       reset({
         currentPassword: "",
         newPassword: "",
@@ -51,16 +51,17 @@ export default function ChangePasswordModal({
   }, [isOpen, reset]);
 
   const onSubmit = async (data: ChangePasswordFormData) => {
-    setSubmitError("");
     try {
       await onSubmitSuccess(data);
       onOpenChange(false);
     } catch (caught) {
-      setSubmitError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de modifier le mot de passe.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible de modifier le mot de passe.",
+      });
     }
   };
 
@@ -119,12 +120,6 @@ export default function ChangePasswordModal({
             />
             <FieldError errors={[errors.confirmPassword]} />
           </Field>
-          {submitError && (
-            <p role="alert" className="text-sm text-red-600">
-              {submitError}
-            </p>
-          )}
-
           <DialogFooter className="mx-0 mb-0 gap-3 p-0 pt-2 sm:justify-end">
             <DialogClose
               render={

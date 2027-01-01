@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { useFinancialDonations } from "@/features/financial-donations/hooks/use-financial-donations";
 import DonationTable from "@/features/financial-donations/components/donation-table";
 import DonationDetailDialog from "@/features/financial-donations/components/donation-detail-dialog";
@@ -20,8 +21,7 @@ export default function FinancialDonationsPage() {
   } =
     useFinancialDonations();
 
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [campaignId, setCampaignId] = useState("");
   const [status, setStatus] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -37,18 +37,20 @@ export default function FinancialDonationsPage() {
   } | null>(null);
 
   const handleReceipt = async (id: string) => {
-    setActionError("");
-    setMessage("");
-
     try {
       await openReceipt(id);
-      setMessage("Reçu PDF ouvert dans un nouvel onglet.");
+      showToast({
+        type: "success",
+        message: "Reçu PDF ouvert dans un nouvel onglet.",
+      });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d’afficher le reçu.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d’afficher le reçu.",
+      });
     }
   };
 
@@ -156,16 +158,6 @@ export default function FinancialDonationsPage() {
         </div>
       </form>
 
-      {message && (
-        <p role="status" className="mb-4 text-sm text-brand-600">
-          {message}
-        </p>
-      )}
-      {actionError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {actionError}
-        </p>
-      )}
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error} <button onClick={reload}>Réessayer</button>

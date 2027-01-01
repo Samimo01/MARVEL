@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import RequestsPage from "@/features/requests/pages/requests-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const mocks = vi.hoisted(() => ({
   useRequests: vi.fn(),
@@ -128,5 +129,28 @@ describe("RequestsPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Service indisponible.");
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(setters.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a success toast after approving a request", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    setters.approve.mockResolvedValue(undefined);
+    mocks.useRequests.mockReturnValue({
+      ...mocks.useRequests(),
+      items: [
+        {
+          ...volunteerRow,
+          request: { ...volunteerRow.request, status: "In_progress" as const },
+        },
+      ],
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Approuver" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Demande approuvée."),
+    );
+    expect(setters.approve).toHaveBeenCalledWith("vol-1");
+    confirm.mockRestore();
   });
 });

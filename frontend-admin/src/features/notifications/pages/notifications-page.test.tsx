@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import NotificationsPage from "@/features/notifications/pages/notifications-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const mocks = vi.hoisted(() => ({
   useNotifications: vi.fn(),
@@ -56,6 +57,9 @@ describe("NotificationsPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    actions.markRead.mockResolvedValue(undefined);
+    actions.markAllRead.mockResolvedValue(undefined);
+    actions.remove.mockResolvedValue(undefined);
     mocks.useNotifications.mockReturnValue({
       notifications: [notification],
       total: 25,
@@ -88,6 +92,17 @@ describe("NotificationsPage", () => {
 
     expect(actions.markRead).toHaveBeenCalledWith("notif-1");
     expect(actions.remove).toHaveBeenCalledWith("notif-1");
+  });
+
+  it("shows a success toast after marking all notifications as read", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tout marquer comme lu" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Toutes les notifications sont lues.",
+    );
+    expect(actions.markAllRead).toHaveBeenCalledTimes(1);
   });
 
   it("filters read and unread notifications", () => {

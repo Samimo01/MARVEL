@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PageHeading, DataPanel, type Column } from "@/components/shared/feature-page";
 import { TableActions } from "@/components/shared/table-actions";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +29,7 @@ export default function EventsPage() {
     update,
     remove: removeEvent,
   } = useCampaignEvents();
-  const [message, setMessage] = useState("");
+  const { showToast } = useToast();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<CampaignEvent | null>(null);
   const [campaignId, setCampaignId] = useState("");
@@ -80,10 +81,16 @@ export default function EventsPage() {
         await create(campaignId, payload);
       }
       setOpen(false);
-      setMessage("Événement enregistré.");
+      showToast({ type: "success", message: "Événement enregistré." });
 
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "Impossible d'enregistrer.");
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d'enregistrer.",
+      });
     }
   };
 
@@ -91,9 +98,15 @@ export default function EventsPage() {
     if (!window.confirm("Supprimer cet événement ?")) return;
     try {
       await removeEvent(id);
-      setMessage("Événement supprimé.");
+    showToast({ type: "success", message: "Événement supprimé." });
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "Impossible de supprimer.");
+    showToast({
+      type: "error",
+      message:
+        caught instanceof Error
+          ? caught.message
+          : "Impossible de supprimer.",
+    });
     }
   };
 
@@ -137,7 +150,6 @@ export default function EventsPage() {
         action={<Button onClick={openCreate}>Nouvel événement</Button>}
       />
 
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error} <button onClick={() => void reload()}>Réessayer</button></p>}
       <DataPanel title="Événements de collecte" rows={rows} columns={columns} loading={loading} />
 

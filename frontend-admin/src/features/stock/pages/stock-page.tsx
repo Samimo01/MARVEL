@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStock } from "@/features/stock/hooks/use-stock";
@@ -37,6 +38,7 @@ export default function StockPage() {
     remove,
     listItems,
   } = useStock();
+  const { showToast } = useToast();
   const [formOpen, setFormOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -137,13 +139,22 @@ export default function StockPage() {
         }}
         onDelete={(row) => {
           if (window.confirm(`Supprimer le stock "${row.title}" ?`)) {
-            void remove(row.id_stock).catch((caught) =>
-              window.alert(
-                caught instanceof Error
-                  ? caught.message
-                  : "Impossible de supprimer le stock.",
-              ),
-            );
+            void remove(row.id_stock)
+              .then(() =>
+                showToast({
+                  type: "success",
+                  message: "Stock supprimé.",
+                }),
+              )
+              .catch((caught) =>
+                showToast({
+                type: "error",
+                message:
+                  caught instanceof Error
+                    ? caught.message
+                    : "Impossible de supprimer le stock.",
+                }),
+              );
           }
         }}
       />

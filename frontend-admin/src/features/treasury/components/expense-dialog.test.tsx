@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import ExpenseDialog from "@/features/treasury/components/expense-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 describe("ExpenseDialog", () => {
   it("requires event, amount, category and date", () => {

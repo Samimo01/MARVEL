@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/shared/toast-provider";
 import type { Campaign, CampaignPayload } from "@/features/campaigns/types";
 import { useEffect, useState } from "react";
 
@@ -31,7 +32,7 @@ export default function CampaignDialog({
   const [finishAt, setFinishAt] = useState("");
   const [categories, setCategories] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setTitle(campaign?.title ?? "");
@@ -40,12 +41,10 @@ export default function CampaignDialog({
     setStartAt(campaign?.start_at ? toLocalDateTime(campaign.start_at) : "");
     setFinishAt(campaign?.finish_at ? toLocalDateTime(campaign.finish_at) : "");
     setCategories(campaign?.categories?.join(", ") ?? "");
-    setError("");
   }, [campaign, open]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       await onSave({
         title: title.trim(),
@@ -60,7 +59,13 @@ export default function CampaignDialog({
       });
       onOpenChange(false);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer.");
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible d'enregistrer.",
+      });
     } finally {
       setPending(false);
     }
@@ -101,7 +106,6 @@ export default function CampaignDialog({
             <Input type="datetime-local" value={finishAt} onChange={(event) => setFinishAt(event.target.value)} />
           </div>
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
           <Button disabled={pending || title.trim().length < 3} onClick={() => void submit()}>

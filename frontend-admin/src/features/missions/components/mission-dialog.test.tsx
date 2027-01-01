@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import MissionDialog from "@/features/missions/components/mission-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 describe("MissionDialog", () => {
   it("rejects a finish date before the start date", () => {

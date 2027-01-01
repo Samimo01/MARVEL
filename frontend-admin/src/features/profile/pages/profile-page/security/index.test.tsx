@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { ApiError } from "@/app/api-client";
+import { renderWithToast as render } from "@/test/render-with-toast";
 import SecuritySection from "./index";
 
 const mocks = vi.hoisted(() => ({

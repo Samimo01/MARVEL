@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type {
   ObjectType,
   StockCreatePayload,
@@ -36,18 +37,16 @@ export default function StockDialog({
   const [title, setTitle] = useState("");
   const [limitAlert, setLimitAlert] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setIdObject(stock?.id_object ?? "");
     setTitle(stock?.title ?? "");
     setLimitAlert(stock?.limit_alert ?? "");
-    setError("");
   }, [open, stock]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       if (stock) {
         await onSave({
@@ -62,11 +61,17 @@ export default function StockDialog({
           limit_alert: limitAlert.trim() || null,
         } satisfies StockCreatePayload);
       }
+      showToast({
+        type: "success",
+        message: stock ? "Stock mis à jour." : "Stock créé.",
+      });
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Impossible d'enregistrer.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : "Impossible d'enregistrer.",
+      });
     } finally {
       setPending(false);
     }
@@ -123,11 +128,6 @@ export default function StockDialog({
             />
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Annuler

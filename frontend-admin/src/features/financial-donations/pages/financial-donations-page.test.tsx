@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import FinancialDonationsPage from "@/features/financial-donations/pages/financial-donations-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
 
 const mocks = vi.hoisted(() => ({
   useFinancialDonations: vi.fn(),
