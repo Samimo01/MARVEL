@@ -180,6 +180,155 @@
       "loadError": "تعذر تحميل لوحة التحكم."
     }
   },
+  "campaigns": {
+    "meta": {
+      "title": "الحملات",
+      "description": "إدارة حملات جمع التبرعات."
+    },
+    "heading": {
+      "title": "الحملات",
+      "description": "أنشئ حملات جمع التبرعات وانشرها وتابعها."
+    },
+    "currency": "دج",
+    "actions": {
+      "create": "حملة جديدة",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "publish": "نشر",
+      "close": "إغلاق",
+      "deactivate": "تعطيل",
+      "delete": "حذف"
+    },
+    "statuses": {
+      "draft": "مسودة",
+      "inProgress": "قيد التنفيذ",
+      "published": "منشورة",
+      "completed": "مكتملة",
+      "closed": "مغلقة",
+      "inactive": "غير نشطة"
+    },
+    "donationStatuses": {
+      "succeeded": "ناجح",
+      "received": "مستلم",
+      "pending": "قيد الانتظار",
+      "failed": "فشل",
+      "refused": "مرفوض"
+    },
+    "table": {
+      "title": "جميع الحملات",
+      "description": "الحملات المتاحة حسب دورك.",
+      "campaign": "الحملة",
+      "goal": "الهدف",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد حملات لعرضها."
+    },
+    "dialog": {
+      "createTitle": "حملة جديدة",
+      "editTitle": "تعديل الحملة",
+      "description": "أدخل المعلومات العامة للحملة.",
+      "titleLabel": "العنوان",
+      "descriptionLabel": "الوصف",
+      "goalLabel": "الهدف ({currency})",
+      "categoriesLabel": "الفئات",
+      "categoriesPlaceholder": "حالات طارئة، صحة",
+      "startLabel": "البداية",
+      "endLabel": "النهاية",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "create": "إنشاء"
+    },
+    "detail": {
+      "defaultTitle": "تفاصيل الحملة",
+      "defaultDescription": "معلومات متابعة الحملة.",
+      "status": "الحالة",
+      "goal": "الهدف",
+      "collected": "المبلغ المحصل",
+      "progress": "التقدم",
+      "closureReason": "سبب الإغلاق",
+      "donations": "التبرعات المرتبطة",
+      "emptyDonations": "لا توجد تبرعات مرتبطة.",
+      "donationColumns": {
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "date": "التاريخ"
+      }
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "detailLoadError": "تعذر تحميل الحملة.",
+      "saveError": "تعذر حفظ الحملة.",
+      "confirmClose": "هل تريد إغلاق هذه الحملة؟",
+      "confirmDeactivate": "هل تريد تعطيل هذه الحملة؟",
+      "confirmDelete": "هل تريد حذف هذه الحملة نهائياً؟",
+      "publishSuccess": "تم نشر الحملة.",
+      "closeSuccess": "تم إغلاق الحملة.",
+      "deactivateSuccess": "تم تعطيل الحملة.",
+      "deleteSuccess": "تم حذف الحملة.",
+      "createSuccess": "تم إنشاء الحملة.",
+      "updateSuccess": "تم تحديث الحملة."
+    },
+    "events": {
+      "currency": "دج",
+      "meta": {
+        "title": "الفعاليات",
+        "description": "إدارة الفعاليات المرتبطة بالحملات."
+      },
+      "heading": {
+        "title": "الفعاليات",
+        "description": "إدارة الفعاليات المرتبطة بالحملات."
+      },
+      "actions": {
+        "create": "فعالية جديدة",
+        "edit": "تعديل",
+        "delete": "حذف"
+      },
+      "table": {
+        "title": "فعاليات الجمع",
+        "description": "الفعاليات المرتبطة بالحملات.",
+        "event": "الفعالية",
+        "campaign": "الحملة",
+        "place": "الموقع",
+        "date": "التاريخ",
+        "actions": "الإجراءات",
+        "empty": "لا توجد فعاليات لعرضها."
+      },
+      "dialog": {
+        "createTitle": "فعالية جديدة",
+        "editTitle": "تعديل الفعالية",
+        "description": "معلومات تشغيلية عن الفعالية.",
+        "campaign": "الحملة",
+        "selectCampaign": "اختر حملة",
+        "title": "العنوان",
+        "descriptionLabel": "الوصف",
+        "date": "التاريخ",
+        "place": "الموقع",
+        "expectedDonationTypes": "أنواع التبرعات المتوقعة",
+        "selectDonationType": "اختر نوع التبرع",
+        "goalLabel": "الهدف ({currency})",
+        "cancel": "إلغاء",
+        "save": "حفظ"
+      },
+      "donationTypes": {
+        "nature": "تبرعات عينية",
+        "mixed": "تبرعات مالية وعينية",
+        "finnancial": "تبرعات مالية"
+      },
+      "feedback": {
+        "loading": "جارٍ التحميل…",
+        "retry": "إعادة المحاولة",
+        "unexpected": "حدث خطأ غير متوقع.",
+        "confirmDelete": "هل تريد حذف هذه الفعالية؟",
+        "saveSuccess": "تم حفظ الفعالية.",
+        "saveError": "تعذر حفظ الفعالية.",
+        "deleteSuccess": "تم حذف الفعالية.",
+        "deleteError": "تعذر حذف الفعالية."
+      }
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "التبرعات العينية",

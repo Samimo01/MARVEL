@@ -180,6 +180,155 @@
       "loadError": "Unable to load the dashboard."
     }
   },
+  "campaigns": {
+    "meta": {
+      "title": "Campaigns",
+      "description": "Manage fundraising campaigns."
+    },
+    "heading": {
+      "title": "Campaigns",
+      "description": "Create, publish, and track fundraising campaigns."
+    },
+    "currency": "DZD",
+    "actions": {
+      "create": "New campaign",
+      "details": "Details",
+      "edit": "Edit",
+      "publish": "Publish",
+      "close": "Close",
+      "deactivate": "Deactivate",
+      "delete": "Delete"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "inProgress": "In progress",
+      "published": "Published",
+      "completed": "Completed",
+      "closed": "Closed",
+      "inactive": "Inactive"
+    },
+    "donationStatuses": {
+      "succeeded": "Succeeded",
+      "received": "Received",
+      "pending": "Pending",
+      "failed": "Failed",
+      "refused": "Rejected"
+    },
+    "table": {
+      "title": "All campaigns",
+      "description": "Campaigns available to your role.",
+      "campaign": "Campaign",
+      "goal": "Goal",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No campaigns to display."
+    },
+    "dialog": {
+      "createTitle": "New campaign",
+      "editTitle": "Edit campaign",
+      "description": "Enter the campaign's public information.",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "goalLabel": "Goal ({currency})",
+      "categoriesLabel": "Categories",
+      "categoriesPlaceholder": "Emergency, Health",
+      "startLabel": "Start",
+      "endLabel": "End",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Create"
+    },
+    "detail": {
+      "defaultTitle": "Campaign details",
+      "defaultDescription": "Campaign tracking information.",
+      "status": "Status",
+      "goal": "Goal",
+      "collected": "Collected",
+      "progress": "Progress",
+      "closureReason": "Closure reason",
+      "donations": "Associated donations",
+      "emptyDonations": "No associated donations.",
+      "donationColumns": {
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date"
+      }
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "detailLoadError": "Unable to load the campaign.",
+      "saveError": "Unable to save the campaign.",
+      "confirmClose": "Close this campaign?",
+      "confirmDeactivate": "Deactivate this campaign?",
+      "confirmDelete": "Permanently delete this campaign?",
+      "publishSuccess": "Campaign published.",
+      "closeSuccess": "Campaign closed.",
+      "deactivateSuccess": "Campaign deactivated.",
+      "deleteSuccess": "Campaign deleted.",
+      "createSuccess": "Campaign created.",
+      "updateSuccess": "Campaign updated."
+    },
+    "events": {
+      "currency": "DZD",
+      "meta": {
+        "title": "Events",
+        "description": "Manage events linked to campaigns."
+      },
+      "heading": {
+        "title": "Events",
+        "description": "Manage events linked to campaigns."
+      },
+      "actions": {
+        "create": "New event",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "table": {
+        "title": "Collection events",
+        "description": "Events associated with campaigns.",
+        "event": "Event",
+        "campaign": "Campaign",
+        "place": "Location",
+        "date": "Date",
+        "actions": "Actions",
+        "empty": "No events to display."
+      },
+      "dialog": {
+        "createTitle": "New event",
+        "editTitle": "Edit event",
+        "description": "Operational information about the event.",
+        "campaign": "Campaign",
+        "selectCampaign": "Select a campaign",
+        "title": "Title",
+        "descriptionLabel": "Description",
+        "date": "Date",
+        "place": "Location",
+        "expectedDonationTypes": "Expected donation types",
+        "selectDonationType": "Select a donation type",
+        "goalLabel": "Goal ({currency})",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "donationTypes": {
+        "nature": "In-kind donations",
+        "mixed": "Financial and in-kind donations",
+        "finnancial": "Financial donations"
+      },
+      "feedback": {
+        "loading": "Loading…",
+        "retry": "Retry",
+        "unexpected": "An unexpected error occurred.",
+        "confirmDelete": "Delete this event?",
+        "saveSuccess": "Event saved.",
+        "saveError": "Unable to save the event.",
+        "deleteSuccess": "Event deleted.",
+        "deleteError": "Unable to delete the event."
+      }
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "In-kind donations",

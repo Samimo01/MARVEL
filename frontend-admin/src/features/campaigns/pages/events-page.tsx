@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading, DataPanel, type Column } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
 import { TableActions } from "@/components/shared/table-actions";
 import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
@@ -15,10 +16,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCampaignEvents } from "@/features/campaigns/hooks/use-campaign-events";
 import type { CampaignEvent, CampaignEventPayload } from "@/features/campaigns/types";
 import { PencilIcon, TrashBinIcon } from "@/icons";
+import { useLocale, useTranslations } from "@/i18n";
 
 type EventRow = CampaignEvent;
 
+const donationTypeOptions = [
+  { value: "Nature", labelKey: "donationTypes.nature" },
+  { value: "Mixed", labelKey: "donationTypes.mixed" },
+  { value: "Finnancial", labelKey: "donationTypes.finnancial" },
+] as const;
+
 export default function EventsPage() {
+  const t = useTranslations("campaigns.events");
+  const locale = useLocale();
   const {
     events: rows,
     campaignOptions,
@@ -39,6 +49,9 @@ export default function EventsPage() {
   const [eventAt, setEventAt] = useState("");
   const [place, setPlace] = useState("");
   const [goal, setGoal] = useState("");
+  const campaignTitles = new Map(
+    campaignOptions.map((campaign) => [campaign.id_campaign, campaign.title]),
+  );
 
   const openCreate = () => {
     setEditing(null);
@@ -81,57 +94,62 @@ export default function EventsPage() {
         await create(campaignId, payload);
       }
       setOpen(false);
-      showToast({ type: "success", message: "Événement enregistré." });
-
+      showToast({ type: "success", message: t("feedback.saveSuccess") });
     } catch (caught) {
       showToast({
         type: "error",
         message:
           caught instanceof Error
             ? caught.message
-            : "Impossible d'enregistrer.",
+            : t("feedback.saveError"),
       });
     }
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("Supprimer cet événement ?")) return;
+    if (!window.confirm(t("feedback.confirmDelete"))) return;
     try {
       await removeEvent(id);
-    showToast({ type: "success", message: "Événement supprimé." });
+      showToast({ type: "success", message: t("feedback.deleteSuccess") });
     } catch (caught) {
-    showToast({
-      type: "error",
-      message:
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de supprimer.",
-    });
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.deleteError"),
+      });
     }
   };
 
   const columns: Column<EventRow>[] = [
-    { key: "title", label: "Événement" },
-    { key: "place", label: "Lieu", render: (row) => row.place ?? "—" },
+    { key: "title", label: t("table.event") },
+    {
+      key: "campaign",
+      label: t("table.campaign"),
+      render: (row) => campaignTitles.get(row.id_campaign) ?? row.id_campaign,
+    },
+    { key: "place", label: t("table.place"), render: (row) => row.place ?? "—" },
     {
       key: "event_at",
-      label: "Date",
-      render: (row) => row.event_at ? new Date(row.event_at).toLocaleString("fr-FR") : "—",
+      label: t("table.date"),
+      render: (row) =>
+        row.event_at ? new Date(row.event_at).toLocaleString(locale) : "—",
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => (
         <TableActions
           actions={[
             {
-              label: "Modifier",
+              label: t("actions.edit"),
               icon: <PencilIcon />,
               variant: "primary",
               onClick: () => openEdit(row),
             },
             {
-              label: "Supprimer",
+              label: t("actions.delete"),
               icon: <TrashBinIcon />,
               variant: "destructive",
               onClick: () => void remove(row.id_event),
@@ -144,32 +162,51 @@ export default function EventsPage() {
 
   return (
     <div>
+      <PageMeta title={t("meta.title")} description={t("meta.description")} />
       <PageHeading
-        title="Événements"
-        description="Gérez les événements rattachés aux campagnes."
-        action={<Button onClick={openCreate}>Nouvel événement</Button>}
+        title={t("heading.title")}
+        description={t("heading.description")}
+        action={<Button onClick={openCreate}>{t("actions.create")}</Button>}
       />
 
-      {error && <p role="alert" className="mb-4 text-sm text-red-600">{error} <button onClick={() => void reload()}>Réessayer</button></p>}
-      <DataPanel title="Événements de collecte" rows={rows} columns={columns} loading={loading} />
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {error}{" "}
+          <button onClick={() => void reload()}>{t("feedback.retry")}</button>
+        </p>
+      )}
+      <DataPanel
+        title={t("table.title")}
+        description={t("table.description")}
+        rows={rows}
+        columns={columns}
+        loading={loading}
+        loadingLabel={t("feedback.loading")}
+        empty={t("table.empty")}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing ? "Modifier l'événement" : "Nouvel événement"}</DialogTitle>
-            <DialogDescription>Informations opérationnelles de l'événement.</DialogDescription>
+            <DialogTitle>
+              {editing ? t("dialog.editTitle") : t("dialog.createTitle")}
+            </DialogTitle>
+            <DialogDescription>{t("dialog.description")}</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {!editing && (
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-sm font-medium">Campagne *</label>
+                <label htmlFor="event-campaign" className="mb-1.5 block text-sm font-medium">
+                  {t("dialog.campaign")} *
+                </label>
                 <select
+                  id="event-campaign"
                   className="h-11 w-full rounded-[10px] border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
                   value={campaignId}
                   onChange={(event) => setCampaignId(event.target.value)}
                 >
-                  <option value="">Sélectionner une campagne</option>
+                  <option value="">{t("dialog.selectCampaign")}</option>
                   {campaignOptions.map((campaign) => (
                     <option key={campaign.id_campaign} value={campaign.id_campaign}>{campaign.title}</option>
                   ))}
@@ -178,38 +215,68 @@ export default function EventsPage() {
             )}
 
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium">Titre *</label>
-              <Input value={title} onChange={(event) => setTitle(event.target.value)} />
+              <label htmlFor="event-title" className="mb-1.5 block text-sm font-medium">
+                {t("dialog.title")} *
+              </label>
+              <Input id="event-title" value={title} onChange={(event) => setTitle(event.target.value)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium">Description</label>
+              <label className="mb-1.5 block text-sm font-medium">
+                {t("dialog.descriptionLabel")}
+              </label>
               <Textarea value={description} onChange={(event) => setDescription(event.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">Date</label>
+              <label className="mb-1.5 block text-sm font-medium">
+                {t("dialog.date")}
+              </label>
               <Input type="datetime-local" value={eventAt} onChange={(event) => setEventAt(event.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">Lieu</label>
+              <label className="mb-1.5 block text-sm font-medium">
+                {t("dialog.place")}
+              </label>
               <Input value={place} onChange={(event) => setPlace(event.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">Types de dons attendus</label>
-              <Input value={types} onChange={(event) => setTypes(event.target.value)} />
+              <label htmlFor="event-donation-type" className="mb-1.5 block text-sm font-medium">
+                {t("dialog.expectedDonationTypes")}
+              </label>
+              <select
+                id="event-donation-type"
+                className="h-11 w-full rounded-[10px] border border-gray-300 px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+                value={types}
+                onChange={(event) => setTypes(event.target.value)}
+              >
+                <option value="">{t("dialog.selectDonationType")}</option>
+                {types &&
+                  !donationTypeOptions.some((option) => option.value === types) && (
+                    <option value={types}>{types}</option>
+                  )}
+                {donationTypeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey)}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">Objectif (DA)</label>
+              <label className="mb-1.5 block text-sm font-medium">
+                {t("dialog.goalLabel", { currency: t("currency") })}
+              </label>
               <Input type="number" min="0" step="0.01" value={goal} onChange={(event) => setGoal(event.target.value)} />
             </div>
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {t("dialog.cancel")}
+            </Button>
             <Button
               disabled={title.trim().length < 1 || (!editing && !campaignId)}
               onClick={() => void save()}
             >
-              Enregistrer
+              {t("dialog.save")}
             </Button>
           </div>
         </DialogContent>

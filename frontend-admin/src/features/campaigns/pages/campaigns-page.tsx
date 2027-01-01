@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
 import { useCampaigns } from "@/features/campaigns/hooks/use-campaigns";
 import CampaignTable from "@/features/campaigns/components/campaign-table";
@@ -7,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import CampaignDialog from "@/features/campaigns/components/campaign-dialog";
 import CampaignDetailDialog from "@/features/campaigns/components/campaign-detail-dialog";
 import type { Campaign } from "@/features/campaigns/types";
+import { useTranslations } from "@/i18n";
 
 export default function CampaignsPage() {
+  const t = useTranslations("campaigns");
   const { rows, loading, error, publish, close, reload, create, update, deactivate, remove, getDetail, getGauge, getDonations } = useCampaigns();
   const { showToast } = useToast();
   const [formOpen, setFormOpen] = useState(false);
@@ -27,7 +30,7 @@ export default function CampaignsPage() {
     } catch (e) {
       showToast({
         type: "error",
-        message: e instanceof Error ? e.message : "Erreur.",
+        message: e instanceof Error ? e.message : t("feedback.unexpected"),
       });
     }
   };
@@ -53,12 +56,12 @@ export default function CampaignsPage() {
       setDetailCampaign(campaign);
       setGauge(campaignGauge);
       setDetailDonations(donations);
-
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger la campagne.",
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
       );
-
     } finally {
       setDetailLoading(false);
     }
@@ -66,26 +69,27 @@ export default function CampaignsPage() {
 
   return (
     <div>
+      <PageMeta title={t("meta.title")} description={t("meta.description")} />
       <PageHeading
-        title="Campagnes"
-        description="Créez, publiez et suivez les campagnes de collecte."
-        action={
-          <Button onClick={openCreate}>Nouvelle campagne</Button>
-        }
+        title={t("heading.title")}
+        description={t("heading.description")}
+        action={<Button onClick={openCreate}>{t("actions.create")}</Button>}
       />
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>Réessayer</button>
+          {error} <button onClick={reload}>{t("feedback.retry")}</button>
         </p>
       )}
       <CampaignTable
         rows={rows}
         loading={loading}
-        onPublish={(id) => void run(() => publish(id), "Campagne publiée.")}
+        onPublish={(id) =>
+          void run(() => publish(id), t("feedback.publishSuccess"))
+        }
         onClose={(id) => {
-          if (window.confirm("Clôturer cette campagne ?"))
-            void run(() => close(id), "Campagne clôturée.");
+          if (window.confirm(t("feedback.confirmClose")))
+            void run(() => close(id), t("feedback.closeSuccess"));
         }}
         onDetail={(id) => void openDetail(id)}
         onEdit={(row) => {
@@ -93,12 +97,12 @@ export default function CampaignsPage() {
           setFormOpen(true);
         }}
         onDeactivate={(id) => {
-          if (window.confirm("Désactiver cette campagne ?"))
-            void run(() => deactivate(id), "Campagne désactivée.");
+          if (window.confirm(t("feedback.confirmDeactivate")))
+            void run(() => deactivate(id), t("feedback.deactivateSuccess"));
         }}
         onDelete={(id) => {
-          if (window.confirm("Supprimer définitivement cette campagne ?"))
-            void run(() => remove(id), "Campagne supprimée.");
+          if (window.confirm(t("feedback.confirmDelete")))
+            void run(() => remove(id), t("feedback.deleteSuccess"));
         }}
       />
 
@@ -109,10 +113,13 @@ export default function CampaignsPage() {
         onSave={async (payload) => {
           if (editing) {
             await update(editing.id_campaign, payload);
-            showToast({ type: "success", message: "Campagne mise à jour." });
+            showToast({
+              type: "success",
+              message: t("feedback.updateSuccess"),
+            });
           } else {
             await create(payload);
-            showToast({ type: "success", message: "Campagne créée." });
+            showToast({ type: "success", message: t("feedback.createSuccess") });
           }
         }}
       />

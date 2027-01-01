@@ -180,6 +180,155 @@
       "loadError": "Impossible de charger le tableau de bord."
     }
   },
+  "campaigns": {
+    "meta": {
+      "title": "Campagnes",
+      "description": "Gestion des campagnes de collecte de l’association."
+    },
+    "heading": {
+      "title": "Campagnes",
+      "description": "Créez, publiez et suivez les campagnes de collecte."
+    },
+    "currency": "DA",
+    "actions": {
+      "create": "Nouvelle campagne",
+      "details": "Détail",
+      "edit": "Modifier",
+      "publish": "Publier",
+      "close": "Clôturer",
+      "deactivate": "Désactiver",
+      "delete": "Supprimer"
+    },
+    "statuses": {
+      "draft": "Brouillon",
+      "inProgress": "En cours",
+      "published": "Publiée",
+      "completed": "Terminée",
+      "closed": "Clôturée",
+      "inactive": "Désactivée"
+    },
+    "donationStatuses": {
+      "succeeded": "Réussi",
+      "received": "Reçu",
+      "pending": "En attente",
+      "failed": "Échoué",
+      "refused": "Refusé"
+    },
+    "table": {
+      "title": "Toutes les campagnes",
+      "description": "Campagnes accessibles selon votre rôle.",
+      "campaign": "Campagne",
+      "goal": "Objectif",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune campagne à afficher."
+    },
+    "dialog": {
+      "createTitle": "Nouvelle campagne",
+      "editTitle": "Modifier la campagne",
+      "description": "Renseignez les informations publiques de la campagne.",
+      "titleLabel": "Titre",
+      "descriptionLabel": "Description",
+      "goalLabel": "Objectif ({currency})",
+      "categoriesLabel": "Catégories",
+      "categoriesPlaceholder": "Urgence, Santé",
+      "startLabel": "Début",
+      "endLabel": "Fin",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "create": "Créer"
+    },
+    "detail": {
+      "defaultTitle": "Détail de la campagne",
+      "defaultDescription": "Informations de suivi.",
+      "status": "Statut",
+      "goal": "Objectif",
+      "collected": "Collecté",
+      "progress": "Progression",
+      "closureReason": "Motif de clôture",
+      "donations": "Dons associés",
+      "emptyDonations": "Aucun don associé.",
+      "donationColumns": {
+        "amount": "Montant",
+        "status": "Statut",
+        "date": "Date"
+      }
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "unexpected": "Une erreur est survenue.",
+      "detailLoadError": "Impossible de charger la campagne.",
+      "saveError": "Impossible d'enregistrer la campagne.",
+      "confirmClose": "Clôturer cette campagne ?",
+      "confirmDeactivate": "Désactiver cette campagne ?",
+      "confirmDelete": "Supprimer définitivement cette campagne ?",
+      "publishSuccess": "Campagne publiée.",
+      "closeSuccess": "Campagne clôturée.",
+      "deactivateSuccess": "Campagne désactivée.",
+      "deleteSuccess": "Campagne supprimée.",
+      "createSuccess": "Campagne créée.",
+      "updateSuccess": "Campagne mise à jour."
+    },
+    "events": {
+      "currency": "DA",
+      "meta": {
+        "title": "Événements",
+        "description": "Gestion des événements rattachés aux campagnes."
+      },
+      "heading": {
+        "title": "Événements",
+        "description": "Gérez les événements rattachés aux campagnes."
+      },
+      "actions": {
+        "create": "Nouvel événement",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "table": {
+        "title": "Événements de collecte",
+        "description": "Événements associés aux campagnes.",
+        "event": "Événement",
+        "campaign": "Campagne",
+        "place": "Lieu",
+        "date": "Date",
+        "actions": "Actions",
+        "empty": "Aucun événement à afficher."
+      },
+      "dialog": {
+        "createTitle": "Nouvel événement",
+        "editTitle": "Modifier l'événement",
+        "description": "Informations opérationnelles de l'événement.",
+        "campaign": "Campagne",
+        "selectCampaign": "Sélectionner une campagne",
+        "title": "Titre",
+        "descriptionLabel": "Description",
+        "date": "Date",
+        "place": "Lieu",
+        "expectedDonationTypes": "Types de dons attendus",
+        "selectDonationType": "Sélectionner un type de don",
+        "goalLabel": "Objectif ({currency})",
+        "cancel": "Annuler",
+        "save": "Enregistrer"
+      },
+      "donationTypes": {
+        "nature": "Dons en nature",
+        "mixed": "Dons financiers et en nature",
+        "finnancial": "Dons financiers"
+      },
+      "feedback": {
+        "loading": "Chargement…",
+        "retry": "Réessayer",
+        "unexpected": "Une erreur est survenue.",
+        "confirmDelete": "Supprimer cet événement ?",
+        "saveSuccess": "Événement enregistré.",
+        "saveError": "Impossible d'enregistrer l'événement.",
+        "deleteSuccess": "Événement supprimé.",
+        "deleteError": "Impossible de supprimer l'événement."
+      }
+    }
+  },
   "naturalDonations": {
     "meta": {
       "title": "Dons en nature",

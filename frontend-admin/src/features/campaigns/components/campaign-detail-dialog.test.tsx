@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import CampaignDetailDialog from "@/features/campaigns/components/campaign-detail-dialog";
+import i18n from "@/i18n/config";
 
 describe("CampaignDetailDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders loading and error states", () => {
     const { rerender } = render(
       <CampaignDetailDialog
@@ -60,6 +65,6 @@ describe("CampaignDetailDialog", () => {
     expect(screen.getByText("Campagne Hiver")).toBeInTheDocument();
     expect(screen.getByText("Objectif atteint")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "75");
-    expect(screen.getByText("Received")).toBeInTheDocument();
+    expect(screen.getByText("Reçu")).toBeInTheDocument();
   });
 });

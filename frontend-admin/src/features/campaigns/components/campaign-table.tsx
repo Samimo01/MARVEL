@@ -5,6 +5,7 @@ import {
 } from "@/components/shared/feature-page";
 import { TableActions } from "@/components/shared/table-actions";
 import type { Campaign } from "@/features/campaigns/types";
+import { useLocale, useTranslations } from "@/i18n";
 import {
   EyeIcon,
   MinusIcon,
@@ -40,10 +41,25 @@ export default function CampaignTable({
   onDeactivate: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
+  const t = useTranslations("campaigns");
+  const locale = useLocale();
+  const statusKeys: Record<string, string> = {
+    draft: "draft",
+    in_progress: "inProgress",
+    published: "published",
+    success: "completed",
+    closed: "closed",
+    invisible: "inactive",
+  };
+  const translateStatus = (status: string) => {
+    const key = statusKeys[status.toLowerCase()];
+    return key ? t(`statuses.${key}`) : status;
+  };
+
   const columns: Column<CampaignRow>[] = [
     {
       key: "title",
-      label: "Campagne",
+      label: t("table.campaign"),
       render: (row) => (
         <div>
           <p className="font-medium text-gray-800 dark:text-white">
@@ -57,30 +73,37 @@ export default function CampaignTable({
     },
     {
       key: "goal",
-      label: "Objectif",
+      label: t("table.goal"),
       render: (row) =>
-        row.goal ? `${Number(row.goal).toLocaleString("fr-FR")} DA` : "—",
+        row.goal
+          ? `${new Intl.NumberFormat(locale).format(Number(row.goal))} ${t("currency")}`
+          : "—",
     },
     {
       key: "status",
-      label: "Statut",
-      render: (row) => <StatusPill value={row.status} />,
+      label: t("table.status"),
+      render: (row) => (
+        <StatusPill
+          value={translateStatus(row.status)}
+          colorValue={row.status}
+        />
+      ),
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => (
         <TableActions
           actions={[
             {
-              label: "Détail",
+              label: t("actions.details"),
               icon: <EyeIcon />,
               onClick: () => onDetail(row.id_campaign),
             },
             ...(row.canEdit
               ? [
                   {
-                    label: "Modifier",
+                    label: t("actions.edit"),
                     icon: <PencilIcon />,
                     variant: "primary" as const,
                     onClick: () => onEdit(row),
@@ -90,7 +113,7 @@ export default function CampaignTable({
             ...(row.canPublish
               ? [
                   {
-                    label: "Publier",
+                    label: t("actions.publish"),
                     icon: <UploadIcon />,
                     variant: "primary" as const,
                     onClick: () => onPublish(row.id_campaign),
@@ -100,7 +123,7 @@ export default function CampaignTable({
             ...(row.canClose
               ? [
                   {
-                    label: "Clôturer",
+                    label: t("actions.close"),
                     icon: <XIcon />,
                     variant: "warning" as const,
                     onClick: () => onClose(row.id_campaign),
@@ -110,7 +133,7 @@ export default function CampaignTable({
             ...(row.canDeactivate
               ? [
                   {
-                    label: "Désactiver",
+                    label: t("actions.deactivate"),
                     icon: <MinusIcon />,
                     variant: "warning" as const,
                     onClick: () => onDeactivate(row.id_campaign),
@@ -120,7 +143,7 @@ export default function CampaignTable({
             ...(row.canEdit
               ? [
                   {
-                    label: "Supprimer",
+                    label: t("actions.delete"),
                     icon: <TrashBinIcon />,
                     variant: "destructive" as const,
                     onClick: () => onDelete(row.id_campaign),
@@ -135,11 +158,13 @@ export default function CampaignTable({
 
   return (
     <DataPanel
-      title="Toutes les campagnes"
-      description="Campagnes accessibles à votre rôle"
+      title={t("table.title")}
+      description={t("table.description")}
       rows={rows}
       columns={columns}
       loading={loading}
+      loadingLabel={t("feedback.loading")}
+      empty={t("table.empty")}
     />
   );
 }
