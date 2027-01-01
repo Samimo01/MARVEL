@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
+// import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
 import {
   Card,
   CardContent,
@@ -56,8 +56,11 @@ export function PageHeading({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <PageBreadcrumb pageTitle={title} />
-        <p className="-mt-4 text-sm text-gray-500 dark:text-gray-400">
+        {/* <PageBreadcrumb pageTitle={title} /> */}
+        <h2 className="text-title-lg font-semibold text-gray-800 dark:text-white/90">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {description}
         </p>
       </div>
