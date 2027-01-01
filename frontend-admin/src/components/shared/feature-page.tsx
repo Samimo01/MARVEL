@@ -9,6 +9,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 function primitiveString(value: unknown): string | null {
   if (typeof value === "string") return value;
@@ -85,46 +92,44 @@ export function DataPanel<T extends object>({
         {badge && <Badge color="info">{badge}</Badge>}
       </CardHeader>
       <CardContent className="overflow-x-auto p-0">
-        <table className="w-full min-w-[640px] text-start text-sm">
-          <thead>
-            <tr className="border-y border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
+        <Table className="w-full min-w-[640px]">
+          <TableHeader>
+            <TableRow className="text-xs uppercase tracking-wide text-gray-500 hover:bg-transparent dark:text-gray-400 dark:hover:bg-transparent">
               {columns.map((column) => (
-                <th
+                <TableCell
                   key={String(column.key)}
-                  className="px-5 py-3 text-start font-medium"
+                  isHeader
+                  scope="col"
                 >
                   {column.label}
-                </th>
+                </TableCell>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
-              <tr>
-                <td
+              <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                <TableCell
                   colSpan={columns.length}
-                  className="px-5 py-10 text-center text-gray-500"
+                  className="py-10 text-center text-gray-500 dark:text-gray-400"
                 >
                   Chargement…
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : rows.length === 0 ? (
-              <tr>
-                <td
+              <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                <TableCell
                   colSpan={columns.length}
-                  className="px-5 py-10 text-center text-gray-500"
+                  className="py-10 text-center text-gray-500 dark:text-gray-400"
                 >
                   {empty}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               rows.map((row, index) => (
-                <tr
-                  key={rowKey(row, index)}
-                  className="text-gray-700 dark:text-gray-300"
-                >
+                <TableRow key={rowKey(row, index)}>
                   {columns.map((column) => (
-                    <td key={String(column.key)} className="px-5 py-4">
+                    <TableCell key={String(column.key)}>
                       {column.render
                         ? column.render(row)
                         : primitiveString(
@@ -132,13 +137,13 @@ export function DataPanel<T extends object>({
                               String(column.key)
                             ],
                           ) ?? "—"}
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );

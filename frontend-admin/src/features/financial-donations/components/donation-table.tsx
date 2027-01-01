@@ -3,7 +3,9 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { FinancialDonation } from "@/features/financial-donations/types";
+import { DownloadIcon, EyeIcon } from "@/icons";
 type DonationRow = FinancialDonation & { canDownloadReceipt: boolean };
 
 export default function DonationTable({
@@ -51,24 +53,25 @@ export default function DonationTable({
       key: "actions",
       label: "Actions",
       render: (r) => (
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => onDetail(r.id_don_f)}
-            className="text-xs font-medium text-gray-600"
-          >
-            Détail
-          </button>
-          <button
-            type="button"
-            disabled={!r.canDownloadReceipt}
-            onClick={() => onReceipt(r.id_don_f)}
-            className="text-xs font-medium text-brand-600 disabled:cursor-not-allowed disabled:text-gray-300"
-            title={r.canDownloadReceipt ? "Afficher le reçu PDF" : "Disponible après validation du paiement"}
-          >
-            Afficher le reçu
-          </button>
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(r.id_don_f),
+            },
+            {
+              label: "Afficher le reçu",
+              tooltip: r.canDownloadReceipt
+                ? "Afficher le reçu PDF"
+                : "Disponible après validation du paiement",
+              icon: <DownloadIcon />,
+              variant: "primary",
+              disabled: !r.canDownloadReceipt,
+              onClick: () => onReceipt(r.id_don_f),
+            },
+          ]}
+        />
       ),
     },
   ];

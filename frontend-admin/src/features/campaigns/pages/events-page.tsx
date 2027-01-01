@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading, DataPanel, type Column } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCampaignEvents } from "@/features/campaigns/hooks/use-campaign-events";
 import type { CampaignEvent, CampaignEventPayload } from "@/features/campaigns/types";
+import { PencilIcon, TrashBinIcon } from "@/icons";
 
 type EventRow = CampaignEvent;
 
@@ -107,10 +109,22 @@ export default function EventsPage() {
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex gap-3">
-          <button className="text-xs text-brand-600" onClick={() => openEdit(row)}>Modifier</button>
-          <button className="text-xs text-red-600" onClick={() => void remove(row.id_event)}>Supprimer</button>
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Modifier",
+              icon: <PencilIcon />,
+              variant: "primary",
+              onClick: () => openEdit(row),
+            },
+            {
+              label: "Supprimer",
+              icon: <TrashBinIcon />,
+              variant: "destructive",
+              onClick: () => void remove(row.id_event),
+            },
+          ]}
+        />
       ),
     },
   ];

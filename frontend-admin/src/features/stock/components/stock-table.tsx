@@ -3,7 +3,9 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { StockItem } from "@/features/stock/types";
+import { ArrowLeftRightIcon, EyeIcon, PencilIcon, TrashBinIcon } from "@/icons";
 
 export default function StockTable({
   rows,
@@ -49,22 +51,37 @@ export default function StockTable({
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex flex-wrap gap-2">
-          <button className="text-xs text-gray-600" onClick={() => onDetail(row)}>
-            Détail
-          </button>
-          <button className="text-xs text-brand-600" onClick={() => onEdit(row)}>
-            Modifier
-          </button>
-          <button className="text-xs text-brand-600" onClick={() => onAdjust(row)}>
-            Ajuster
-          </button>
-          {canDelete && (
-            <button className="text-xs text-red-600" onClick={() => onDelete(row)}>
-              Supprimer
-            </button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row),
+            },
+            {
+              label: "Modifier",
+              icon: <PencilIcon />,
+              variant: "primary",
+              onClick: () => onEdit(row),
+            },
+            {
+              label: "Ajuster",
+              icon: <ArrowLeftRightIcon />,
+              variant: "primary",
+              onClick: () => onAdjust(row),
+            },
+            ...(canDelete
+              ? [
+                  {
+                    label: "Supprimer",
+                    icon: <TrashBinIcon />,
+                    variant: "destructive" as const,
+                    onClick: () => onDelete(row),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

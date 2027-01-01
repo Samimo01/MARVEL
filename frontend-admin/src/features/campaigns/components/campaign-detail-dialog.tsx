@@ -6,6 +6,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress-bar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Campaign } from "@/features/campaigns/types";
 
 type Gauge = {
@@ -71,24 +78,24 @@ export default function CampaignDetailDialog({
                 <p className="text-sm text-gray-500">Aucun don associé.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-start text-gray-500">
-                        <th className="py-2 text-start">Montant</th>
-                        <th className="py-2 text-start">Statut</th>
-                        <th className="py-2 text-start">Date</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[480px]">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                        <TableCell isHeader scope="col">Montant</TableCell>
+                        <TableCell isHeader scope="col">Statut</TableCell>
+                        <TableCell isHeader scope="col">Date</TableCell>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {donations.map((donation) => (
-                        <tr key={donation.id_don_f} className="border-b border-gray-100 dark:border-gray-800">
-                          <td className="py-3">{Number(donation.amount).toLocaleString("fr-FR")} DA</td>
-                          <td className="py-3">{donation.status}</td>
-                          <td className="py-3">{new Date(donation.created_at).toLocaleDateString("fr-FR")}</td>
-                        </tr>
+                        <TableRow key={donation.id_don_f}>
+                          <TableCell>{Number(donation.amount).toLocaleString("fr-FR")} DA</TableCell>
+                          <TableCell>{donation.status}</TableCell>
+                          <TableCell>{new Date(donation.created_at).toLocaleDateString("fr-FR")}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </div>

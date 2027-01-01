@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,6 +5,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { TableActions } from "@/components/shared/table-actions";
+import { CheckCircleIcon, XIcon } from "@/icons";
 import type {
   Mission,
   MissionSignIn,
@@ -80,40 +88,52 @@ export default function MissionDetailDialog({
                 <p className="text-sm text-gray-500">Aucune inscription pour cette mission.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-sm">
-                    <thead>
-                      <tr className="border-y border-gray-100 text-start text-gray-500 dark:border-gray-800">
-                        <th className="px-3 py-2 text-start">Bénévole</th>
-                        <th className="px-3 py-2 text-start">Date d’inscription</th>
-                        <th className="px-3 py-2 text-start">État</th>
-                        <th className="px-3 py-2 text-start">Validation</th>
-                        <th className="px-3 py-2 text-start">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[560px]">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                        <TableCell isHeader scope="col">Bénévole</TableCell>
+                        <TableCell isHeader scope="col">Date d’inscription</TableCell>
+                        <TableCell isHeader scope="col">État</TableCell>
+                        <TableCell isHeader scope="col">Validation</TableCell>
+                        <TableCell isHeader scope="col">Action</TableCell>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {signIns.map((signIn) => (
-                        <tr key={signIn.id_user} className="border-b border-gray-100 dark:border-gray-800">
-                          <td className="px-3 py-3 font-mono text-xs">{signIn.id_user}</td>
-                          <td className="px-3 py-3">{new Date(signIn.application_date).toLocaleString("fr-FR")}</td>
-                          <td className="px-3 py-3">{signIn.is_canceled ? "Annulée" : "Active"}</td>
-                          <td className="px-3 py-3">{signIn.is_canceled ? "—" : signIn.is_validated ? "Validée" : "En attente"}</td>
-                          <td className="px-3 py-3">
+                        <TableRow key={signIn.id_user}>
+                          <TableCell className="font-mono text-xs">{signIn.id_user}</TableCell>
+                          <TableCell>{new Date(signIn.application_date).toLocaleString("fr-FR")}</TableCell>
+                          <TableCell>{signIn.is_canceled ? "Annulée" : "Active"}</TableCell>
+                          <TableCell>{signIn.is_canceled ? "—" : signIn.is_validated ? "Validée" : "En attente"}</TableCell>
+                          <TableCell>
                             {!signIn.is_canceled && (
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant={signIn.is_validated ? "outline" : "default"}
-                                disabled={pendingUserId === signIn.id_user}
-                                onClick={() => onValidationChange(signIn.id_user, !signIn.is_validated)}
-                              >
-                                {signIn.is_validated ? "Retirer la validation" : "Valider"}
-                              </Button>
+                              <TableActions
+                                actions={[
+                                  {
+                                    label: signIn.is_validated
+                                      ? "Retirer la validation"
+                                      : "Valider",
+                                    icon: signIn.is_validated
+                                      ? <XIcon />
+                                      : <CheckCircleIcon />,
+                                    variant: signIn.is_validated
+                                      ? "warning"
+                                      : "positive",
+                                    disabled: pendingUserId === signIn.id_user,
+                                    onClick: () =>
+                                      onValidationChange(
+                                        signIn.id_user,
+                                        !signIn.is_validated,
+                                      ),
+                                  },
+                                ]}
+                              />
                             )}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </section>

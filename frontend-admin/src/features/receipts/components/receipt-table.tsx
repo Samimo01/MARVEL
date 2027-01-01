@@ -1,5 +1,7 @@
 import { DataPanel, type Column } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { Receipt } from "@/features/receipts/types";
+import { DownloadIcon } from "@/icons";
 type ReceiptRow = Receipt & { canDownload: boolean };
 
 export default function ReceiptTable({
@@ -39,14 +41,17 @@ export default function ReceiptTable({
       key: "actions",
       label: "Reçu",
       render: (row) => (
-        <button
-          type="button"
-          disabled={!row.canDownload}
-          onClick={() => onOpen(row.id_don_f)}
-          className="text-xs font-medium text-brand-600 disabled:cursor-not-allowed disabled:text-gray-300"
-        >
-          Afficher le PDF
-        </button>
+        <TableActions
+          actions={[
+            {
+              label: "Afficher le PDF",
+              icon: <DownloadIcon />,
+              variant: "primary",
+              disabled: !row.canDownload,
+              onClick: () => onOpen(row.id_don_f),
+            },
+          ]}
+        />
       ),
     },
   ];

@@ -3,7 +3,9 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { Collect } from "@/features/collects/types";
+import { CheckCircleIcon, PencilIcon } from "@/icons";
 type CollectRow = Collect & { canConfirm: boolean };
 export default function CollectTable({
   rows,
@@ -32,24 +34,30 @@ export default function CollectTable({
       key: "actions",
       label: "Actions",
       render: (r) => (
-        <div className="flex flex-wrap gap-3">
-          {r.status === "Planned" && (
-            <button
-              className="text-xs text-gray-600"
-              onClick={() => onEdit(r)}
-            >
-              Modifier
-            </button>
-          )}
-          {r.canConfirm && (
-            <button
-              className="text-xs font-medium text-brand-600"
-              onClick={() => onConfirm(r.id_collect)}
-            >
-              Confirmer la collecte
-            </button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            ...(r.status === "Planned"
+              ? [
+                  {
+                    label: "Modifier",
+                    icon: <PencilIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onEdit(r),
+                  },
+                ]
+              : []),
+            ...(r.canConfirm
+              ? [
+                  {
+                    label: "Confirmer la collecte",
+                    icon: <CheckCircleIcon />,
+                    variant: "positive" as const,
+                    onClick: () => onConfirm(r.id_collect),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

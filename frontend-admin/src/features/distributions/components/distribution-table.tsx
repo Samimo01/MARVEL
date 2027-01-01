@@ -3,7 +3,15 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { DistributionListItem } from "@/features/distributions/types";
+import {
+  CheckCircleIcon,
+  EyeIcon,
+  PencilIcon,
+  UploadIcon,
+  XIcon,
+} from "@/icons";
 
 export default function DistributionTable({
   rows,
@@ -66,33 +74,53 @@ export default function DistributionTable({
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex flex-wrap gap-2">
-          <button className="text-xs text-gray-600" onClick={() => onDetail(row)}>
-            Détail
-          </button>
-          {canPerformStockActions && row.status === "Planned" && (
-            <>
-              <button className="text-xs text-brand-600" onClick={() => onEdit(row)}>
-                Modifier
-              </button>
-              <button className="text-xs text-brand-600" onClick={() => onStockOut(row)}>
-                Sortir du stock
-              </button>
-            </>
-          )}
-          {canPerformStockActions && row.status === "Exited" && (
-            <button className="text-xs text-brand-600" onClick={() => onConfirm(row)}>
-              Confirmer
-            </button>
-          )}
-          {canPerformStockActions &&
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row),
+            },
+            ...(canPerformStockActions && row.status === "Planned"
+              ? [
+                  {
+                    label: "Modifier",
+                    icon: <PencilIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onEdit(row),
+                  },
+                  {
+                    label: "Sortir du stock",
+                    icon: <UploadIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onStockOut(row),
+                  },
+                ]
+              : []),
+            ...(canPerformStockActions && row.status === "Exited"
+              ? [
+                  {
+                    label: "Confirmer",
+                    icon: <CheckCircleIcon />,
+                    variant: "positive" as const,
+                    onClick: () => onConfirm(row),
+                  },
+                ]
+              : []),
+            ...(canPerformStockActions &&
             row.status !== "Canceled" &&
-            row.status !== "Delivered_confirmed" && (
-              <button className="text-xs text-red-600" onClick={() => onCancel(row)}>
-                Annuler
-              </button>
-            )}
-        </div>
+            row.status !== "Delivered_confirmed"
+              ? [
+                  {
+                    label: "Annuler",
+                    icon: <XIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onCancel(row),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

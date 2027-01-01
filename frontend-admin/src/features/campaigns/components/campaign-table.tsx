@@ -3,7 +3,16 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { Campaign } from "@/features/campaigns/types";
+import {
+  EyeIcon,
+  MinusIcon,
+  PencilIcon,
+  TrashBinIcon,
+  UploadIcon,
+  XIcon,
+} from "@/icons";
 
 type CampaignRow = Campaign & {
   canPublish: boolean;
@@ -61,43 +70,65 @@ export default function CampaignTable({
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex gap-2">
-          <button className="text-xs text-gray-600" onClick={() => onDetail(row.id_campaign)}>
-            Détail
-          </button>
-          {row.canEdit && (
-            <button className="text-xs text-brand-600" onClick={() => onEdit(row)}>
-              Modifier
-            </button>
-          )}
-          {row.canPublish && (
-            <button
-              className="text-xs font-medium text-brand-600"
-              onClick={() => onPublish(row.id_campaign)}
-            >
-              Publier
-            </button>
-          )}
-
-          {row.canClose && (
-            <button
-              className="text-xs font-medium text-red-600"
-              onClick={() => onClose(row.id_campaign)}
-            >
-              Clôturer
-            </button>
-          )}
-          {row.canDeactivate && (
-            <button className="text-xs text-gray-600" onClick={() => onDeactivate(row.id_campaign)}>
-              Désactiver
-            </button>
-          )}
-          {row.canEdit && (
-            <button className="text-xs text-red-600" onClick={() => onDelete(row.id_campaign)}>
-              Supprimer
-            </button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row.id_campaign),
+            },
+            ...(row.canEdit
+              ? [
+                  {
+                    label: "Modifier",
+                    icon: <PencilIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onEdit(row),
+                  },
+                ]
+              : []),
+            ...(row.canPublish
+              ? [
+                  {
+                    label: "Publier",
+                    icon: <UploadIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onPublish(row.id_campaign),
+                  },
+                ]
+              : []),
+            ...(row.canClose
+              ? [
+                  {
+                    label: "Clôturer",
+                    icon: <XIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onClose(row.id_campaign),
+                  },
+                ]
+              : []),
+            ...(row.canDeactivate
+              ? [
+                  {
+                    label: "Désactiver",
+                    icon: <MinusIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onDeactivate(row.id_campaign),
+                  },
+                ]
+              : []),
+            ...(row.canEdit
+              ? [
+                  {
+                    label: "Supprimer",
+                    icon: <TrashBinIcon />,
+                    variant: "destructive" as const,
+                    onClick: () => onDelete(row.id_campaign),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

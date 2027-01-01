@@ -4,6 +4,7 @@ import {
   DataPanel,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTreasury } from "@/features/treasury/hooks/use-treasury";
@@ -11,6 +12,7 @@ import BudgetCards from "@/features/treasury/components/budget-cards";
 import ExpenseDialog from "@/features/treasury/components/expense-dialog";
 import FundDetailDialog from "@/features/treasury/components/fund-detail-dialog";
 import type { Fund, TreasuryEvent } from "@/features/treasury/types";
+import { EyeIcon, PencilIcon } from "@/icons";
 
 export default function TreasuryPage() {
   const {
@@ -190,13 +192,15 @@ export default function TreasuryPage() {
       key: "actions",
       label: "Détail",
       render: (row) => (
-        <button
-          type="button"
-          className="text-xs font-medium text-brand-600"
-          onClick={() => void showFundDetail(row.id_fund)}
-        >
-          Consulter
-        </button>
+        <TableActions
+          actions={[
+            {
+              label: "Consulter",
+              icon: <EyeIcon />,
+              onClick: () => void showFundDetail(row.id_fund),
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -228,21 +232,24 @@ export default function TreasuryPage() {
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex gap-3">
-          <button type="button" className="text-xs text-brand-600" onClick={() => void showFundDetail(row.id_fund)}>
-            Détail
-          </button>
-          <button
-            type="button"
-            className="text-xs text-brand-600"
-            onClick={() => {
-              setEditingExpense(row);
-              setExpenseDialogOpen(true);
-            }}
-          >
-            Modifier
-          </button>
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => void showFundDetail(row.id_fund),
+            },
+            {
+              label: "Modifier",
+              icon: <PencilIcon />,
+              variant: "primary",
+              onClick: () => {
+                setEditingExpense(row);
+                setExpenseDialogOpen(true);
+              },
+            },
+          ]}
+        />
       ),
     },
   ];

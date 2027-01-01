@@ -35,7 +35,8 @@ describe("NaturalDonationTable", () => {
     fireEvent.click(screen.getByRole("button", { name: "Valider" }));
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
     fireEvent.click(screen.getByRole("button", { name: "Entrée en stock" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planifier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Autres actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Planifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));
 
     expect(callbacks.onValidate).toHaveBeenCalledWith("donation-1234");

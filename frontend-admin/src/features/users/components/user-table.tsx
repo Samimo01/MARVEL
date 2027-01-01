@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DataPanel, type Column } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { User } from "@/features/users/types";
+import { CheckCircleIcon, EyeIcon, LockIcon } from "@/icons";
 
 type UserRow = User & {
   canToggleActivation: boolean;
@@ -55,21 +56,28 @@ export default function UserTable({
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex gap-2">
-          <Button size="xs" variant="outline" onClick={() => onDetail(row.id_user)}>
-            Détail
-          </Button>
-          {row.canToggleActivation && (
-            <Button
-              size="xs"
-              variant={row.active ? "destructive" : "default"}
-              disabled={loading}
-              onClick={() => onToggleActivation(row.id_user, !row.active)}
-            >
-              {row.active ? "Désactiver" : "Activer"}
-            </Button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row.id_user),
+            },
+            ...(row.canToggleActivation
+              ? [
+                  {
+                    label: row.active ? "Désactiver" : "Activer",
+                    icon: row.active ? <LockIcon /> : <CheckCircleIcon />,
+                    variant: row.active
+                      ? ("warning" as const)
+                      : ("positive" as const),
+                    disabled: loading,
+                    onClick: () => onToggleActivation(row.id_user, !row.active),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

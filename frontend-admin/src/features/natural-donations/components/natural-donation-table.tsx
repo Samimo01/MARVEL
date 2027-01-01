@@ -3,7 +3,15 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { NaturalDonation } from "@/features/natural-donations/types";
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  BoxTappedIcon,
+  EyeIcon,
+  XIcon,
+} from "@/icons";
 
 type NaturalDonationRow = NaturalDonation & {
   canValidate: boolean;
@@ -53,48 +61,55 @@ export default function NaturalDonationTable({
       key: "actions",
       label: "Actions",
       render: (r) => (
-        <div className="flex flex-wrap gap-2">
-          {r.canValidate && (
-            <>
-              <button
-                className="text-xs text-green-600"
-                onClick={() => onValidate(r.id_don_n)}
-              >
-                Valider
-              </button>
-            </>
-          )}
-          {r.canReject && (
-            <button
-              className="text-xs text-red-600"
-              onClick={() => onReject(r.id_don_n)}
-            >
-              Refuser
-            </button>
-          )}
-          {r.canStockIn && (
-            <button
-              className="text-xs text-brand-600"
-              onClick={() => onStockIn(r.id_don_n)}
-            >
-              Entrée en stock
-            </button>
-          )}
-          {r.canPlan && (
-            <button
-              className="text-xs text-brand-600"
-              onClick={() => onPlan(r)}
-            >
-              Planifier
-            </button>
-          )}
-          <button
-            className="text-xs text-gray-600"
-            onClick={() => onDetail(r.id_don_n)}
-          >
-            Détail
-          </button>
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(r.id_don_n),
+            },
+            ...(r.canValidate
+              ? [
+                  {
+                    label: "Valider",
+                    icon: <CheckCircleIcon />,
+                    variant: "positive" as const,
+                    onClick: () => onValidate(r.id_don_n),
+                  },
+                ]
+              : []),
+            ...(r.canReject
+              ? [
+                  {
+                    label: "Refuser",
+                    icon: <XIcon />,
+                    variant: "destructive" as const,
+                    onClick: () => onReject(r.id_don_n),
+                  },
+                ]
+              : []),
+            ...(r.canStockIn
+              ? [
+                  {
+                    label: "Entrée en stock",
+                    icon: <BoxTappedIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onStockIn(r.id_don_n),
+                  },
+                ]
+              : []),
+            ...(r.canPlan
+              ? [
+                  {
+                    label: "Planifier",
+                    icon: <CalendarIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onPlan(r),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

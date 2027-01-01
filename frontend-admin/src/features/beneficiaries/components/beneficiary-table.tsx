@@ -3,7 +3,9 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { BeneficiaryFile } from "@/features/beneficiaries/types";
+import { CheckCircleIcon, EyeIcon, LockIcon, XIcon } from "@/icons";
 
 export default function BeneficiaryTable({
   rows,
@@ -71,42 +73,45 @@ export default function BeneficiaryTable({
       key: "actions",
       label: "Actions",
       render: (row) => (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="text-xs text-gray-600"
-            onClick={() => onDetail(row)}
-          >
-            Détail
-          </button>
-          {canManage && row.status === "activated" && (
-            <button
-              type="button"
-              className="text-xs text-warning-600"
-              onClick={() => onSuspend(row)}
-            >
-              Suspendre
-            </button>
-          )}
-          {canManage && row.status === "Suspended" && (
-            <button
-              type="button"
-              className="text-xs text-brand-600"
-              onClick={() => onReactivate(row)}
-            >
-              Réactiver
-            </button>
-          )}
-          {canManage && row.status !== "Closed" && (
-            <button
-              type="button"
-              className="text-xs text-red-600"
-              onClick={() => onClose(row)}
-            >
-              Clôturer
-            </button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: "Détail",
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row),
+            },
+            ...(canManage && row.status === "activated"
+              ? [
+                  {
+                    label: "Suspendre",
+                    icon: <LockIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onSuspend(row),
+                  },
+                ]
+              : []),
+            ...(canManage && row.status === "Suspended"
+              ? [
+                  {
+                    label: "Réactiver",
+                    icon: <CheckCircleIcon />,
+                    variant: "positive" as const,
+                    onClick: () => onReactivate(row),
+                  },
+                ]
+              : []),
+            ...(canManage && row.status !== "Closed"
+              ? [
+                  {
+                    label: "Clôturer",
+                    icon: <XIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onClose(row),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];

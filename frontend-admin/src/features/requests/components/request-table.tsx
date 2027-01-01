@@ -3,9 +3,16 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
-import { Button } from "@/components/ui/button";
+import { TableActions } from "@/components/shared/table-actions";
 import type { ProcessingRequestListItem } from "@/features/requests/types";
 import { requestId } from "@/features/requests/hooks/use-requests";
+import {
+  CheckCircleIcon,
+  ChatIcon,
+  ClockIcon,
+  EyeIcon,
+  XIcon,
+} from "@/icons";
 
 function requestTypeLabel(type: ProcessingRequestListItem["request_type"]) {
   if (type === "individual") return "Aide individuelle";
@@ -78,52 +85,51 @@ export default function RequestTable({
       label: "Actions",
       render: (row) => {
         return (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="text-xs text-gray-600"
-              onClick={() => onDetail(row)}
-            >
-              Détail
-            </button>
-            {row.request.status === "Submissive" && (
-              <Button
-                size="xs"
-                disabled={actionLoading}
-                onClick={() => onReview(row)}
-              >
-                Prendre en charge
-              </Button>
-            )}
-            {row.request.status === "In_progress" && (
-              <>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-green-600"
-                  disabled={actionLoading}
-                  onClick={() => onApprove(row)}
-                >
-                  Approuver
-                </button>
-                <button
-                  type="button"
-                  className="text-xs text-red-600"
-                  disabled={actionLoading}
-                  onClick={() => onReject(row)}
-                >
-                  Refuser
-                </button>
-                <button
-                  type="button"
-                  className="text-xs text-brand-600"
-                  disabled={actionLoading}
-                  onClick={() => onComplement(row)}
-                >
-                  Demander un complément
-                </button>
-              </>
-            )}
-          </div>
+          <TableActions
+            actions={[
+              {
+                label: "Détail",
+                icon: <EyeIcon />,
+                onClick: () => onDetail(row),
+              },
+              ...(row.request.status === "Submissive"
+                ? [
+                    {
+                      label: "Prendre en charge",
+                      icon: <ClockIcon />,
+                      variant: "primary" as const,
+                      disabled: actionLoading,
+                      onClick: () => onReview(row),
+                    },
+                  ]
+                : []),
+              ...(row.request.status === "In_progress"
+                ? [
+                    {
+                      label: "Approuver",
+                      icon: <CheckCircleIcon />,
+                      variant: "positive" as const,
+                      disabled: actionLoading,
+                      onClick: () => onApprove(row),
+                    },
+                    {
+                      label: "Refuser",
+                      icon: <XIcon />,
+                      variant: "destructive" as const,
+                      disabled: actionLoading,
+                      onClick: () => onReject(row),
+                    },
+                    {
+                      label: "Demander un complément",
+                      icon: <ChatIcon />,
+                      variant: "primary" as const,
+                      disabled: actionLoading,
+                      onClick: () => onComplement(row),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         );
       },
     },
