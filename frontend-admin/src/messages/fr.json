@@ -100,6 +100,83 @@
     "signingOut": "Déconnexion…",
     "logoutError": "Impossible de se déconnecter. Veuillez réessayer."
   },
+  "dashboard": {
+    "meta": {
+      "title": "Tableau de bord MARVEL",
+      "description": "Vue d'ensemble des activités de l'association."
+    },
+    "heading": {
+      "title": "Tableau de bord",
+      "description": "Voici un aperçu de l'activité de votre association."
+    },
+    "currency": "DA",
+    "thousand": "k",
+    "stats": {
+      "financial": {
+        "label": "Dons financiers",
+        "helper": "{count, plural, =0 {Aucun don enregistré} one {# don enregistré} other {# dons enregistrés}}"
+      },
+      "natural": {
+        "label": "Dons en nature",
+        "helper": "Déclarations reçues"
+      },
+      "campaigns": {
+        "label": "Campagnes actives",
+        "helper": "Campagnes en cours"
+      },
+      "pending": {
+        "label": "Actions à traiter",
+        "helper": "Éléments en attente"
+      }
+    },
+    "financialChart": {
+      "title": "Évolution des dons financiers",
+      "description": "Montants collectés sur les six derniers mois",
+      "series": "Dons financiers",
+      "empty": "Aucun don financier enregistré sur cette période."
+    },
+    "naturalChart": {
+      "title": "Répartition des dons en nature",
+      "description": "Part des articles collectés par catégorie",
+      "empty": "Aucun don en nature enregistré.",
+      "tooltip": "{count, plural, one {# article} other {# articles}}"
+    },
+    "activity": {
+      "title": "Activité récente",
+      "description": "Derniers événements enregistrés",
+      "empty": "Aucune activité récente.",
+      "columns": {
+        "activity": "Activité",
+        "date": "Date",
+        "status": "Statut"
+      },
+      "types": {
+        "naturalDonation": "Nouveau don en nature déclaré",
+        "campaign": "Campagne publiée",
+        "collect": "Collecte confirmée"
+      },
+      "statuses": {
+        "declared": "Déclaré",
+        "pending": "En attente",
+        "inProgress": "En cours",
+        "done": "Terminé",
+        "received": "Reçu",
+        "validated": "Validé",
+        "rejected": "Refusé"
+      }
+    },
+    "quickAccess": {
+      "title": "Accès rapide",
+      "description": "Utilisez le menu latéral pour accéder aux modules correspondant à vos rôles.",
+      "generatedAt": "Dernière génération : {date}"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "forbidden": "Ce tableau de bord est réservé aux administrateurs.",
+      "loadError": "Impossible de charger le tableau de bord."
+    }
+  },
   "notFound": {
     "error": "ERREUR",
     "message": "Nous ne trouvons pas la page que vous recherchez.",

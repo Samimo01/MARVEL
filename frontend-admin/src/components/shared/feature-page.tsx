@@ -74,6 +74,7 @@ export function DataPanel<T extends object>({
   rows,
   columns,
   loading = false,
+  loadingLabel = "Chargement…",
   empty = "Aucune donnée à afficher.",
   badge,
 }: {
@@ -82,6 +83,7 @@ export function DataPanel<T extends object>({
   rows: T[];
   columns: Column<T>[];
   loading?: boolean;
+  loadingLabel?: string;
   empty?: string;
   badge?: string;
 }) {
@@ -116,7 +118,7 @@ export function DataPanel<T extends object>({
                   colSpan={columns.length}
                   className="py-10 text-center text-gray-500 dark:text-gray-400"
                 >
-                  Chargement…
+                  {loadingLabel}
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (

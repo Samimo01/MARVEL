@@ -44,7 +44,7 @@ describe("useDashboard", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.data).toEqual(dashboard);
-    expect(result.current.error).toBe("");
+    expect(result.current.error).toBeNull();
   });
 
   it("maps 403 errors to an administrator-specific message", async () => {
@@ -54,9 +54,7 @@ describe("useDashboard", () => {
     const { result } = renderHook(() => useDashboard());
 
     await waitFor(() =>
-      expect(result.current.error).toBe(
-        "Ce tableau de bord est réservé aux administrateurs.",
-      ),
+      expect(result.current.error).toEqual({ kind: "forbidden" }),
     );
     expect(result.current.loading).toBe(false);
   });
@@ -79,9 +77,7 @@ describe("useDashboard", () => {
     const { result } = renderHook(() => useDashboard());
 
     await waitFor(() =>
-      expect(result.current.error).toBe(
-        "Impossible de charger le tableau de bord.",
-      ),
+      expect(result.current.error).toEqual({ kind: "unexpected" }),
     );
   });
 });

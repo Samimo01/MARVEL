@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router";
+import i18n from "@/i18n/config";
 import DashboardPage from "@/features/dashboard/pages/dashboard-page";
 
 const mocks = vi.hoisted(() => ({
@@ -41,7 +42,7 @@ const dashboard = {
       title: "Don financier reçu",
       subtitle: "Campagne Hiver",
       occurred_at: "2026-12-30T00:00:00Z",
-      status: "received",
+      status: "Declare",
       entity_type: "natural_don" as const,
       entity_id: "activity-1",
     },
@@ -59,15 +60,16 @@ function renderPage() {
 }
 
 describe("DashboardPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
   });
 
   it("shows loading placeholders", () => {
     mocks.useDashboard.mockReturnValue({
       data: null,
       loading: true,
-      error: "",
+      error: null,
       reload: vi.fn(),
     });
 
@@ -80,18 +82,19 @@ describe("DashboardPage", () => {
     mocks.useDashboard.mockReturnValue({
       data: dashboard,
       loading: false,
-      error: "",
+      error: null,
       reload: vi.fn(),
     });
 
     renderPage();
 
-    expect(screen.getByText("125 000 DA")).toBeInTheDocument();
+    expect(screen.getByText(/125\s+000 DA/)).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.getByText("Don financier reçu")).toBeInTheDocument();
+    expect(screen.getByText("Nouveau don en nature déclaré")).toBeInTheDocument();
     expect(screen.getByText("Campagne Hiver")).toBeInTheDocument();
+    expect(screen.getByText("Déclaré")).toBeInTheDocument();
   });
 
   it("shows an API error and retries", () => {
@@ -99,7 +102,7 @@ describe("DashboardPage", () => {
     mocks.useDashboard.mockReturnValue({
       data: null,
       loading: false,
-      error: "Impossible de charger le tableau de bord.",
+      error: { kind: "unexpected" },
       reload,
     });
 
@@ -116,7 +119,7 @@ describe("DashboardPage", () => {
     mocks.useDashboard.mockReturnValue({
       data: { ...dashboard, recent_activity: [] },
       loading: false,
-      error: "",
+      error: null,
       reload: vi.fn(),
     });
 
