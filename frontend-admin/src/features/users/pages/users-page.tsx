@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { useToast } from "@/components/shared/toast-provider";
 import { TablePagination } from "@/components/shared/table-pagination";
@@ -146,12 +147,12 @@ export default function UsersPage() {
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button type="button" onClick={() => void reloadUsers()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadUsers}
+          isRetrying={loading}
+        />
       )}
 
       <UserTable

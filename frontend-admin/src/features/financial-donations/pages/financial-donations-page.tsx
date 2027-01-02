@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
@@ -190,17 +191,20 @@ export default function FinancialDonationsPage() {
       </form>
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>{t("feedback.retry")}</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       {campaignsError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {t("feedback.campaignsLoadError")}: {campaignsError}{" "}
-          <button onClick={() => void reloadCampaigns()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={`${t("feedback.campaignsLoadError")}: ${campaignsError}`}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadCampaigns}
+          isRetrying={campaignsLoading}
+        />
       )}
 
       <DonationTable

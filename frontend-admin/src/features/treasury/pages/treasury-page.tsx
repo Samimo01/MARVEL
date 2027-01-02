@@ -4,6 +4,7 @@ import {
   DataPanel,
   type Column,
 } from "@/components/shared/feature-page";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { TableActions } from "@/components/shared/table-actions";
 import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
@@ -281,12 +282,12 @@ export default function TreasuryPage() {
       />
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button type="button" onClick={() => void reload()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       {budget && <BudgetCards budget={budget} />}
 
@@ -307,9 +308,13 @@ export default function TreasuryPage() {
         </p>
 
         {eventsError && (
-          <p role="alert" className="mt-2 text-sm text-amber-700">
-            {t("feedback.eventsLoadError")}: {eventsError}
-          </p>
+          <DataLoadError
+            message={`${t("feedback.eventsLoadError")}: ${eventsError}`}
+            retryLabel={t("feedback.retry")}
+            onRetry={reload}
+            isRetrying={eventsLoading}
+            className="mt-4"
+          />
         )}
 
         <form onSubmit={(event) => void loadExpenses(event)} className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-6">
@@ -363,7 +368,13 @@ export default function TreasuryPage() {
         </form>
 
         {expenseError && (
-          <p role="alert" className="mt-4 text-sm text-red-600">{expenseError}</p>
+          <DataLoadError
+            message={expenseError}
+            retryLabel={t("feedback.retry")}
+            onRetry={() => loadExpenses(undefined, eventId)}
+            isRetrying={expenseLoading}
+            className="mt-4"
+          />
         )}
 
         <div className="mt-5">

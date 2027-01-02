@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Button } from "@/components/ui/button";
@@ -55,16 +56,12 @@ export default function NotificationsPage() {
       />
       <PageHeading title={t("title")} description={t("description")} />
       {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}{" "}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => void reload()}
-          >
-            {t("retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">

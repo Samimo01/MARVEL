@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
@@ -77,9 +78,12 @@ export default function CampaignsPage() {
       />
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>{t("feedback.retry")}</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <CampaignTable
         rows={rows}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { useToast } from "@/components/shared/toast-provider";
@@ -160,25 +161,28 @@ export default function MissionsPage() {
         }
       />
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button type="button" onClick={() => void reload()}>{t("feedback.retry")}</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       {eventsError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {t("feedback.eventsLoadError")}: {eventsError}{" "}
-          <button type="button" onClick={() => void reloadEvents()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={`${t("feedback.eventsLoadError")}: ${eventsError}`}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadEvents}
+          isRetrying={eventsLoading}
+        />
       )}
       {collectsError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {t("feedback.collectsLoadError")}: {collectsError}{" "}
-          <button type="button" onClick={() => void reloadCollects()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={`${t("feedback.collectsLoadError")}: ${collectsError}`}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadCollects}
+          isRetrying={collectsLoading}
+        />
       )}
       <MissionTable
         rows={rows}

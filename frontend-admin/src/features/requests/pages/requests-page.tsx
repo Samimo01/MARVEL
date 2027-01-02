@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { TablePagination } from "@/components/shared/table-pagination";
 import { useToast } from "@/components/shared/toast-provider";
@@ -150,16 +151,12 @@ export default function RequestsPage() {
         description={t("heading.description")}
       />
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => void reload()}
-          >
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <select

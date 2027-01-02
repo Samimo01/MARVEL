@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading, DataPanel, type Column } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { TableActions } from "@/components/shared/table-actions";
@@ -170,10 +171,12 @@ export default function EventsPage() {
       />
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button onClick={() => void reload()}>{t("feedback.retry")}</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <DataPanel
         title={t("table.title")}

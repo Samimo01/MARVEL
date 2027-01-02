@@ -1,3 +1,4 @@
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { useReceipts } from "@/features/receipts/hooks/use-receipts";
 import ReceiptTable from "@/features/receipts/components/receipt-table";
@@ -35,12 +36,12 @@ export default function ReceiptsPage() {
       />
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button type="button" onClick={() => void reload()}>
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
 
       <ReceiptTable

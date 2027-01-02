@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
@@ -88,16 +89,12 @@ export default function StockPage() {
       />
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button
-            type="button"
-            onClick={() => void reload()}
-            className="font-medium underline"
-          >
-            {t("feedback.retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
 
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_220px_220px]">

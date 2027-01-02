@@ -3,6 +3,7 @@ import {
   DataPanel,
   StatusPill,
 } from "@/components/shared/feature-page";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageMeta } from "@/components/shared/page-meta";
 // import { useSession } from "@/app/auth/session-context";
 import { useDashboard } from "@/features/dashboard/hooks/use-dashboard";
@@ -118,19 +119,13 @@ export default function DashboardPage() {
 
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {errorMessage && (
-          <div
-            role="alert"
-            className="sm:col-span-2 xl:col-span-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-500/10 dark:text-red-300"
-          >
-            {errorMessage}{" "}
-            <button
-              type="button"
-              className="font-medium underline"
-              onClick={() => void reload()}
-            >
-              {t("feedback.retry")}
-            </button>
-          </div>
+          <DataLoadError
+            message={errorMessage}
+            retryLabel={t("feedback.retry")}
+            onRetry={reload}
+            isRetrying={loading}
+            className="mb-0 sm:col-span-2 xl:col-span-4"
+          />
         )}
 
         {stats.map((stat) => (
