@@ -1220,7 +1220,7 @@
   "profile": {
     "page": {
       "title": "Profile",
-      "description": "Manage administrator account information."
+      "description": "Manage information for the connected account."
     },
     "actions": {
       "edit": "Edit",

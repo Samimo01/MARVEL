@@ -1220,7 +1220,7 @@
   "profile": {
     "page": {
       "title": "Profil",
-      "description": "Gestion des informations du compte administrateur."
+      "description": "Gestion des informations du compte connecté."
     },
     "actions": {
       "edit": "Modifier",

@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react";
 import { Link } from "react-router";
 import { useTranslations } from "@/i18n";
 
@@ -7,12 +8,15 @@ export default function SidebarWidget() {
   return (
     <Link
       to="/guide"
-      className="mx-auto block w-full rounded-xl bg-orange-500 px-3 py-3 text-center text-white shadow-theme-xs transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-orange-500 dark:hover:bg-orange-600"
+      className="mx-auto flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-4 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-white/3 dark:hover:bg-white/6"
       aria-label={t("title")}
     >
-      <h3 className="mb-2 font-semibold text-white">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
+        <BookOpen className="size-4" aria-hidden="true" />
+      </div>
+      <span className="text-sm font-semibold text-gray-900 dark:text-white">
         {t("title")}
-      </h3>
+      </span>
     </Link>
   );
 }
