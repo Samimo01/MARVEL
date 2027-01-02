@@ -5,7 +5,6 @@ from uuid import UUID
 
 from sqlalchemy import column, func, select, table
 from sqlalchemy.orm import Session
-
 from app.modules.volunteers.models import Mission, SignIn
 
 # Références légères aux tables existantes de Supabase.
@@ -59,7 +58,11 @@ def list_missions(
     query = select(Mission)
 
     if published_only:
-        query = query.where(Mission.status == "Publish")
+        query = query.where(
+            Mission.status == "Publish",
+            Mission.start_at.is_not(None),
+            Mission.start_at >= datetime.now().astimezone(),
+        )
     elif status:
         query = query.where(Mission.status == status)
 
@@ -72,7 +75,6 @@ def list_missions(
     query = query.order_by(Mission.start_at)
 
     return list(db.scalars(query).all())
-
 
 def get_mission_place(db: Session, mission: Mission) -> str | None:
     """Récupère la localisation depuis la collecte ou l'événement."""
