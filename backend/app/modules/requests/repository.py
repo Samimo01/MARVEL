@@ -7,7 +7,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.auth.models import Role, RoleAssignment
-from app.modules.notifications.models import Notification
 from app.modules.requests.models import (
     BeneficiaryFile,
     HelpRequest,
@@ -237,13 +236,6 @@ def ensure_beneficiary_role(db: Session, user_id: UUID) -> None:
         )
     )
     db.flush()
-
-
-def create_notification(db: Session, data: dict) -> Notification:
-    notification = Notification(**data)
-    db.add(notification)
-    db.flush()
-    return notification
 
 
 def create_supporting_document(

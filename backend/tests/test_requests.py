@@ -1283,9 +1283,9 @@ def test_review_request_returns_404_when_request_is_missing(request_client):
     assert response.status_code == 404
 
 
-def test_approve_help_request_creates_beneficiary_file_and_notification(request_client):
+def test_approve_help_request_creates_beneficiary_file(request_client):
     client, test_session = request_client
-    requester_id, requester_token = register_user(
+    _, requester_token = register_user(
         client,
         "approve-help-requester@example.com",
     )
@@ -1316,22 +1316,11 @@ def test_approve_help_request_creates_beneficiary_file_and_notification(request_
         beneficiary_files = session.scalars(
             select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id)
         ).all()
-        notification = session.scalar(
-            select(Notification).where(
-                Notification.id_user == requester_id,
-                Notification.entity_id == request_id,
-            )
-        )
         assert len(beneficiary_files) == 1
         assert beneficiary_files[0].status == "activated"
-        assert notification is not None
-        assert notification.title == "Demande acceptée"
-        assert notification.entity_type == "request"
-        assert notification.is_read is False
-        assert "a été acceptée" in notification.message
 
 
-def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request_client):
+def test_approve_volunteer_request_assigns_beneficiary_role(request_client):
     client, test_session = request_client
     requester_id, requester_token = register_user(
         client,
@@ -1366,25 +1355,17 @@ def test_approve_volunteer_request_assigns_beneficiary_role_and_notifies(request
                 RoleAssignment.id_role == beneficiary_role.id_role,
             )
         )
-        notification = session.scalar(
-            select(Notification).where(
-                Notification.id_user == requester_id,
-                Notification.entity_id == request_id,
-            )
-        )
         assert beneficiary_assignment is not None
         assert beneficiary_assignment.assignment_type == "assigned"
-        assert notification is not None
-        assert "bénévolat" in notification.message
         assert (
             session.scalar(select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id))
             is None
         )
 
 
-def test_reject_request_stores_reason_and_notifies_requester(request_client):
+def test_reject_request_stores_reason(request_client):
     client, test_session = request_client
-    requester_id, requester_token = register_user(
+    _, requester_token = register_user(
         client,
         "reject-requester@example.com",
     )
@@ -1414,20 +1395,14 @@ def test_reject_request_stores_reason_and_notifies_requester(request_client):
     assert body["request"]["id_user_response"] == str(staff_id)
     assert body["request"]["reply_at"]
     with test_session() as session:
-        notification = session.scalar(
-            select(Notification).where(
-                Notification.id_user == requester_id,
-                Notification.entity_id == request_id,
-            )
-        )
-        assert notification is not None
-        assert notification.title == "Demande refusée"
-        assert "Les justificatifs sont insuffisants." in notification.message
+        saved = session.get(HelpRequest, request_id)
+        assert saved.status == "Refuse"
+        assert saved.reason == "Les justificatifs sont insuffisants."
 
 
-def test_request_complement_sets_incomplete_reason_and_notifies(request_client):
+def test_request_complement_sets_incomplete_reason(request_client):
     client, test_session = request_client
-    requester_id, requester_token = register_user(
+    _, requester_token = register_user(
         client,
         "request-complement-requester@example.com",
     )
@@ -1458,16 +1433,9 @@ def test_request_complement_sets_incomplete_reason_and_notifies(request_client):
     assert body["request"]["status"] == "Incomplete"
     assert body["request"]["reason"] == "Merci de préciser vos disponibilités."
     with test_session() as session:
-        notification = session.scalar(
-            select(Notification).where(
-                Notification.id_user == requester_id,
-                Notification.entity_id == request_id,
-            )
-        )
-        assert notification is not None
-        assert notification.title == "Complément demandé"
-        assert "préciser vos disponibilités" in notification.message
-        assert notification.is_read is False
+        saved = session.get(VolunteerRequest, request_id)
+        assert saved.status == "Incomplete"
+        assert saved.reason == "Merci de préciser vos disponibilités."
 
 
 @pytest.mark.parametrize("action", ["reject", "request-complement"])
@@ -1554,6 +1522,35 @@ def test_request_decision_rejects_request_not_in_progress(request_client):
             session.scalar(select(BeneficiaryFile).where(BeneficiaryFile.id_help_req == request_id))
             is None
         )
+
+
+def test_request_decisions_do_not_create_notification_in_python(request_client):
+    """
+    Le service Python ne crée plus de notification (c'est le trigger Supabase
+    qui s'en charge). En SQLite de test, aucune notification ne doit apparaître.
+    Documente l'architecture et détecte toute régression.
+    """
+    client, test_session = request_client
+    _, requester_token = register_user(client, "no-notif-requester@example.com")
+    staff_id, staff_token = register_user(client, "no-notif-staff@example.com")
+    assign_role(test_session, staff_id, "Collection_Manager")
+
+    create_response = client.post(
+        "/api/v1/requests/help/individual",
+        json={"nature_need": "Aide alimentaire"},
+        headers={"Authorization": f"Bearer {requester_token}"},
+    )
+    request_id = UUID(create_response.json()["id_help_req"])
+    client.patch(
+        f"/api/v1/requests/{request_id}/review",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    client.post(
+        f"/api/v1/requests/{request_id}/approve",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+
+    with test_session() as session:
         assert (
             session.scalar(select(Notification).where(Notification.entity_id == request_id)) is None
         )
