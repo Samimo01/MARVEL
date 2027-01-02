@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
+import { TablePagination } from "@/components/shared/table-pagination";
 import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -223,33 +224,19 @@ export default function RequestsPage() {
         onReject={(row) => beginReasonAction(row, "reject")}
         onComplement={(row) => beginReasonAction(row, "complement")}
       />
-      <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
-        <span>
-          {t("pagination.range", {
-            from: total === 0 ? 0 : (page - 1) * pageSize + 1,
-            to: Math.min(page * pageSize, total),
-            total,
-          })}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage(page - 1)}
-          >
-            {t("pagination.previous")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page * pageSize >= total || loading}
-            onClick={() => setPage(page + 1)}
-          >
-            {t("pagination.next")}
-          </Button>
-        </div>
-      </div>
+      <TablePagination
+        summary={t("pagination.range", {
+          from: total === 0 ? 0 : (page - 1) * pageSize + 1,
+          to: Math.min(page * pageSize, total),
+          total,
+        })}
+        previousLabel={t("pagination.previous")}
+        nextLabel={t("pagination.next")}
+        previousDisabled={page <= 1 || loading}
+        nextDisabled={page * pageSize >= total || loading}
+        onPrevious={() => setPage(page - 1)}
+        onNext={() => setPage(page + 1)}
+      />
 
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">

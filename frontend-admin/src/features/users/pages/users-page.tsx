@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
 import { useToast } from "@/components/shared/toast-provider";
+import { TablePagination } from "@/components/shared/table-pagination";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { useUserRoles } from "@/features/users/hooks/use-user-roles";
 import UserTable from "@/features/users/components/user-table";
 import UserDetailDialog from "@/features/users/components/user-detail-dialog";
@@ -166,29 +166,17 @@ export default function UsersPage() {
         }
       />
 
-      <div className="mt-4 flex items-center justify-between">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={offset === 0 || loading}
-          onClick={() => setOffset(Math.max(0, offset - pageSize))}
-        >
-          {t("pagination.previous")}
-        </Button>
-        <p className="text-xs text-gray-500">
-          {t("pagination.page", {
-            page: Math.floor(offset / pageSize) + 1,
-          })}
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={users.length < pageSize || loading}
-          onClick={() => setOffset(offset + pageSize)}
-        >
-          {t("pagination.next")}
-        </Button>
-      </div>
+      <TablePagination
+        summary={t("pagination.page", {
+          page: Math.floor(offset / pageSize) + 1,
+        })}
+        previousLabel={t("pagination.previous")}
+        nextLabel={t("pagination.next")}
+        previousDisabled={offset === 0 || loading}
+        nextDisabled={users.length < pageSize || loading}
+        onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+        onNext={() => setOffset(offset + pageSize)}
+      />
 
       <UserDetailDialog
         open={detailOpen}
