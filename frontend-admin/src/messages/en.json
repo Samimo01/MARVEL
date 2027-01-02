@@ -9,7 +9,10 @@
     "filter": "Filter",
     "seeAll": "See all",
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "unexpectedError": "An unexpected error occurred.",
+    "rowActions": "Row actions",
+    "moreActions": "More actions"
   },
   "sidebar": {
     "groups": {
@@ -28,115 +31,10 @@
     },
     "items": {
       "dashboard": "Dashboard",
-      "ecommerceHome": "Ecommerce",
-      "analytics": "Analytics",
-      "marketing": "Marketing",
-      "crm": "CRM",
-      "stocks": "Stocks",
-      "saas": "SaaS",
-      "logistics": "Logistics",
-      "ai": "AI",
-      "sales": "Sales",
-      "finance": "Finance",
-      "aiAssistant": "AI Assistant",
-      "textGenerator": "Text Generator",
-      "imageGenerator": "Image Generator",
-      "codeGenerator": "Code Generator",
-      "videoGenerator": "Video Generator",
-      "aiSettings": "AI Settings",
-      "ecommerce": "E-commerce",
-      "products": "Products",
-      "addProduct": "Add Product",
-      "billing": "Billing",
-      "invoices": "Invoices",
-      "singleInvoice": "Single Invoice",
-      "createInvoice": "Create Invoice",
-      "transactions": "Transactions",
-      "singleTransaction": "Single Transaction",
-      "calendar": "Calendar",
       "userProfile": "User Profile",
-      "task": "Task",
-      "taskList": "List",
-      "kanban": "Kanban",
-      "forms": "Forms",
-      "formElements": "Form Elements",
-      "formLayout": "Form Layout",
-      "tables": "Tables",
-      "basicTables": "Basic Tables",
-      "dataTables": "Data Tables",
-      "pages": "Pages",
-      "fileManager": "File Manager",
-      "pricingTables": "Pricing Tables",
-      "faq": "FAQ",
-      "apiKeys": "API Keys",
-      "integrations": "Integrations",
-      "blankPage": "Blank Page",
-      "error404": "404 Error",
-      "error500": "500 Error",
-      "error503": "503 Error",
-      "comingSoon": "Coming Soon",
-      "maintenance": "Maintenance",
-      "successPage": "Success",
-      "layouts": "Layouts",
-      "layoutOne": "Layout One",
-      "layoutTwo": "Layout Two",
-      "layoutThree": "Layout Three",
-      "layoutFour": "Layout Four",
-      "layoutFive": "Layout Five",
-      "layoutSix": "Layout Six",
-      "charts": "Charts",
-      "lineChart": "Line Chart",
-      "barChart": "Bar Chart",
-      "pieChart": "Pie Chart",
-      "radarChart": "Radar Chart",
-      "radialChart": "Radial Chart",
-      "maps": "Maps",
-      "mapsGoogle": "Maps",
-      "vectorMap": "Vector Map",
-      "uiElements": "UI Elements",
-      "alerts": "Alerts",
-      "avatar": "Avatar",
-      "badge": "Badge",
-      "breadcrumb": "Breadcrumb",
-      "buttons": "Buttons",
-      "buttonsGroup": "Buttons Group",
-      "cards": "Cards",
-      "carousel": "Carousel",
-      "dropdowns": "Dropdowns",
-      "images": "Images",
-      "links": "Links",
-      "listView": "List",
-      "dialogs": "Dialogs",
-      "notificationUi": "Notification",
-      "pagination": "Pagination",
-      "popovers": "Popovers",
-      "progressbar": "Progressbar",
-      "ribbons": "Ribbons",
-      "spinners": "Spinners",
-      "tabs": "Tabs",
-      "tooltips": "Tooltips",
-      "videos": "Videos",
-      "authentication": "Authentication",
-      "signIn": "Sign In",
-      "signUp": "Sign Up",
-      "resetPassword": "Reset Password",
-      "twoStepVerification": "Two Step Verification",
-      "chat": "Chat",
-      "supportMenu": "Support",
-      "supportList": "Support List",
-      "supportReply": "Support Reply",
-      "email": "Email",
-      "inbox": "Inbox",
-      "inboxDetails": "Details",
-      "hr": "HR",
-      "emptyState": "Empty State",
-      "variants01": "Variants 01",
-      "variants02": "Variants 02",
-      "variants03": "Variants 03",
-      "variants04": "Variants 04",
-      "variants05": "Variants 05",
       "collection": "Collection",
       "resources": "Resource management",
+      "finance": "Finance",
       "administration": "Administration",
       "account": "Account",
       "campaigns": "Campaigns",
@@ -161,6 +59,8 @@
   "header": {
     "searchPlaceholder": "Search or type command...",
     "toggleSidebar": "Toggle Sidebar",
+    "toggleApplicationMenu": "Toggle application menu",
+    "toggleTheme": "Change theme",
     "notifications": {
       "title": "Notification",
       "unreadCount": "{count} unread",
@@ -192,7 +92,13 @@
     "retry": "Retry",
     "total": "{count} notification(s)",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "feedback": {
+      "actionError": "Unable to update notifications.",
+      "markAllReadSuccess": "All notifications have been marked as read.",
+      "markReadSuccess": "Notification marked as read.",
+      "deleteSuccess": "Notification deleted."
+    }
   },
   "userDropdown": {
     "team": "MARVEL team",
@@ -205,908 +111,1382 @@
     "signingOut": "Signing out…",
     "logoutError": "Unable to sign out. Please try again."
   },
-  "ecommerce": {
-    "title": "E-commerce Dashboard",
-    "metrics": {
-      "customers": "Customers",
-      "orders": "Orders"
+  "dashboard": {
+    "meta": {
+      "title": "MARVEL Dashboard",
+      "description": "Overview of the association's activity."
     },
-    "months": {
-      "jan": "Jan",
-      "feb": "Feb",
-      "mar": "Mar",
-      "apr": "Apr",
-      "may": "May",
-      "jun": "Jun",
-      "jul": "Jul",
-      "aug": "Aug",
-      "sep": "Sep",
-      "oct": "Oct",
-      "nov": "Nov",
-      "dec": "Dec"
+    "heading": {
+      "title": "Dashboard",
+      "description": "Here is an overview of your association's activity."
     },
-    "monthlySales": {
-      "title": "Monthly Sales",
-      "series": "Sales"
-    },
-    "monthlyTarget": {
-      "title": "Monthly Target",
-      "subtitle": "Target you’ve set for each month",
-      "earned": "You earn {amount} today, it's higher than last month. Keep up your good work!",
-      "target": "Target",
-      "revenue": "Revenue",
-      "today": "Today"
-    },
-    "statistics": {
-      "title": "Statistics",
-      "subtitle": "Target you've set for each month",
-      "overview": "Overview",
-      "sales": "Sales",
-      "revenue": "Revenue",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually",
-      "selectDateRange": "Select date range"
-    },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "products": "Products",
-      "category": "Category",
-      "price": "Price",
-      "status": "Status",
-      "variants": "{count, plural, one {# Variant} other {# Variants}}",
-      "categories": {
-        "laptop": "Laptop",
-        "watch": "Watch",
-        "smartphone": "SmartPhone",
-        "electronics": "Electronics",
-        "accessories": "Accessories"
+    "currency": "DZD",
+    "thousand": "k",
+    "stats": {
+      "financial": {
+        "label": "Financial donations",
+        "helper": "{count, plural, =0 {No donations recorded} one {# donation recorded} other {# donations recorded}}"
       },
-      "statuses": {
-        "delivered": "Delivered",
-        "pending": "Pending",
-        "canceled": "Canceled"
-      }
-    },
-    "demographic": {
-      "title": "Customers Demographic",
-      "subtitle": "Number of customer based on country",
-      "customers": "{count} Customers",
-      "usa": "USA",
-      "france": "France",
-      "yemen": "Yemen",
-      "uk": "United Kingdom"
-    }
-  },
-  "analytics": {
-    "metrics": {
-      "uniqueVisitors": "Unique Visitors",
-      "totalPageviews": "Total Pageviews",
-      "bounceRate": "Bounce Rate",
-      "visitDuration": "Visit Duration",
-      "vsLastMonth": "Vs last month"
-    },
-    "barChart": {
-      "title": "Analytics",
-      "subtitle": "Visitor analytics of last 30 days",
-      "twelveMonths": "12 months",
-      "thirtyDays": "30 days",
-      "sevenDays": "7 days",
-      "twentyFourHours": "24 hours",
-      "visitors": "Visitors"
-    },
-    "topChannels": {
-      "title": "Top Channels",
-      "source": "Source",
-      "visitors": "Visitors",
-      "channelsReport": "Channels Report"
-    },
-    "topPages": {
-      "title": "Top Pages",
-      "source": "Source",
-      "pageview": "Pageview",
-      "channelsReport": "Channels Report"
-    },
-    "activeUsers": {
-      "title": "Active Users",
-      "liveVisitors": "Live visitors",
-      "avgDaily": "Avg, Daily",
-      "avgWeekly": "Avg, Weekly",
-      "avgMonthly": "Avg, Monthly"
-    },
-    "acquisitionChannels": {
-      "title": "Acquisition Channels",
-      "direct": "Direct",
-      "organic": "Organic",
-      "referral": "Referral",
-      "total": "Total: 120k"
-    },
-    "session": {
-      "title": "Sessions By Device",
-      "total": "Total"
-    },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "products": "Products",
-      "category": "Category",
-      "country": "Country",
-      "cr": "CR",
-      "value": "Value",
-      "categories": {
-        "uiKits": "UI Kits",
-        "templates": "Templates",
-        "saas": "SaaS"
+      "natural": {
+        "label": "In-kind donations",
+        "helper": "Declarations received"
       },
-      "crDashboard": "Dashboard"
-    }
-  },
-  "notFound": {
-    "error": "ERROR",
-    "message": "We can’t seem to find the page you are looking for!",
-    "backHome": "Back to Home Page"
-  },
-  "marketing": {
-    "metrics": {
-      "avgClientRating": "Avg. Client Rating",
-      "instagramFollowers": "Instagram Followers",
-      "totalRevenue": "Total Revenue",
-      "vsLastMonth": "Vs last month"
-    },
-    "impressionChart": {
-      "title": "Impression & Data Traffic",
-      "totalRevenue": "Total Revenue",
-      "sales": "Sales",
-      "revenue": "Revenue",
-      "selectDateRange": "Select date range"
-    },
-    "featuredCampaign": {
-      "title": "Featured Campaigns",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "products": "Products",
-      "campaign": "Campaign",
-      "status": "Status",
-      "adsCampaign": "Ads campaign",
       "campaigns": {
-        "growBrand": "Grow your brand by...",
-        "betterIdeas": "Make Better Ideas...",
-        "increaseTraffic": "Increase your website tra..."
+        "label": "Active campaigns",
+        "helper": "Campaigns in progress"
       },
-      "statuses": {
-        "success": "Success",
-        "pending": "Pending",
-        "failed": "Failed"
+      "pending": {
+        "label": "Actions to process",
+        "helper": "Items awaiting action"
       }
     },
-    "trafficStats": {
-      "title": "Traffic Stats",
-      "today": "Today",
-      "week": "Week",
-      "month": "Month",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "newSubscribers": "New Subscribers",
-      "conversionRate": "Conversion Rate",
-      "pageBounceRate": "Page Bounce Rate",
-      "thenLastWeek": "then last Week",
-      "thanYesterday": "than yesterday",
-      "thanLastMonth": "than last Month",
-      "newSales": "New Sales"
+    "financialChart": {
+      "title": "Financial donations over time",
+      "description": "Amounts collected over the last six months",
+      "series": "Financial donations",
+      "empty": "No financial donations recorded during this period."
     },
-    "trafficSource": {
-      "title": "Top Traffic Source",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "viewAll": "View All"
-    }
-  },
-  "crm": {
-    "metrics": {
-      "activeDeal": "Active Deal",
-      "revenueTotal": "Revenue Total",
-      "closedDeals": "Closed Deals",
-      "lastMonth": "last month"
+    "naturalChart": {
+      "title": "In-kind donation breakdown",
+      "description": "Collected items by category",
+      "empty": "No in-kind donations recorded.",
+      "tooltip": "{count, plural, one {# item} other {# items}}"
     },
-    "statistics": {
-      "title": "Statistics",
-      "subtitle": "Target you’ve set for each month",
-      "avgYearlyProfit": "Avg. Yearly Profit",
-      "sales": "Sales",
-      "revenue": "Revenue",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually"
+    "activity": {
+      "title": "Recent activity",
+      "description": "Latest recorded events",
+      "empty": "No recent activity.",
+      "columns": {
+        "activity": "Activity",
+        "date": "Date",
+        "status": "Status"
+      },
+      "types": {
+        "naturalDonation": "New in-kind donation declared",
+        "campaign": "Campaign published",
+        "collect": "Collection confirmed"
+      },
+      "statuses": {
+        "declared": "Declared",
+        "pending": "Pending",
+        "inProgress": "In progress",
+        "done": "Done",
+        "received": "Received",
+        "validated": "Validated",
+        "rejected": "Rejected"
+      }
     },
-    "estimatedRevenue": {
-      "title": "Estimated Revenue",
-      "subtitle": "Target you’ve set for each month",
-      "goals": "June Goals",
-      "marketing": "Marketing",
-      "sales": "Sales"
+    "quickAccess": {
+      "title": "Quick access",
+      "description": "Use the sidebar to access the modules available to your roles.",
+      "generatedAt": "Last generated: {date}"
     },
-    "salesCategory": {
-      "title": "Sales Category",
-      "affiliate": "Affiliate",
-      "direct": "Direct",
-      "adsense": "Adsense",
-      "affiliateProgram": "Affiliate Program",
-      "directBuy": "Direct Buy",
-      "products": "Products",
-      "total": "Total",
-      "usedOf": "Used of"
+    "roles": {
+      "admin": "Administrator",
+      "stock_manager": "Stock manager",
+      "collection_manager": "Collection manager",
+      "treasurer": "Treasurer"
     },
-    "upcomingSchedule": {
-      "title": "Upcoming Schedule",
-      "schedules": {
-        "item1": {
-          "title": "Business Analytics Press",
-          "description": "Exploring the Future of Data-Driven +6 more"
+    "roleHeadings": {
+      "stock_manager": {
+        "title": "Stock dashboard",
+        "description": "Track stock, in-kind donations, collections and distributions."
+      },
+      "collection_manager": {
+        "title": "Collection dashboard",
+        "description": "Track requests, campaigns, events, volunteers and missions."
+      },
+      "treasurer": {
+        "title": "Treasury dashboard",
+        "description": "Track donations, expenses, balances and campaigns."
+      }
+    },
+    "roleStats": {
+      "stock": {
+        "total": "Stock items",
+        "totalHelper": "Tracked references",
+        "outOfStock": "Out of stock",
+        "outOfStockHelper": "Unavailable items",
+        "toReceive": "To receive",
+        "toReceiveHelper": "In-kind donations pending",
+        "distributed": "Distributed quantity",
+        "distributedHelper": "During the period"
+      },
+      "collection": {
+        "requests": "Requests to process",
+        "requestsHelper": "Help and volunteer requests",
+        "campaigns": "Active campaigns",
+        "campaignsHelper": "Campaigns in progress",
+        "signIns": "Sign-ups to validate",
+        "signInsHelper": "Volunteer requests",
+        "missions": "Understaffed missions",
+        "missionsHelper": "Shortages within 48 hours"
+      },
+      "treasurer": {
+        "donations": "Period donations",
+        "donationsHelper": "Successful financial donations",
+        "expenses": "Period expenses",
+        "expensesHelper": "Funds used",
+        "balance": "Global balance",
+        "balanceHelper": "Donations minus expenses",
+        "pending": "Pending donations",
+        "pendingHelper": "Amount to confirm"
+      }
+    },
+    "rolePanels": {
+      "stock": {
+        "critical": {
+          "title": "Critical items",
+          "description": "Items out of stock or below the alert threshold",
+          "empty": "No critical items.",
+          "columns": {
+            "item": "Item",
+            "quantity": "Quantity",
+            "limit": "Threshold"
+          }
         },
-        "item2": {
-          "title": "Business Sprint",
-          "description": "Techniques from Business Sprint +2 more"
+        "collects": {
+          "title": "Upcoming collections",
+          "empty": "No upcoming collections.",
+          "late": "{count, plural, =0 {No late collections} one {# late collection} other {# late collections}}",
+          "columns": {
+            "place": "Location",
+            "date": "Scheduled date"
+          }
+        }
+      },
+      "collection": {
+        "campaigns": {
+          "title": "Active campaigns",
+          "empty": "No active campaigns.",
+          "columns": {
+            "title": "Campaign",
+            "balance": "Balance",
+            "progress": "Progress"
+          }
         },
-        "item3": {
-          "title": "Customer Review Meeting",
-          "description": "Insights from the Customer Review Meeting +8 more"
+        "missions": {
+          "title": "Upcoming missions",
+          "empty": "No upcoming missions.",
+          "columns": {
+            "title": "Mission",
+            "date": "Start",
+            "validated": "Validated participants"
+          }
+        }
+      },
+      "treasurer": {
+        "campaigns": {
+          "title": "Campaign balances",
+          "empty": "No campaigns recorded.",
+          "columns": {
+            "title": "Campaign",
+            "balance": "Balance",
+            "donors": "Donors",
+            "progress": "Progress"
+          }
+        },
+        "events": {
+          "title": "Event expenses",
+          "empty": "No event-related expenses.",
+          "columns": {
+            "event": "Event",
+            "campaign": "Campaign",
+            "amount": "Amount"
+          }
         }
       }
     },
-    "recentOrders": {
-      "title": "Recent Orders",
-      "searchPlaceholder": "Search...",
-      "dealId": "Deal ID",
-      "customer": "Customer",
-      "productService": "Product/Service",
-      "dealValue": "Deal Value",
-      "closeDate": "Close Date",
-      "status": "Status",
-      "action": "Action",
-      "products": {
-        "softwareLicense": "Software License",
-        "cloudHosting": "Cloud Hosting",
-        "webDomain": "Web Domain",
-        "sslCertificate": "SSL Certificate",
-        "premiumSupport": "Premium Support"
-      },
-      "statuses": {
-        "complete": "Complete",
-        "pending": "Pending",
-        "cancel": "Cancel"
-      },
-      "noOrders": "No orders found",
-      "noOrdersDescription": "Try adjusting your search or filter to find what you're looking for."
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "forbidden": "You do not have access to this dashboard.",
+      "loadError": "Unable to load the dashboard."
     }
   },
-  "stocks": {
-    "title": "Stocks",
-    "dividend": {
-      "title": "Dividend",
-      "series": "Dividend",
-      "viewMore": "View More",
+  "campaigns": {
+    "meta": {
+      "title": "Campaigns",
+      "description": "Manage fundraising campaigns."
+    },
+    "heading": {
+      "title": "Campaigns",
+      "description": "Create, publish, and track fundraising campaigns."
+    },
+    "currency": "DZD",
+    "actions": {
+      "create": "New campaign",
+      "details": "Details",
+      "edit": "Edit",
+      "publish": "Publish",
+      "close": "Close",
+      "deactivate": "Deactivate",
       "delete": "Delete"
     },
-    "portfolioPerformance": {
-      "title": "Portfolio Performance",
-      "subtitle": "Here is your performance stats of each month",
-      "series": "Portfolio Performance",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually"
+    "statuses": {
+      "draft": "Draft",
+      "inProgress": "In progress",
+      "published": "Published",
+      "completed": "Completed",
+      "closed": "Closed",
+      "inactive": "Inactive"
     },
-    "trendingStocks": {
-      "title": "Trending Stocks",
-      "shortStock": "Short Stock",
-      "buyStock": "Buy Stock"
+    "donationStatuses": {
+      "succeeded": "Succeeded",
+      "received": "Received",
+      "pending": "Pending",
+      "failed": "Failed",
+      "refused": "Rejected"
     },
-    "watchlist": {
-      "title": "My Watchlist",
-      "viewMore": "View More",
-      "delete": "Delete"
+    "table": {
+      "title": "All campaigns",
+      "description": "Campaigns available to your role.",
+      "campaign": "Campaign",
+      "goal": "Goal",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No campaigns to display."
     },
-    "latestTransactions": {
-      "title": "Latest Transactions",
-      "searchPlaceholder": "Search...",
-      "table": {
-        "name": "Name",
-        "date": "Date",
-        "price": "Price",
-        "category": "Category",
-        "status": "Status"
+    "dialog": {
+      "createTitle": "New campaign",
+      "editTitle": "Edit campaign",
+      "description": "Enter the campaign's public information.",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "goalLabel": "Goal ({currency})",
+      "categoriesLabel": "Categories",
+      "categoriesPlaceholder": "Emergency, Health",
+      "startLabel": "Start",
+      "endLabel": "End",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Create"
+    },
+    "detail": {
+      "defaultTitle": "Campaign details",
+      "defaultDescription": "Campaign tracking information.",
+      "status": "Status",
+      "goal": "Goal",
+      "collected": "Collected",
+      "progress": "Progress",
+      "closureReason": "Closure reason",
+      "donations": "Associated donations",
+      "emptyDonations": "No associated donations.",
+      "donationColumns": {
+        "amount": "Amount",
+        "status": "Status",
+        "date": "Date"
+      }
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "detailLoadError": "Unable to load the campaign.",
+      "saveError": "Unable to save the campaign.",
+      "confirmClose": "Close this campaign?",
+      "confirmDeactivate": "Deactivate this campaign?",
+      "confirmDelete": "Permanently delete this campaign?",
+      "publishSuccess": "Campaign published.",
+      "closeSuccess": "Campaign closed.",
+      "deactivateSuccess": "Campaign deactivated.",
+      "deleteSuccess": "Campaign deleted.",
+      "createSuccess": "Campaign created.",
+      "updateSuccess": "Campaign updated."
+    },
+    "events": {
+      "currency": "DZD",
+      "meta": {
+        "title": "Events",
+        "description": "Manage events linked to campaigns."
+      },
+      "heading": {
+        "title": "Events",
+        "description": "Manage events linked to campaigns."
       },
       "actions": {
-        "bought": "Bought {symbol}",
-        "sell": "Sell {symbol}"
-      },
-      "categories": {
-        "finance": "Finance",
-        "technology": "Technology",
-        "ecommerce": "E-commerce",
-        "media": "Social Media"
-      },
-      "statuses": {
-        "success": "Success",
-        "pending": "Pending",
-        "failed": "Failed"
-      }
-    }
-  },
-  "saas": {
-    "title": "SaaS",
-    "metrics": {
-      "overview": "Overview",
-      "totalRevenue": "Total Revenue",
-      "activeUsers": "Active Users",
-      "clv": "Customer Lifetime Value",
-      "cac": "Customer Acquisition Cost",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "yearly": "Yearly",
-      "filter": "Filter"
-    },
-    "churnRate": {
-      "title": "Churn Rate",
-      "subtitle": "Downgrade to Free plan",
-      "thanLastWeek": "than last Week",
-      "series": "Churn Rate",
-      "viewMore": "View More",
-      "delete": "Delete"
-    },
-    "userGrowth": {
-      "title": "User Growth",
-      "subtitle": "New signups website + mobile",
-      "thanLastWeek": "than last Week",
-      "series": "Revenue",
-      "viewMore": "View More",
-      "delete": "Delete"
-    },
-    "conversionFunnel": {
-      "title": "Conversion Funnel",
-      "total": "Total: 120k",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "series": {
-        "adImpression": "Ad Impression",
-        "adImpressions": "Ad Impressions",
-        "websiteSession": "Website Session",
-        "appDownload": "App Download",
-        "newUsers": "New Users"
-      }
-    },
-    "recentInvoices": {
-      "title": "Recent Invoices",
-      "table": {
-        "serialNo": "Serial No:",
-        "closeDate": "Close Date",
-        "user": "User",
-        "amount": "Amount",
-        "status": "Status"
-      },
-      "statuses": {
-        "complete": "Complete",
-        "pending": "Pending",
-        "cancelled": "Cancelled"
-      }
-    },
-    "productPerformance": {
-      "title": "Product Performance",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "tabs": {
-        "dailySales": "Daily Sales",
-        "onlineSales": "Online Sales",
-        "newUsers": "New Users"
-      },
-      "digitalProduct": "Digital Product",
-      "physicalProduct": "Physical Product",
-      "avgDailySales": "Average Daily Sales",
-      "totalOnlineSales": "Total Online Sales",
-      "addedLastMonth": "Added last month",
-      "totalNewUsers": "Total New Users",
-      "series": {
-        "sales": "Sales",
-        "revenue": "Revenue"
-      }
-    },
-    "activities": {
-      "title": "Activities",
-      "viewMore": "View More",
-      "delete": "Delete",
-      "newInvoice": "New invoice",
-      "createdInvoice": "created invoice"
-    }
-  },
-  "logistics": {
-    "title": "Logistics",
-    "metrics": {
-      "totalOrders": "Total Orders",
-      "ordersInTransit": "Orders in Transit"
-    },
-    "deliveryStatistics": {
-      "title": "Delivery Statistics",
-      "subtitle": "Total number of deliveries 70.5K",
-      "monthly": "Monthly",
-      "yearly": "Yearly",
-      "shipment": "Shipment",
-      "inTransit": "In Transit",
-      "delivery": "Delivery"
-    },
-    "revenueEarned": {
-      "totalRevenue": "Total revenue earned",
-      "shippedQuantities": "Shipped quantities",
-      "newSales": "New Sales"
-    },
-    "deliveryVehicle": {
-      "title": "Delivery Vehicles",
-      "subtitle": "Vehicles operating on the road",
-      "thanLastWeek": "than last Week",
-      "onRoute": "On-route"
-    },
-    "trackingDelivery": {
-      "title": "Tracking Delivery",
-      "subtitle": "Last viewed delivery history"
-    },
-    "trackingProgress": {
-      "trackingId": "Tracking ID",
-      "inTransit": "In Transit",
-      "pickedUp": "Picked up",
-      "delivered": "Delivered"
-    },
-    "deliveryMan": {
-      "courier": "Courier"
-    },
-    "deliveriesActivity": {
-      "title": "Delivery Activities",
-      "subtitle": "Track your recent shipping activities",
-      "tabs": {
-        "all": "All Shipments",
-        "delivered": "Delivered",
-        "inTransit": "In-Transit",
-        "pending": "Pending",
-        "processing": "Processing"
-      },
-      "filter": {
-        "button": "Filter",
-        "category": "Category",
-        "searchCategory": "Search category...",
-        "company": "Company",
-        "searchCompany": "Search company...",
-        "apply": "Apply"
+        "create": "New event",
+        "edit": "Edit",
+        "delete": "Delete"
       },
       "table": {
-        "orderId": "Order ID",
-        "category": "Category",
-        "company": "Company",
-        "arrivalTime": "Arrival Time",
-        "route": "Route",
-        "price": "Price",
-        "status": "Status"
-      },
-      "categories": {
-        "furniture": "Furniture",
-        "clothing": "Clothing",
-        "books": "Books",
-        "automotive": "Automotive",
-        "electronics": "Electronics",
-        "health": "Health",
-        "toys": "Toys",
-        "kitchen": "Kitchen",
-        "beauty": "Beauty",
-        "sports": "Sports"
-      },
-      "statuses": {
-        "delivered": "Delivered",
-        "inTransit": "In Transit",
-        "pending": "Pending",
-        "processing": "Processing",
-        "canceled": "Canceled"
-      },
-      "pagination": {
-        "showing": "Showing",
-        "to": "to",
-        "of": "of",
-        "page": "Page"
-      }
-    }
-  },
-  "aiDashboard": {
-    "stats": {
-      "users": "Users",
-      "projects": "Projects",
-      "revenue": "Revenue",
-      "paidUsers": "Paid Users",
-      "last30Days": "Last 30 Days"
-    },
-    "userRevenue": {
-      "title": "Users & Revenue Statistics",
-      "subtitle": "Visualize month-to-month progress and engagement.",
-      "users": "Users",
-      "revenue": "Revenue",
-      "monthly": "Monthly",
-      "quarterly": "Quarterly",
-      "annually": "Annually"
-    },
-    "apiToken": {
-      "title": "API Token Usages",
-      "totalApiTokenUsed": "Total API Token used",
-      "tokenUsed": "Token used",
-      "configuredKey": "{count, plural, one {# API key configured} other {# API keys configured}}",
-      "viewAllUsageDetails": "View All Usage Details"
-    },
-    "userAnalytics": {
-      "title": "User Analytics",
-      "subtitle": "Platform user insights",
-      "totalUsers": "Total Users",
-      "freeUsers": "Free Users",
-      "paidUsers": "Paid Users",
-      "ofTotalUser": "of total user",
-      "thisMonth": "This Month",
-      "fromLastMonth": "from last month",
-      "thisYear": "This Year",
-      "fromLastYear": "from last year"
-    },
-    "projectAnalytics": {
-      "title": "Projects Analytics",
-      "subtitle": "View detailed project insights",
-      "totalProjects": "Total Projects",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "projectCreated": "Project created",
-      "thisMonth": "This Month",
-      "fromLastMonth": "from last month",
-      "thisYear": "This Year",
-      "fromLastYear": "from last year"
-    },
-    "recentTransactions": {
-      "title": "Recent Transactions",
-      "searchPlaceholder": "Search...",
-      "filter": "Filter",
-      "noTransactions": "No transactions found",
-      "noTransactionsDescription": "Try adjusting your search or filter to find what you're looking for.",
-      "table": {
-        "paidBy": "Paid By",
-        "packageName": "Package Name",
-        "price": "Price",
-        "paidDate": "Paid Date",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "packages": {
-        "starterMonthly": "Starter - Monthly",
-        "growthYearly": "Growth - Yearly",
-        "premiumMonthly": "Premium - Monthly"
-      },
-      "statuses": {
-        "active": "Active",
-        "expired": "Expired"
-      },
-      "pagination": {
-        "previous": "Previous",
-        "next": "Next",
-        "pageOf": "Page {current} of {total}"
-      }
-    }
-  },
-  "sales": {
-    "salesStats": {
-      "title": "Sales Dashboard",
-      "subtitle": "Track revenue, performance, and sales growth in real-time",
-      "selectDateRange": "Select date range",
-      "export": "Export",
-      "totalRevenue": "Total Revenue",
-      "totalSales": "Total Sales",
-      "conversionRate": "Conversion Rate",
-      "refundRate": "Refund Rate",
-      "vsLastMonth": "vs last month",
-      "newSales": "New Sales"
-    },
-    "userRevenueStats": {
-      "title": "Users & Revenue Statistics",
-      "subtitle": "Visualize month-to-month progress and engagement.",
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "onlineSales": "Online Sales",
-      "offlineSales": "Offline Sales"
-    },
-    "revenueChart": {
-      "title": "Revenue Breakdown",
-      "subtitle": "Revenue insights & performance overview",
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "online": "Online",
-      "offline": "Offline"
-    },
-    "userRetention": {
-      "title": "User Retention",
-      "subtitle": "User engagement over time",
-      "increasedVsLastWeek": "Increased vs last week"
-    },
-    "salesByChannel": {
-      "title": "Sales by Channel",
-      "subtitle": "Channel performance overview",
-      "increasedVsLastWeek": "Increased vs last week",
-      "channels": {
-        "website": "Website",
-        "email": "Email",
-        "socialMedia": "Social Media"
-      },
-      "table": {
-        "channels": "Channels",
-        "metric": "Metric",
-        "total": "Total"
-      }
-    },
-    "salesByCountry": {
-      "title": "Sales by Country",
-      "subtitle": "Country-wise sales overview",
-      "countries": {
-        "usa": "USA",
-        "france": "France",
-        "japan": "Japan",
-        "egypt": "Egypt",
-        "germany": "Germany"
-      }
-    },
-    "topProducts": {
-      "title": "Top Products",
-      "searchPlaceholder": "Search...",
-      "noProducts": "No products found",
-      "noProductsDescription": "Try changing your search query.",
-      "table": {
-        "productName": "Product Name",
-        "productId": "Product ID",
-        "category": "Category",
-        "sales": "Sales",
-        "earnings": "Earnings",
-        "stocks": "Stocks",
-        "status": "Status"
-      },
-      "products": {
-        "classicDenimJacket": "Classic Denim Jacket",
-        "slimFitChinos": "Slim Fit Chinos",
-        "organicCottonTShirt": "Organic Cotton T-Shirt",
-        "leatherAnkleBoots": "Leather Ankle Boots",
-        "woolBlendScarf": "Wool Blend Scarf"
-      },
-      "variants": {
-        "threeSizes": "3 Sizes",
-        "fourColors": "4 Colors",
-        "fiveColors": "5 Colors",
-        "sixSizes": "6 Sizes",
-        "twoColors": "2 Colors"
-      },
-      "categories": {
-        "jacket": "Jacket",
-        "pants": "Pants",
-        "tShirt": "T-Shirt",
-        "footwear": "Footwear",
-        "accessory": "Accessory"
-      },
-      "statuses": {
-        "inStock": "In Stock",
-        "lowStock": "Low Stock",
-        "outOfStock": "Out of Stock"
-      }
-    }
-  },
-  "finance": {
-    "totalBalanceOverview": {
-      "title": "Total Balance",
-      "overview": "Overview of your current funds",
-      "thanLastMonth": "than last month",
-      "primaryAccount": "Primary Account:",
-      "seeDetails": "See Details",
-      "transfer": "Transfer",
-      "received": "Received",
-      "balance": "Balance"
-    },
-    "stats": {
-      "totalBalance": "Total Balance",
-      "monthlyIncome": "Monthly Income",
-      "totalSpent": "Total Spent",
-      "savingRate": "Saving Rate",
-      "thanLastMonth": "than last month",
-      "goalProgress": "Goal: 30% - 3.9% to go"
-    },
-    "cashflow": {
-      "title": "Cashflow Overview",
-      "totalRevenue": "Total Revenue",
-      "income": "Income",
-      "expense": "Expense"
-    },
-    "spending": {
-      "title": "Spending",
-      "yearly": "Yearly",
-      "monthly": "Monthly",
-      "total": "Total",
-      "categories": {
-        "activity": "Activity",
-        "onlinePurchases": "Online Purchases",
-        "groceries": "Groceries",
-        "digitalGoods": "Digital Goods",
-        "stationery": "Stationery",
-        "others": "Others"
-      }
-    },
-    "quickSend": {
-      "title": "Quick send",
-      "sendFrom": "Send From",
-      "currency": "Currency",
-      "amount": "Amount",
-      "sendMoney": "Send Money"
-    },
-    "myCards": {
-      "title": "My Cards",
-      "addCard": "Add Card",
-      "virtualCard": "Virtual Card",
-      "recentTransactions": "Recent Transactions",
-      "seeAllTransactions": "See All Transactions",
-      "transactions": {
-        "paymentReceived": "Payment Received",
-        "cashbackDesc": "Cashback from Stellar Rewards",
-        "netflixSubscription": "Netflix Subscription",
-        "netflixDesc": "September subscription charge",
-        "moneyReceived": "Money received",
-        "paypalDesc": "Payment received via PayPal",
-        "googleAds": "Google Ads",
-        "googleAdsDesc": "Payment received form google ads"
-      }
-    },
-    "transactionsTable": {
-      "title": "Recent Transactions",
-      "searchPlaceholder": "Search...",
-      "filter": "Filter",
-      "table": {
-        "orderId": "Order ID",
-        "activity": "Activity",
-        "price": "Price",
+        "title": "Collection events",
+        "description": "Events associated with campaigns.",
+        "event": "Event",
+        "campaign": "Campaign",
+        "place": "Location",
         "date": "Date",
-        "status": "Status"
+        "actions": "Actions",
+        "empty": "No events to display."
       },
-      "activities": {
-        "hotelBooking": "Hotel Booking",
-        "onlineShopping": "Online Shopping",
-        "gamePurchase": "Game Purchase",
-        "utilityBillPayment": "Utility Bill Payment",
-        "onlineCourseEnrollment": "Online Course Enrollment"
+      "dialog": {
+        "createTitle": "New event",
+        "editTitle": "Edit event",
+        "description": "Operational information about the event.",
+        "campaign": "Campaign",
+        "selectCampaign": "Select a campaign",
+        "title": "Title",
+        "descriptionLabel": "Description",
+        "date": "Date",
+        "place": "Location",
+        "expectedDonationTypes": "Expected donation types",
+        "selectDonationType": "Select a donation type",
+        "goalLabel": "Goal ({currency})",
+        "cancel": "Cancel",
+        "save": "Save"
       },
-      "statuses": {
-        "completed": "Completed",
-        "inProgress": "In Progress"
+      "donationTypes": {
+        "nature": "In-kind donations",
+        "mixed": "Financial and in-kind donations",
+        "finnancial": "Financial donations"
+      },
+      "feedback": {
+        "loading": "Loading…",
+        "retry": "Retry",
+        "unexpected": "An unexpected error occurred.",
+        "confirmDelete": "Delete this event?",
+        "saveSuccess": "Event saved.",
+        "saveError": "Unable to save the event.",
+        "deleteSuccess": "Event deleted.",
+        "deleteError": "Unable to delete the event."
       }
     }
   },
-  "hr": {
-    "header": {
-      "title": "HR Dashboard",
-      "subtitle": "Here's what's happening across your team.",
-      "dateRange": "Aug 16, 2028 - Sep 16, 2028",
-      "addMember": "Add Member"
+  "collects": {
+    "meta": {
+      "title": "Collections",
+      "description": "Manage scheduled collections and their receipt."
     },
-    "quickStats": {
-      "title": "Quick stats",
-      "monthly": "Monthly",
-      "weekly": "Weekly",
-      "yearly": "Yearly",
-      "thanLastMonth": "than last month",
-      "thanLastWeek": "than last week",
-      "thanLastYear": "than last year",
-      "totalEmployee": "Total Employee",
-      "activeEmployee": "Active Employee",
-      "onLeave": "On Leave",
-      "totalPayroll": "Total Payroll"
+    "heading": {
+      "title": "Collections",
+      "description": "Review scheduled collections and confirm their receipt."
     },
-    "attendanceOverview": {
-      "title": "Attendance overview",
-      "monthly": "Monthly",
-      "weekly": "Weekly",
-      "yearly": "Yearly",
-      "days": {
-        "mon": "Mon",
-        "tue": "Tue",
-        "wed": "Wed",
-        "thu": "Thu",
-        "fri": "Fri",
-        "sat": "Sat",
-        "sun": "Sun"
-      }
+    "table": {
+      "title": "Scheduled collections",
+      "place": "Location",
+      "plannedAt": "Scheduled date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No collections to display."
     },
-    "employeeByDepartment": {
-      "title": "Employee by Department",
-      "thanLastMonth": "than last month",
-      "viewDetails": "View Details",
-      "exportData": "Export Data",
-      "departments": {
-        "engineering": "Engineering",
-        "marketing": "Marketing",
-        "sales": "Sales",
-        "hr": "Human Resources",
-        "finance": "Finance",
-        "others": "Others"
-      }
+    "statuses": {
+      "planned": "Planned",
+      "done": "Completed"
     },
-    "interviewAndMeetings": {
-      "title": "Interview and Meetings",
-      "monthYear": "January 2027",
-      "joinNow": "Join Now",
-      "days": {
-        "mon": "Mon",
-        "tue": "Tue",
-        "wed": "Wed",
-        "thu": "Thu",
-        "fri": "Fri",
-        "sat": "Sat",
-        "sun": "Sun"
-      },
-      "meetings": {
-        "productSync": "Product Team Sync",
-        "frontendInterview": "Interview Candidates - Frontend Developer"
-      }
+    "actions": {
+      "edit": "Edit",
+      "confirm": "Confirm collection"
     },
-    "jobStatistics": {
-      "title": "Job Statistics",
-      "monthly": "Monthly",
-      "weekly": "Weekly",
-      "yearly": "Yearly",
-      "totalJob": "Total Job",
-      "activeJob": "Active Job",
-      "interview": "Interview",
-      "hired": "Hired"
+    "confirm": {
+      "reception": "Confirm receipt of this collection?"
     },
-    "employeeGrowth": {
-      "title": "Employee Growth",
-      "weekly": "Weekly",
-      "monthly": "Monthly",
-      "yearly": "Yearly",
-      "series": "Employees",
-      "days": {
-        "sat": "Sat",
-        "sun": "Sun",
-        "mon": "Mon",
-        "tue": "Tue",
-        "wed": "Wed",
-        "thu": "Thu",
-        "fri": "Fri"
-      }
+    "dialog": {
+      "title": "Edit collection",
+      "description": "Update the scheduled date or collection location.",
+      "plannedAt": "Scheduled date",
+      "place": "Location",
+      "placePlaceholder": "Collection location",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
     },
-    "employeeDirectory": {
-      "title": "Employee Directory",
-      "searchPlaceholder": "Search...",
-      "filter": "Filter",
-      "noEmployeesTitle": "No employees found",
-      "allDepartment": "All Department",
-      "allStatus": "All Status",
-      "table": {
-        "users": "Users",
-        "department": "Department",
-        "role": "Role",
-        "status": "Status",
-        "joined": "Joined",
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "confirmSuccess": "Collection confirmed.",
+      "updateSuccess": "Collection updated."
+    }
+  },
+  "financialDonations": {
+    "meta": {
+      "title": "Financial donations",
+      "description": "Manage financial donations and their payments."
+    },
+    "heading": {
+      "title": "Financial donations",
+      "description": "Review financial donations and their payment status. Donations are created and paid through the public website."
+    },
+    "currency": "DZD",
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All",
+      "campaign": "Campaign",
+      "allCampaigns": "All campaigns",
+      "loadingCampaigns": "Loading campaigns…",
+      "startDate": "From",
+      "endDate": "To",
+      "apply": "Filter",
+      "reset": "Reset"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "success": "Successful",
+      "failure": "Failed"
+    },
+    "donor": {
+      "anonymous": "Anonymous",
+      "identified": "Identified"
+    },
+    "table": {
+      "title": "Financial donations",
+      "description": "Financial donations recorded in the application.",
+      "reference": "Reference",
+      "amount": "Amount",
+      "campaign": "Campaign",
+      "date": "Date",
+      "status": "Status",
+      "donor": "Donor",
+      "actions": "Actions",
+      "empty": "No financial donations to display."
+    },
+    "actions": {
+      "detail": "Details",
+      "showReceipt": "View receipt",
+      "receiptTooltip": "View PDF receipt",
+      "receiptUnavailable": "Available after payment is confirmed"
+    },
+    "detail": {
+      "title": "Financial donation details",
+      "description": "Donation details and payment status returned by the backend.",
+      "reference": "Reference",
+      "amount": "Amount",
+      "paymentStatus": "Payment status",
+      "paidAt": "Paid at",
+      "paymentReference": "Payment reference",
+      "campaign": "Campaign",
+      "failureReason": "Failure reason"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "detailLoadError": "Unable to load donation details.",
+      "detailForbidden": "You are not authorized to view this donation's details.",
+      "detailNotFound": "This donation could not be found.",
+      "campaignsLoadError": "Unable to load the campaign list",
+      "receiptOpened": "PDF receipt opened in a new tab.",
+      "receiptError": "Unable to display the receipt."
+    }
+  },
+  "missions": {
+    "meta": {
+      "title": "Missions",
+      "description": "Manage missions and volunteer registrations."
+    },
+    "heading": {
+      "title": "Missions",
+      "description": "Create and manage missions, their status transitions, and volunteer registrations."
+    },
+    "actions": {
+      "create": "New mission",
+      "details": "Details / registrations",
+      "edit": "Edit",
+      "publish": "Publish",
+      "complete": "Complete",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "validateSignIn": "Validate",
+      "removeValidation": "Remove validation"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published",
+      "completed": "Completed",
+      "canceled": "Canceled"
+    },
+    "table": {
+      "title": "Missions",
+      "mission": "Mission",
+      "placeToConfirm": "Location to be confirmed",
+      "start": "Start",
+      "toPlan": "To be scheduled",
+      "seats": "Seats",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No missions to display."
+    },
+    "dialog": {
+      "createTitle": "Create mission",
+      "editTitle": "Edit mission",
+      "description": "New missions are created as drafts.",
+      "title": "Title",
+      "start": "Start",
+      "finish": "End",
+      "seats": "Number of seats",
+      "skills": "Required skills",
+      "skillsPlaceholder": "First aid, logistics",
+      "eventIdOptional": "Event (optional)",
+      "collectIdOptional": "Collection (optional)",
+      "noEvent": "No event",
+      "loadingEvents": "Loading events…",
+      "noCollect": "No collection",
+      "loadingCollects": "Loading collections…",
+      "invalidDateOrder": "The end date must be after the start date.",
+      "saveError": "Unable to save the mission.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "detail": {
+      "defaultTitle": "Mission details",
+      "description": "Mission information and volunteer registrations.",
+      "status": "Status",
+      "remainingSeats": "Seats remaining",
+      "unlimited": "Unlimited",
+      "place": "Location",
+      "placeToConfirm": "To be confirmed",
+      "start": "Start",
+      "toPlan": "To be scheduled",
+      "finish": "End",
+      "skills": "Skills",
+      "noSkills": "No skills specified",
+      "signInsTitle": "Registrations ({count})",
+      "emptySignIns": "No registrations for this mission.",
+      "columns": {
+        "volunteer": "Volunteer",
+        "appliedAt": "Registration date",
+        "state": "State",
+        "validation": "Validation",
         "action": "Action"
       },
-      "departments": {
-        "all": "All Department",
-        "engineering": "Engineering",
-        "hr": "HR",
-        "sales": "Sales",
-        "marketing": "Marketing",
-        "finance": "Finance"
-      },
-      "statuses": {
-        "all": "All Status",
+      "signInStates": {
+        "canceled": "Canceled",
         "active": "Active",
-        "onboarding": "Onboarding",
-        "onLeave": "On Leave"
-      },
-      "roles": {
-        "seniorDeveloper": "Senior Developer",
-        "juniorDeveloper": "Junior Developer",
-        "hrSpecialist": "HR Specialist",
-        "accountExecutive": "Account Executive"
-      },
-      "noEmployees": "No employees found matching the selected criteria."
+        "validated": "Validated",
+        "pending": "Pending"
+      }
+    },
+    "confirm": {
+      "complete": "Mark this mission as completed?",
+      "cancel": "Cancel this mission?",
+      "delete": "Delete this draft mission?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "The operation failed.",
+      "detailLoadError": "Unable to load the mission and its registrations.",
+      "eventsLoadError": "Unable to load the event list.",
+      "collectsLoadError": "Unable to load the collection list.",
+      "publishSuccess": "Mission published.",
+      "completeSuccess": "Mission completed.",
+      "cancelSuccess": "Mission canceled.",
+      "deleteSuccess": "Mission deleted.",
+      "createSuccess": "Draft mission created.",
+      "updateSuccess": "Mission updated.",
+      "signInValidated": "Registration validated.",
+      "signInValidationRemoved": "Registration validation removed.",
+      "signInUpdateError": "Unable to update the registration."
+    }
+  },
+  "stock": {
+    "heading": {
+      "title": "Stock",
+      "description": "View available quantities by category."
+    },
+    "actions": {
+      "create": "New stock",
+      "details": "Details",
+      "edit": "Edit",
+      "adjust": "Adjust",
+      "delete": "Delete"
+    },
+    "filters": {
+      "search": "Search for an item",
+      "category": "Filter by category",
+      "allCategories": "All categories",
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "available": "Available",
+      "low": "Low stock"
+    },
+    "table": {
+      "title": "Stock levels",
+      "description": "Available quantities and alert thresholds.",
+      "item": "Item",
+      "category": "Category",
+      "quantity": "Quantity",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No items match the filters."
+    },
+    "dialog": {
+      "createTitle": "New stock",
+      "editTitle": "Edit stock",
+      "description": "Set the object type, title, and alert threshold.",
+      "objectType": "Object type",
+      "selectObjectType": "Select a type",
+      "objectTypeRequired": "Select an object type.",
+      "itemTitle": "Title",
+      "alertThreshold": "Alert threshold",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create"
+    },
+    "adjust": {
+      "title": "Adjust quantity",
+      "description": "This operation replaces the available stock quantity.",
+      "quantity": "New quantity",
+      "reason": "Reason",
+      "reasonPlaceholder": "Inventory count, correction…",
+      "cancel": "Cancel",
+      "submit": "Adjust"
+    },
+    "confirm": {
+      "delete": "Delete stock “{title}”?"
+    },
+    "detail": {
+      "title": "Stock details",
+      "category": "Category: {category}",
+      "itemsStored": "Stored items",
+      "noItems": "No items are stored in this stock.",
+      "noDescription": "Item without a description",
+      "receivedQuantity": "Received quantity"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load stock.",
+      "objectTypesLoadError": "Unable to load object types.",
+      "detailLoadError": "Unable to load stock details.",
+      "saveError": "Unable to save stock.",
+      "createSuccess": "Stock created.",
+      "updateSuccess": "Stock updated.",
+      "deleteSuccess": "Stock deleted.",
+      "deleteError": "Unable to delete stock.",
+      "adjustSuccess": "Quantity adjusted.",
+      "adjustError": "Unable to adjust the quantity."
+    }
+  },
+  "distributions": {
+    "heading": {
+      "title": "Distributions",
+      "description": "Track preparation and delivery of assistance."
+    },
+    "actions": {
+      "create": "New distribution",
+      "details": "Details",
+      "edit": "Edit",
+      "stockOut": "Issue from stock",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "filters": {
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "planned": "Planned",
+      "stockExited": "Issued from stock",
+      "delivered": "Delivered",
+      "canceled": "Canceled"
+    },
+    "table": {
+      "title": "Distributions",
+      "description": "Preparation, stock issue, and delivery.",
+      "reference": "Reference",
+      "beneficiary": "Beneficiary record",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No distributions match the filter."
+    },
+    "dialog": {
+      "createTitle": "New distribution",
+      "editTitle": "Edit distribution",
+      "description": "Select an active beneficiary record, stock, and quantity.",
+      "beneficiary": "Beneficiary",
+      "selectBeneficiary": "Select an active record",
+      "date": "Scheduled date",
+      "stock": "Stock",
+      "selectStock": "Select stock",
+      "available": "{quantity} available",
+      "quantity": "Quantity",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create"
+    },
+    "detail": {
+      "title": "Distribution",
+      "description": "Status, scheduled date, and stock lines.",
+      "beneficiary": "Beneficiary record",
+      "beneficiaryUnavailable": "Name unavailable",
+      "date": "Date",
+      "dateUndefined": "Not set",
+      "status": "Status",
+      "stockUnavailable": "Item name unavailable",
+      "quantity": "quantity",
+      "noLines": "No items in this distribution."
+    },
+    "confirm": {
+      "stockOut": "Issue items from stock?",
+      "confirmDelivery": "Confirm delivery to the beneficiary?",
+      "cancel": "Cancel this distribution?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load distributions.",
+      "optionsLoadError": "Unable to load distribution form data.",
+      "beneficiaryNamesLoadError": "Unable to load some beneficiary record names.",
+      "detailLoadError": "Unable to load distribution details.",
+      "saveError": "Unable to save the distribution.",
+      "createSuccess": "Distribution created.",
+      "updateSuccess": "Distribution updated.",
+      "stockOutSuccess": "Items issued from stock.",
+      "stockOutError": "Unable to issue items from stock.",
+      "confirmSuccess": "Distribution confirmed.",
+      "confirmError": "Unable to confirm the distribution.",
+      "cancelSuccess": "Distribution canceled.",
+      "cancelError": "Unable to cancel the distribution."
+    }
+  },
+  "requests": {
+    "heading": {
+      "title": "Requests to review",
+      "description": "Review assistance and volunteer requests."
+    },
+    "types": {
+      "help": "Assistance",
+      "individual": "Individual assistance",
+      "association": "Association assistance",
+      "collective": "Collective",
+      "volunteer": "Volunteer"
+    },
+    "statuses": {
+      "submitted": "Submitted",
+      "inProgress": "In progress",
+      "incomplete": "More information requested",
+      "accepted": "Accepted",
+      "refused": "Refused"
+    },
+    "filters": {
+      "type": "Filter by request type",
+      "allTypes": "All types",
+      "status": "Filter by status",
+      "allStatuses": "All statuses",
+      "dateFrom": "Start date",
+      "dateTo": "End date"
+    },
+    "table": {
+      "title": "Requests",
+      "description": "Assistance and volunteer requests available to collection staff.",
+      "reference": "Reference",
+      "type": "Type",
+      "requester": "Requester",
+      "submittedAt": "Submitted at",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No requests match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "review": "Take ownership",
+      "approve": "Approve",
+      "reject": "Reject",
+      "requestComplement": "Request more information"
+    },
+    "detail": {
+      "title": "Request details",
+      "description": "Request information and supporting documents.",
+      "type": "Type",
+      "status": "Status",
+      "requester": "Requester",
+      "submittedAt": "Submitted at",
+      "repliedAt": "Replied at",
+      "reason": "Reason",
+      "availability": "Availability",
+      "skills": "Skills",
+      "motivations": "Motivations",
+      "need": "Need",
+      "address": "Address",
+      "people": "Number of people",
+      "household": "Household composition",
+      "employment": "Employment status",
+      "income": "Income",
+      "association": "Association",
+      "registrationNumber": "Registration number",
+      "representative": "Representative",
+      "representativeRole": "Role",
+      "publicSupport": "Public support",
+      "refusalInformation": "Refusal information",
+      "documents": "Supporting documents",
+      "noDocuments": "No supporting documents are available for this request.",
+      "documentFallback": "PDF document",
+      "openDocument": "Open"
+    },
+    "reasonDialog": {
+      "rejectTitle": "Reject request",
+      "complementTitle": "Request more information",
+      "description": "Enter the reason that will be shared with the requester.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Reason is required",
+      "reasonRequired": "A reason is required.",
+      "cancel": "Cancel",
+      "send": "Send",
+      "pending": "Processing…"
+    },
+    "confirm": {
+      "approve": "Approve this request?"
+    },
+    "pagination": {
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "listLoadError": "Unable to load requests.",
+      "detailLoadError": "Unable to load request details.",
+      "actionError": "Unable to process the request.",
+      "documentOpenError": "Unable to open the supporting document.",
+      "reasonSubmitError": "The request could not be processed.",
+      "reviewSuccess": "Request taken into review.",
+      "approveSuccess": "Request approved.",
+      "rejectSuccess": "Request rejected.",
+      "complementSuccess": "More information requested."
+    }
+  },
+  "beneficiaries": {
+    "heading": {
+      "title": "Beneficiaries",
+      "description": "Track the association's beneficiary records."
+    },
+    "filters": {
+      "search": "Search beneficiaries",
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "table": {
+      "title": "Beneficiaries",
+      "description": "Registered beneficiary records.",
+      "reference": "Reference",
+      "beneficiary": "Beneficiary",
+      "location": "Location",
+      "status": "Status",
+      "createdAt": "Created at",
+      "actions": "Actions",
+      "empty": "No records match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "close": "Close"
+    },
+    "detail": {
+      "title": "Beneficiary record",
+      "description": "Beneficiary information, originating request, and distributions.",
+      "phone": "Phone",
+      "fileCreatedAt": "Record created at",
+      "requestOrigin": "Request origin",
+      "need": "Need",
+      "location": "Location",
+      "requestStatus": "Request status",
+      "requestDate": "Request date",
+      "responseDate": "Response date",
+      "reason": "Reason",
+      "requestType": "Request type",
+      "denomination": "Organization name",
+      "registrationNumber": "Registration number",
+      "representative": "Representative",
+      "representativeRole": "Representative's role",
+      "publicSupport": "Public support",
+      "people": "Number of people",
+      "household": "Household composition",
+      "employment": "Employment status",
+      "income": "Income",
+      "distributionsReceived": "Distributions received",
+      "noDistributions": "No distributions recorded.",
+      "dateUndefined": "Date not set",
+      "distributionLines": "{count, plural, one {# line} other {# lines}}",
+      "distributionStatuses": {
+        "planned": "Planned",
+        "stockExited": "Stock issued",
+        "delivered": "Delivered",
+        "canceled": "Canceled"
+      }
+    },
+    "confirm": {
+      "suspend": "Suspend this beneficiary record?",
+      "reactivate": "Reactivate this beneficiary record?",
+      "close": "Permanently close this record?"
+    },
+    "pagination": {
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load beneficiary records.",
+      "detailLoadError": "Unable to load the beneficiary record.",
+      "suspendSuccess": "Beneficiary record suspended.",
+      "suspendError": "Unable to suspend the record.",
+      "reactivateSuccess": "Beneficiary record reactivated.",
+      "reactivateError": "Unable to reactivate the record.",
+      "closeSuccess": "Beneficiary record closed.",
+      "closeError": "Unable to close the record."
+    }
+  },
+  "naturalDonations": {
+    "meta": {
+      "title": "In-kind donations",
+      "description": "Manage in-kind donation declarations and reception."
+    },
+    "heading": {
+      "title": "In-kind donations",
+      "description": "Review declarations, organize reception, and track stock intake."
+    },
+    "table": {
+      "title": "In-kind donation declarations",
+      "description": "Review donations and track their reception.",
+      "reference": "Reference",
+      "recoveryMode": "Recovery mode",
+      "address": "Address",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No in-kind donation declarations."
+    },
+    "actions": {
+      "details": "Details",
+      "validate": "Validate",
+      "reject": "Reject",
+      "stockIn": "Add to stock",
+      "plan": "Schedule"
+    },
+    "statuses": {
+      "declared": "Declared",
+      "collectionPlanned": "Collection scheduled",
+      "validated": "Validated",
+      "refused": "Rejected",
+      "inStock": "In stock"
+    },
+    "recoveryModes": {
+      "deposit": "Drop-off",
+      "collect": "Collection",
+      "dropOff": "Drop-off"
+    },
+    "states": {
+      "new": "New",
+      "veryGood": "Very good",
+      "good": "Good",
+      "fair": "Fair",
+      "damaged": "Damaged",
+      "unusable": "Unusable"
+    },
+    "detail": {
+      "title": "In-kind donation details",
+      "description": "Declared items, reception, and collection scheduling.",
+      "status": "Status",
+      "recoveryMode": "Mode",
+      "address": "Address",
+      "planCollection": "Schedule collection",
+      "collectionAddress": "Collection address",
+      "items": "Items",
+      "item": "Item",
+      "declaredQuantity": "Declared quantity",
+      "receivedQuantity": "Received quantity",
+      "receivedState": "Received condition",
+      "selectState": "Select a condition",
+      "compliant": "Compliant",
+      "noncomplianceReason": "Reason for non-compliance",
+      "saveReception": "Save reception"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "unexpected": "An unexpected error occurred.",
+      "detailLoadError": "Unable to load donation details.",
+      "operationFailed": "The operation failed.",
+      "rejectPrompt": "Reason for rejection (at least 5 characters):",
+      "confirmStockIn": "Confirm adding compliant items to stock?",
+      "validateSuccess": "In-kind donation validated.",
+      "rejectSuccess": "In-kind donation rejected.",
+      "stockInSuccess": "Items added to stock.",
+      "collectionPlanned": "Collection scheduled.",
+      "receptionSaved": "Reception recorded."
+    },
+    "categoryNames": {
+      "food": "Food",
+      "blankets": "Blankets",
+      "schoolSupplies": "School supplies",
+      "oil": "Oil",
+      "toys": "Toys",
+      "medicine": "Medicine",
+      "furniture": "Furniture",
+      "hygieneProducts": "Hygiene products",
+      "rice": "Rice",
+      "clothing": "Clothing",
+      "clothingAndShoes": "Clothing and shoes"
+    }
+  },
+  "users": {
+    "heading": {
+      "title": "Users",
+      "description": "Search accounts, review their information, and manage their roles."
+    },
+    "filters": {
+      "search": "Search by name or email address",
+      "status": "Filter by status",
+      "allAccounts": "All accounts",
+      "activeAccounts": "Active accounts",
+      "inactiveAccounts": "Inactive accounts"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "title": "All users",
+      "description": "Search, status, activation, and roles",
+      "user": "User",
+      "phone": "Phone",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions",
+      "empty": "No users match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "assign": "Assign",
+      "revoke": "Revoke"
+    },
+    "roles": {
+      "title": "Account roles",
+      "assigned": "Assigned",
+      "unassigned": "Not assigned",
+      "names": {
+        "administrator": "Administrator",
+        "collectionManager": "Collection manager",
+        "stockManager": "Stock manager",
+        "treasurer": "Treasurer",
+        "volunteer": "Volunteer",
+        "beneficiary": "Beneficiary"
+      }
+    },
+    "detail": {
+      "title": "User details",
+      "description": "Account information, status, and role assignments.",
+      "email": "Email address",
+      "phone": "Phone",
+      "status": "Status",
+      "createdAt": "Created",
+      "roles": "Roles",
+      "activity": "Related activity"
+    },
+    "activity": {
+      "campaigns": "Campaigns: {count}",
+      "missions": "Missions: {count}",
+      "financialDonations": "Financial donations: {count}",
+      "naturalDonations": "In-kind donations: {count}",
+      "collects": "Collections: {count}",
+      "operations": "Transactions: {count}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "page": "Page {page}",
+      "next": "Next"
+    },
+    "confirm": {
+      "deactivate": "Deactivate this account? Its active sessions will be invalidated.",
+      "revokeRole": "Revoke the {role} role?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "detailLoadError": "Unable to load the user.",
+      "activateSuccess": "Account activated.",
+      "deactivateSuccess": "Account deactivated.",
+      "accountUpdateError": "Unable to update the account.",
+      "roleUpdateSuccess": "Role assignment updated.",
+      "roleUpdateError": "Unable to update the role."
+    }
+  },
+  "profile": {
+    "page": {
+      "title": "Profile",
+      "description": "Manage administrator account information."
+    },
+    "actions": {
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving…",
+      "close": "Close"
+    },
+    "roles": {
+      "names": {
+        "administrator": "Administrator",
+        "collectionManager": "Collection manager",
+        "stockManager": "Stock manager",
+        "treasurer": "Treasurer",
+        "volunteer": "Volunteer",
+        "beneficiary": "Beneficiary"
+      }
+    },
+    "personal": {
+      "title": "Personal information",
+      "editTitle": "Edit personal information",
+      "editDescription": "Update the information associated with your account.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email address",
+      "phone": "Phone",
+      "firstNamePlaceholder": "Enter first name",
+      "lastNamePlaceholder": "Enter last name",
+      "emailPlaceholder": "address@example.com",
+      "phonePlaceholder": "05 00 00 00 00",
+      "validation": {
+        "nameMinLength": "This field must contain at least {min} characters.",
+        "emailRequired": "Email address is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "phoneInvalid": "The phone number must start with 05, 06, or 07."
+      }
+    },
+    "address": {
+      "title": "Address",
+      "editTitle": "Edit address",
+      "editDescription": "Update your profile information.",
+      "country": "Country",
+      "cityState": "City / region",
+      "postalCode": "Postal code",
+      "taxId": "Tax ID",
+      "validation": {
+        "countryRequired": "Country is required.",
+        "cityStateRequired": "City or region is required.",
+        "postalCodeRequired": "Postal code is required.",
+        "taxIdRequired": "Tax ID is required."
+      }
+    },
+    "security": {
+      "title": "Security",
+      "password": "Password",
+      "passwordDescription": "Change the password used to access your account.",
+      "twoFactor": "Two-factor authentication (2FA)",
+      "twoFactorUnavailable": "This feature is not enabled by the backend.",
+      "toggleTwoFactor": "Enable or disable two-factor authentication"
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Use a strong password to protect your account.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm password",
+      "currentPlaceholder": "Enter current password",
+      "newPlaceholder": "Enter new password",
+      "confirmPlaceholder": "Confirm new password",
+      "validation": {
+        "currentRequired": "Current password is required.",
+        "newMinLength": "The new password must contain at least {min} characters.",
+        "confirmRequired": "Please confirm the new password.",
+        "mismatch": "Passwords do not match.",
+        "mustDiffer": "The new password must differ from the current password."
+      }
+    },
+    "danger": {
+      "title": "Danger zone",
+      "logoutAllTitle": "Sign out all devices",
+      "logoutAllDescription": "End all active sessions.",
+      "logoutAllAction": "Sign out",
+      "deleteAccountTitle": "Delete account",
+      "deleteAccountDescription": "Permanently remove your account and all its data.",
+      "deleteAccountAction": "Delete"
+    },
+    "feedback": {
+      "personalInfoUpdated": "Personal information updated.",
+      "profileUpdateError": "Unable to update the profile.",
+      "addressUpdated": "Address updated.",
+      "passwordUpdated": "Password changed successfully.",
+      "passwordUpdateError": "Unable to change the password.",
+      "logoutAllUnavailable": "Signing out of all devices is unavailable.",
+      "deleteAccountUnavailable": "Account deletion is unavailable."
+    }
+  },
+  "auth": {
+    "title": "Back-office sign in",
+    "description": "Sign in with your authorized member account.",
+    "backToPublicSite": "MARVEL — return to the public website",
+    "accessNotice": "Access is restricted to members with an active management role. If your account is not authorized, contact an association administrator.",
+    "backToAssociation": "Return to the association website",
+    "form": {
+      "email": "Email address",
+      "emailPlaceholder": "name@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "pending": "Signing in…",
+      "submit": "Sign in"
+    },
+    "errors": {
+      "noBackofficeRole": "Your account is valid, but it does not have a role authorized to access the back office.",
+      "roleAndLogoutFailure": "Your account has no role authorized for the back office, and the session could not be closed. Contact an administrator before trying again.",
+      "invalidInput": "Enter a valid email address and password.",
+      "invalidCredentials": "Incorrect email address or password.",
+      "connectionUnavailable": "Sign-in is temporarily unavailable. Please try again."
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "ERROR",
+      "metaTitle": "Page not found | MARVEL",
+      "description": "We can’t seem to find the page you are looking for!",
+      "backHome": "Back to Home Page",
+      "imageAlt": "404 error illustration"
+    },
+    "accessDenied": {
+      "title": "Access denied",
+      "description": "You do not have the required permissions.",
+      "message": "Your account does not have the roles required to view this page.",
+      "backToDashboard": "Back to dashboard"
+    }
+  },
+  "treasury": {
+    "heading": {
+      "title": "Treasury",
+      "description": "Review transactions, the budget, and expenses associated with events."
+    },
+    "currency": "DZD",
+    "budget": {
+      "donations": "Donations received",
+      "otherIncome": "Other income",
+      "expenses": "Expenses",
+      "balance": "Balance"
+    },
+    "actions": {
+      "exportCsv": "Export CSV",
+      "exportExcel": "Export Excel",
+      "exportPdf": "Export PDF",
+      "createExpense": "New expense",
+      "details": "View",
+      "edit": "Edit"
+    },
+    "table": {
+      "operationsTitle": "Financial transactions",
+      "operationsDescription": "Displayed amounts and totals.",
+      "date": "Date",
+      "category": "Category",
+      "amount": "Amount",
+      "event": "Event",
+      "details": "Details",
+      "proof": "Supporting document",
+      "actions": "Actions",
+      "noOperations": "No financial transactions to display."
+    },
+    "expenses": {
+      "title": "Expenses by event",
+      "description": "Available events include upcoming events and those already linked to transactions.",
+      "tableTitle": "Expenses",
+      "forEvent": "Event: {event}",
+      "empty": "No expenses to display."
+    },
+    "filters": {
+      "event": "Event",
+      "loadingEvents": "Loading events…",
+      "selectEvent": "Select an event",
+      "category": "Category",
+      "startDate": "From",
+      "endDate": "To",
+      "show": "Show",
+      "clear": "Clear"
+    },
+    "events": {
+      "linkedFund": "Event linked to a transaction ({id}…)"
+    },
+    "dialog": {
+      "createTitle": "New expense",
+      "editTitle": "Edit expense",
+      "createDescription": "Record an expense associated with an event.",
+      "editDescription": "Update the information and supporting document.",
+      "event": "Event",
+      "loadingEvents": "Loading events…",
+      "selectEvent": "Select an event",
+      "linkedEventFallback": "Linked event ({id}…)",
+      "amount": "Amount ({currency})",
+      "category": "Category",
+      "transactionDate": "Transaction date",
+      "textProof": "Text supporting document",
+      "proofPlaceholder": "Reference or note",
+      "proofImage": "Supporting document image",
+      "viewCurrentProof": "View current supporting document",
+      "selectEventRequired": "Select an event.",
+      "singleProofRequired": "Choose either a text document or an image, not both.",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "detail": {
+      "title": "Financial transaction details",
+      "description": "Information recorded in the treasury.",
+      "identifier": "Identifier",
+      "amount": "Amount",
+      "category": "Category",
+      "date": "Date",
+      "event": "Event",
+      "eventUnavailable": "Event name unavailable",
+      "proof": "Supporting document",
+      "openProof": "Open supporting document"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "selectEventRequired": "Select an event.",
+      "expensesLoadError": "Unable to load expenses for this event.",
+      "eventNameLoadError": "Unable to load the event name.",
+      "detailLoadError": "Unable to load the transaction.",
+      "saveError": "Unable to save the expense.",
+      "expenseUpdateSuccess": "Expense updated.",
+      "expenseCreateSuccess": "Expense saved.",
+      "exportError": "Unable to export the report.",
+      "eventsLoadError": "Unable to load the list of upcoming events"
+    }
+  },
+  "receipts": {
+    "heading": {
+      "title": "Receipts",
+      "description": "View PDF receipts for successful financial donations directly in your browser."
+    },
+    "currency": "DZD",
+    "donor": {
+      "anonymous": "Anonymous",
+      "identified": "Identified"
+    },
+    "statuses": {
+      "success": "Successful",
+      "pending": "Pending",
+      "failure": "Failed"
+    },
+    "table": {
+      "title": "Receipts",
+      "description": "Receipts for successful financial donations. Each document is generated by the backend when downloaded.",
+      "donationReference": "Donation reference",
+      "donor": "Donor",
+      "amount": "Amount",
+      "paidAt": "Payment date",
+      "status": "Status",
+      "receipt": "Receipt",
+      "empty": "No receipts to display."
+    },
+    "actions": {
+      "openPdf": "View PDF"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "openSuccess": "PDF receipt opened in a new tab.",
+      "openError": "Unable to display the receipt."
     }
   }
 }

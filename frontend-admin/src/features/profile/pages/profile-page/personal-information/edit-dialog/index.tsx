@@ -11,9 +11,14 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useMemo } from "react";
+import { useTranslations } from "@/i18n";
 import type { PersonalInfo } from "../types";
 import PersonalDetailsFields from "./personal-details-fields";
-import { personalInfoSchema, type PersonalInfoFormData } from "./schema";
+import {
+  createPersonalInfoSchema,
+  type PersonalInfoFormData,
+} from "./schema";
 
 interface EditPersonalInfoDialogProps {
   isOpen: boolean;
@@ -28,12 +33,14 @@ export default function EditPersonalInfoDialog({
   initialData,
   onSave,
 }: EditPersonalInfoDialogProps) {
+  const t = useTranslations("profile");
+  const schema = useMemo(() => createPersonalInfoSchema(t), [t]);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<PersonalInfoFormData>({
-    resolver: zodResolver(personalInfoSchema),
+    resolver: zodResolver(schema),
     values: {
       firstName: initialData.firstName,
       lastName: initialData.lastName,
@@ -64,10 +71,10 @@ export default function EditPersonalInfoDialog({
           <div className="p-6 sm:p-8">
             <DialogHeader className="gap-1 sm:gap-2">
               <DialogTitle className="text-xl font-semibold text-gray-800 sm:text-2xl dark:text-white/90">
-                Modifier les informations personnelles
+                {t("personal.editTitle")}
               </DialogTitle>
               <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-                Mettre à jour les informations associées à votre compte.
+                {t("personal.editDescription")}
               </DialogDescription>
             </DialogHeader>
 
@@ -78,17 +85,16 @@ export default function EditPersonalInfoDialog({
             >
               <PersonalDetailsFields register={register} errors={errors} />
 
-              {/* Footer Actions */}
               <div className="flex flex-col-reverse justify-end gap-3 pt-3 sm:flex-row">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                 >
-                  Fermer
+                  {t("actions.close")}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  Enregistrer
+                  {t("actions.save")}
                 </Button>
               </div>
             </form>

@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import MissionTable from "@/features/missions/components/mission-table";
+import i18n from "@/i18n/config";
 
 describe("MissionTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders and invokes allowed mission actions", () => {
     const callbacks = {
       onPublish: vi.fn(),
@@ -27,6 +32,7 @@ describe("MissionTable", () => {
     render(<MissionTable rows={[row]} loading={false} {...callbacks} />);
 
     expect(screen.getByText("Distribution")).toBeInTheDocument();
+    expect(screen.getByText("Publiée")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Détail / inscriptions" }));
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Terminer" }));

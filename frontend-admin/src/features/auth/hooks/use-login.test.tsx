@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { ApiError } from "@/app/api-client";
 import { ROLE } from "@/app/auth/permissions";
 import { useLogin } from "@/features/auth/hooks/use-login";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   login: vi.fn(),
@@ -31,8 +32,9 @@ function session(roles: string[]) {
 }
 
 describe("useLogin", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
   });
 
   it("accepts a session containing an authorized role", async () => {

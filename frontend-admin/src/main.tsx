@@ -1,4 +1,5 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ToastProvider } from "@/components/shared/toast-provider";
 import { ThemeProvider } from "@/app/providers";
 import { I18nProvider } from "@/i18n";
 import { StrictMode } from "react";
@@ -15,7 +16,9 @@ createRoot(document.getElementById("root")!).render(
         <HelmetProvider>
           <I18nProvider>
             <TooltipProvider>
-              <App />
+              <ToastProvider>
+                <App />
+              </ToastProvider>
             </TooltipProvider>
           </I18nProvider>
         </HelmetProvider>

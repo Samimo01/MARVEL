@@ -8,14 +8,14 @@ const alertVariants = cva(
     variants: {
       variant: {
         default:
-          "border-gray-200 bg-white text-gray-700 dark:border-gray-800 dark:bg-[#1E2634] dark:text-gray-300",
+          "border-gray-200 bg-white text-gray-700 dark:border-gray-800 dark:bg-[#1E1A36] dark:text-gray-300",
         success:
           "border-green-500 bg-green-50 dark:border-green-500/30 dark:bg-green-500/10 *:[svg]:text-green-500 dark:*:[svg]:text-green-400",
         warning:
           "border-amber-500 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 *:[svg]:text-amber-500 dark:*:[svg]:text-amber-400",
         destructive:
           "border-red-500 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10 *:[svg]:text-red-500 dark:*:[svg]:text-red-400",
-        info: "border-sky-500 bg-sky-50 dark:border-sky-500/30 dark:bg-sky-500/10 *:[svg]:text-sky-500 dark:*:[svg]:text-sky-400",
+        info: "border-violet-500 bg-violet-50 dark:border-violet-500/30 dark:bg-violet-500/10 *:[svg]:text-violet-600 dark:*:[svg]:text-violet-300",
       },
     },
     defaultVariants: {

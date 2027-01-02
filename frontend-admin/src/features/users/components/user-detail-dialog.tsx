@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { UserDetail } from "@/features/users/types";
+import { translateRoleName, useLocale, useTranslations } from "@/i18n";
 
 export default function UserDetailDialog({
   open,
@@ -30,46 +31,52 @@ export default function UserDetailDialog({
   actionLoading: boolean;
   onRoleUpdate: (role: string, type: "assigned" | "revoked") => void;
 }) {
+  const t = useTranslations("users");
+  const locale = useLocale();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] overflow-y-auto sm:w-full sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
-            {user ? `${user.firstname} ${user.lastname}` : "Détail utilisateur"}
+            {user
+              ? `${user.firstname} ${user.lastname}`
+              : t("detail.title")}
           </DialogTitle>
           <DialogDescription>
-            Informations du compte, état et affectations de rôles.
+            {t("detail.description")}
           </DialogDescription>
         </DialogHeader>
-        {loading && <p role="status">Chargement…</p>}
+        {loading && <p role="status">{t("feedback.loading")}</p>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {user && !loading && (
           <div className="space-y-6">
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-gray-500">Adresse e-mail</dt>
+                <dt className="text-gray-500">{t("detail.email")}</dt>
                 <dd>{user.email}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Téléphone</dt>
+                <dt className="text-gray-500">{t("detail.phone")}</dt>
                 <dd>{user.tel || "—"}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Statut</dt>
+                <dt className="text-gray-500">{t("detail.status")}</dt>
                 <dd>
                   <Badge color={user.active ? "success" : "error"}>
-                    {user.active ? "Actif" : "Inactif"}
+                    {user.active
+                      ? t("statuses.active")
+                      : t("statuses.inactive")}
                   </Badge>
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Création</dt>
-                <dd>{new Date(user.created_at).toLocaleString("fr-FR")}</dd>
+                <dt className="text-gray-500">{t("detail.createdAt")}</dt>
+                <dd>{new Date(user.created_at).toLocaleString(locale)}</dd>
               </div>
             </dl>
 
             <section>
-              <h3 className="mb-3 font-semibold">Rôles</h3>
+              <h3 className="mb-3 font-semibold">{t("detail.roles")}</h3>
               <div className="space-y-2">
                 {roles.map((role) => {
                   const active = activeRoles.includes(role);
@@ -79,9 +86,13 @@ export default function UserDetailDialog({
                       className="flex items-center justify-between gap-3 border-b border-gray-100 pb-2 last:border-0 dark:border-gray-800"
                     >
                       <div>
-                        <p className="text-sm font-medium">{role}</p>
+                        <p className="text-sm font-medium">
+                          {translateRoleName(role, t)}
+                        </p>
                         <p className="text-xs text-gray-500">
-                          {active ? "Attribué" : "Non attribué"}
+                          {active
+                            ? t("roles.assigned")
+                            : t("roles.unassigned")}
                         </p>
                       </div>
                       <Button
@@ -92,7 +103,7 @@ export default function UserDetailDialog({
                           onRoleUpdate(role, active ? "revoked" : "assigned")
                         }
                       >
-                        {active ? "Révoquer" : "Attribuer"}
+                        {active ? t("actions.revoke") : t("actions.assign")}
                       </Button>
                     </div>
                   );
@@ -101,14 +112,26 @@ export default function UserDetailDialog({
             </section>
 
             <section>
-              <h3 className="mb-3 font-semibold">Activité liée</h3>
+              <h3 className="mb-3 font-semibold">{t("detail.activity")}</h3>
               <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-                <p>Campagnes : {user.campaigns.length}</p>
-                <p>Missions : {user.mission_sign_ins.length}</p>
-                <p>Dons financiers : {user.financial_donations.length}</p>
-                <p>Dons en nature : {user.natural_donations.length}</p>
-                <p>Collectes : {user.collections.length}</p>
-                <p>Opérations : {user.treasury_operations.length}</p>
+                <p>{t("activity.campaigns", { count: user.campaigns.length })}</p>
+                <p>{t("activity.missions", { count: user.mission_sign_ins.length })}</p>
+                <p>
+                  {t("activity.financialDonations", {
+                    count: user.financial_donations.length,
+                  })}
+                </p>
+                <p>
+                  {t("activity.naturalDonations", {
+                    count: user.natural_donations.length,
+                  })}
+                </p>
+                <p>{t("activity.collects", { count: user.collections.length })}</p>
+                <p>
+                  {t("activity.operations", {
+                    count: user.treasury_operations.length,
+                  })}
+                </p>
               </div>
             </section>
           </div>

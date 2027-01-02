@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import CollectTable from "@/features/collects/components/collect-table";
+import i18n from "@/i18n/config";
 
 const plannedCollect = {
   id_collect: "collect-1",
@@ -11,6 +12,10 @@ const plannedCollect = {
 };
 
 describe("CollectTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("shows edit and confirm actions for a planned collect", () => {
     const callbacks = {
       onConfirm: vi.fn(),
@@ -25,6 +30,7 @@ describe("CollectTable", () => {
     );
 
     expect(screen.getByText("12 rue du Test")).toBeInTheDocument();
+    expect(screen.getByText("Planifiée")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Confirmer la collecte" }),

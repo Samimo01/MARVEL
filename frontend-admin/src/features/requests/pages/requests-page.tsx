@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
+import { TablePagination } from "@/components/shared/table-pagination";
+import { useToast } from "@/components/shared/toast-provider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,24 +15,48 @@ import { Input } from "@/components/ui/input";
 import { openSupportingDocument } from "@/features/requests/api";
 import RequestReasonDialog from "@/features/requests/components/request-reason-dialog";
 import RequestTable from "@/features/requests/components/request-table";
-import {
-  requestId,
-  useRequests,
-} from "@/features/requests/hooks/use-requests";
+import { requestId, useRequests } from "@/features/requests/hooks/use-requests";
 import type {
   ProcessingRequestListItem,
   RequestStatus,
 } from "@/features/requests/types";
-
-const requestStatuses: { value: RequestStatus; label: string }[] = [
-  { value: "Submissive", label: "Soumise" },
-  { value: "In_progress", label: "En cours" },
-  { value: "Incomplete", label: "Complément demandé" },
-  { value: "Accept", label: "Acceptée" },
-  { value: "Refuse", label: "Refusée" },
-];
+import { useLocale, useTranslations } from "@/i18n";
 
 export default function RequestsPage() {
+  const t = useTranslations("requests");
+  const locale = useLocale();
+  const requestStatuses: { value: RequestStatus; key: string }[] = [
+    { value: "Submissive", key: "submitted" },
+    { value: "In_progress", key: "inProgress" },
+    { value: "Incomplete", key: "incomplete" },
+    { value: "Accept", key: "accepted" },
+    { value: "Refuse", key: "refused" },
+  ];
+  const statusLabel = (statusValue: string) => {
+    const key: Record<string, string> = {
+      Submissive: "submitted",
+      In_progress: "inProgress",
+      Incomplete: "incomplete",
+      Accept: "accepted",
+      Refuse: "refused",
+    };
+    return key[statusValue] ? t(`statuses.${key[statusValue]}`) : statusValue;
+  };
+  const typeLabel = (type: string | null | undefined) => {
+    const key: Record<string, string> = {
+      individual: "individual",
+      association: "association",
+      collective: "collective",
+      volunteer: "volunteer",
+      help: "help",
+    };
+    const translationKey = type ? key[type.toLowerCase()] : undefined;
+    return type
+      ? translationKey
+        ? t(`types.${translationKey}`)
+        : type
+      : t("types.help");
+  };
   const {
     items,
     total,
@@ -57,6 +84,7 @@ export default function RequestsPage() {
     reject,
     requestComplement,
   } = useRequests();
+  const { showToast } = useToast();
   const [detailOpen, setDetailOpen] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
   const [reasonAction, setReasonAction] = useState<"reject" | "complement">(
@@ -66,8 +94,16 @@ export default function RequestsPage() {
     null,
   );
 
-  const run = (action: () => Promise<unknown>) => {
-    void action().catch(() => undefined);
+  const run = (action: () => Promise<unknown>, successMessage: string) => {
+    void action()
+      .then(() => showToast({ type: "success", message: successMessage }))
+      .catch((caught) =>
+        showToast({
+          type: "error",
+          message:
+            caught instanceof Error ? caught.message : t("feedback.unexpected"),
+        }),
+      );
   };
 
   const showDetail = (row: ProcessingRequestListItem) => {
@@ -96,11 +132,13 @@ export default function RequestsPage() {
 
   const openDocument = (requestIdValue: string, documentId: string) => {
     void openSupportingDocument(requestIdValue, documentId).catch((caught) =>
-      window.alert(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d'ouvrir le justificatif.",
-      ),
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.documentOpenError"),
+      }),
     );
   };
 
@@ -109,20 +147,16 @@ export default function RequestsPage() {
   return (
     <div>
       <PageHeading
-        title="Demandes à traiter"
-        description="Examinez les demandes d'aide et de bénévolat."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => void reload()}
-          >
-            Réessayer
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <select
@@ -130,19 +164,16 @@ export default function RequestsPage() {
           onChange={(event) =>
             setRequestType(
               event.target.value as
-                | "all"
-                | "individual"
-                | "association"
-                | "volunteer",
+                "all" | "individual" | "association" | "volunteer",
             )
           }
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par type de demande"
+          aria-label={t("filters.type")}
         >
-          <option value="all">Tous les types</option>
-          <option value="individual">Aide individuelle</option>
-          <option value="association">Aide association</option>
-          <option value="volunteer">Bénévolat</option>
+          <option value="all">{t("filters.allTypes")}</option>
+          <option value="individual">{t("types.individual")}</option>
+          <option value="association">{t("types.association")}</option>
+          <option value="volunteer">{t("types.volunteer")}</option>
         </select>
         <select
           value={status}
@@ -150,12 +181,12 @@ export default function RequestsPage() {
             setStatus(event.target.value as RequestStatus | "all")
           }
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par statut"
+          aria-label={t("filters.status")}
         >
-          <option value="all">Tous les statuts</option>
+          <option value="all">{t("filters.allStatuses")}</option>
           {requestStatuses.map((item) => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {t(`statuses.${item.key}`)}
             </option>
           ))}
         </select>
@@ -163,13 +194,15 @@ export default function RequestsPage() {
           type="date"
           value={dateFrom}
           onChange={(event) => setDateFrom(event.target.value)}
-          aria-label="Date de début"
+          aria-label={t("filters.dateFrom")}
+          title={t("filters.dateFrom")}
         />
         <Input
           type="date"
           value={dateTo}
           onChange={(event) => setDateTo(event.target.value)}
-          aria-label="Date de fin"
+          aria-label={t("filters.dateTo")}
+          title={t("filters.dateTo")}
         />
       </div>
       <RequestTable
@@ -177,49 +210,38 @@ export default function RequestsPage() {
         loading={loading}
         actionLoading={actionLoading}
         onDetail={showDetail}
-        onReview={(row) => run(() => review(requestId(row)))}
+        onReview={(row) =>
+          run(() => review(requestId(row)), t("feedback.reviewSuccess"))
+        }
         onApprove={(row) => {
-          if (window.confirm("Approuver cette demande ?")) {
-            run(() => approve(requestId(row)));
+          if (window.confirm(t("confirm.approve"))) {
+            run(() => approve(requestId(row)), t("feedback.approveSuccess"));
           }
         }}
         onReject={(row) => beginReasonAction(row, "reject")}
         onComplement={(row) => beginReasonAction(row, "complement")}
       />
-      <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
-        <span>
-          {total === 0 ? 0 : (page - 1) * pageSize + 1}–
-          {Math.min(page * pageSize, total)} sur {total}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage(page - 1)}
-          >
-            Précédent
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page * pageSize >= total || loading}
-            onClick={() => setPage(page + 1)}
-          >
-            Suivant
-          </Button>
-        </div>
-      </div>
+      <TablePagination
+        summary={t("pagination.range", {
+          from: total === 0 ? 0 : (page - 1) * pageSize + 1,
+          to: Math.min(page * pageSize, total),
+          total,
+        })}
+        previousLabel={t("pagination.previous")}
+        nextLabel={t("pagination.next")}
+        previousDisabled={page <= 1 || loading}
+        nextDisabled={page * pageSize >= total || loading}
+        onPrevious={() => setPage(page - 1)}
+        onNext={() => setPage(page + 1)}
+      />
 
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Détail de la demande</DialogTitle>
-            <DialogDescription>
-              Informations de la demande et justificatifs associés.
-            </DialogDescription>
+            <DialogTitle>{t("detail.title")}</DialogTitle>
+            <DialogDescription>{t("detail.description")}</DialogDescription>
           </DialogHeader>
-          {detailLoading && <p role="status">Chargement…</p>}
+          {detailLoading && <p role="status">{t("feedback.loading")}</p>}
           {detailError && (
             <p role="alert" className="text-sm text-red-600">
               {detailError}
@@ -229,82 +251,80 @@ export default function RequestsPage() {
             <div className="space-y-4">
               <div className="grid gap-2 rounded-lg border p-4 text-sm sm:grid-cols-2">
                 <p>
-                  <strong>Type :</strong>{" "}
+                  <strong>{t("detail.type")} :</strong>{" "}
                   {detail.request_type === "volunteer"
-                    ? "Bénévolat"
-                    : detail.request.help_request_type === "individual"
-                      ? "Aide individuelle"
-                      : detail.request.help_request_type === "association"
-                        ? "Aide association"
-                        : "Aide"}
+                    ? t("types.volunteer")
+                    : typeLabel(detail.request.help_request_type)}
                 </p>
                 <p>
-                  <strong>Statut :</strong> {detail.request.status}
+                  <strong>{t("detail.status")} :</strong>{" "}
+                  {statusLabel(detail.request.status)}
                 </p>
                 <p>
-                  <strong>Demandeur :</strong>{" "}
+                  <strong>{t("detail.requester")} :</strong>{" "}
                   {detail.request.id_user_request ?? "—"}
                 </p>
                 <p>
-                  <strong>Soumise le :</strong>{" "}
-                  {new Date(detail.request.request_at).toLocaleString("fr-FR")}
+                  <strong>{t("detail.submittedAt")} :</strong>{" "}
+                  {new Date(detail.request.request_at).toLocaleString(locale)}
                 </p>
                 {detail.request.status !== "Refuse" && (
                   <>
                     <p>
-                      <strong>Réponse le :</strong>{" "}
+                      <strong>{t("detail.repliedAt")} :</strong>{" "}
                       {detail.request.reply_at
                         ? new Date(detail.request.reply_at).toLocaleString(
-                            "fr-FR",
+                            locale,
                           )
                         : "—"}
                     </p>
                     <p>
-                      <strong>Motif :</strong> {detail.request.reason ?? "—"}
+                      <strong>{t("detail.reason")} :</strong>{" "}
+                      {detail.request.reason ?? "—"}
                     </p>
                   </>
                 )}
                 {detail.request_type === "volunteer" ? (
                   <>
                     <p>
-                      <strong>Disponibilités :</strong>{" "}
+                      <strong>{t("detail.availability")} :</strong>{" "}
                       {detail.request.availability ?? "—"}
                     </p>
                     <p>
-                      <strong>Compétences :</strong>{" "}
+                      <strong>{t("detail.skills")} :</strong>{" "}
                       {detail.request.skills.join(", ") || "—"}
                     </p>
                     <p className="sm:col-span-2">
-                      <strong>Motivations :</strong>{" "}
+                      <strong>{t("detail.motivations")} :</strong>{" "}
                       {detail.request.motivations ?? "—"}
                     </p>
                   </>
                 ) : (
                   <>
                     <p>
-                      <strong>Besoin :</strong>{" "}
+                      <strong>{t("detail.need")} :</strong>{" "}
                       {detail.request.nature_need ?? "—"}
                     </p>
                     <p>
-                      <strong>Adresse :</strong>{" "}
+                      <strong>{t("detail.address")} :</strong>{" "}
                       {detail.request.address ?? "—"}
                     </p>
                     {detail.request.help_request_type === "individual" && (
                       <>
                         <p>
-                          <strong>Personnes :</strong>{" "}
+                          <strong>{t("detail.people")} :</strong>{" "}
                           {detail.request.number_of_people ?? "—"}
                         </p>
                         <p>
-                          <strong>Composition du foyer :</strong>{" "}
+                          <strong>{t("detail.household")} :</strong>{" "}
                           {detail.request.household_composition ?? "—"}
                         </p>
                         <p>
-                          <strong>Emploi :</strong>{" "}
+                          <strong>{t("detail.employment")} :</strong>{" "}
                           {detail.request.employment_status ?? "—"}
                         </p>
                         <p>
-                          <strong>Revenu :</strong>{" "}
+                          <strong>{t("detail.income")} :</strong>{" "}
                           {detail.request.income ?? "—"}
                         </p>
                       </>
@@ -312,23 +332,23 @@ export default function RequestsPage() {
                     {detail.request.help_request_type === "association" && (
                       <>
                         <p>
-                          <strong>Association :</strong>{" "}
+                          <strong>{t("detail.association")} :</strong>{" "}
                           {detail.request.denomination ?? "—"}
                         </p>
                         <p>
-                          <strong>N° d'enregistrement :</strong>{" "}
+                          <strong>{t("detail.registrationNumber")} :</strong>{" "}
                           {detail.request.registration_number ?? "—"}
                         </p>
                         <p>
-                          <strong>Représentant :</strong>{" "}
+                          <strong>{t("detail.representative")} :</strong>{" "}
                           {detail.request.representative_name ?? "—"}
                         </p>
                         <p>
-                          <strong>Fonction :</strong>{" "}
+                          <strong>{t("detail.representativeRole")} :</strong>{" "}
                           {detail.request.representative_role ?? "—"}
                         </p>
                         <p>
-                          <strong>Soutien public :</strong>{" "}
+                          <strong>{t("detail.publicSupport")} :</strong>{" "}
                           {detail.request.public_support ?? "—"}
                         </p>
                       </>
@@ -339,24 +359,24 @@ export default function RequestsPage() {
               {detail.request.status === "Refuse" && (
                 <section className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
                   <h3 className="font-semibold text-red-800 dark:text-red-200">
-                    Informations sur le refus
+                    {t("detail.refusalInformation")}
                   </h3>
                   <div className="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
                       <p className="font-medium text-gray-700 dark:text-gray-300">
-                        Réponse le
+                        {t("detail.repliedAt")}
                       </p>
                       <p>
                         {detail.request.reply_at
                           ? new Date(detail.request.reply_at).toLocaleString(
-                              "fr-FR",
+                              locale,
                             )
                           : "—"}
                       </p>
                     </div>
                     <div className="sm:col-span-2">
                       <p className="font-medium text-gray-700 dark:text-gray-300">
-                        Motif
+                        {t("detail.reason")}
                       </p>
                       <p className="whitespace-pre-wrap">
                         {detail.request.reason ?? "—"}
@@ -366,10 +386,10 @@ export default function RequestsPage() {
                 </section>
               )}
               <div>
-                <h3 className="mb-2 font-medium">Justificatifs</h3>
+                <h3 className="mb-2 font-medium">{t("detail.documents")}</h3>
                 {detail.documents.length === 0 ? (
                   <p className="text-sm text-gray-500">
-                    Aucun justificatif disponible pour cette demande.
+                    {t("detail.noDocuments")}
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -378,7 +398,9 @@ export default function RequestsPage() {
                         key={document.id_supp_doc}
                         className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm"
                       >
-                        <span>{document.title ?? "Justificatif PDF"}</span>
+                        <span>
+                          {document.title ?? t("detail.documentFallback")}
+                        </span>
                         <Button
                           size="sm"
                           variant="outline"
@@ -386,7 +408,7 @@ export default function RequestsPage() {
                             openDocument(detailRequestId, document.id_supp_doc)
                           }
                         >
-                          Ouvrir
+                          {t("detail.openDocument")}
                         </Button>
                       </li>
                     ))}

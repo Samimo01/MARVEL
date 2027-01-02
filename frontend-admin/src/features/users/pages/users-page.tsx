@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
+import { useToast } from "@/components/shared/toast-provider";
+import { TablePagination } from "@/components/shared/table-pagination";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { useUserRoles } from "@/features/users/hooks/use-user-roles";
 import UserTable from "@/features/users/components/user-table";
 import UserDetailDialog from "@/features/users/components/user-detail-dialog";
 import type { UserDetail } from "@/features/users/types";
+import { useTranslations } from "@/i18n";
 
 export default function UsersPage() {
+  const t = useTranslations("users");
   const {
     users,
     roles,
@@ -27,8 +31,7 @@ export default function UsersPage() {
     getDetail,
     update,
   } = useUserRoles();
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
@@ -49,7 +52,7 @@ export default function UsersPage() {
       setDetailError(
         caught instanceof Error
           ? caught.message
-          : "Impossible de charger l'utilisateur.",
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -59,19 +62,26 @@ export default function UsersPage() {
   const toggleActivation = async (id: string, active: boolean) => {
     if (
       !active &&
-      !window.confirm("Désactiver ce compte ? Ses sessions actives seront invalidées.")
+      !window.confirm(t("confirm.deactivate"))
     ) {
       return;
     }
-    setActionError("");
-    setMessage("");
     try {
       await setActivation(id, active);
-      setMessage(active ? "Compte activé." : "Compte désactivé.");
+      showToast({
+        type: "success",
+        message: active
+          ? t("feedback.activateSuccess")
+          : t("feedback.deactivateSuccess"),
+      });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : "Impossible de modifier le compte.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.accountUpdateError"),
+      });
     }
   };
 
@@ -81,32 +91,33 @@ export default function UsersPage() {
   ) => {
     if (
       type === "revoked" &&
-      !window.confirm(`Révoquer le rôle ${role} ?`)
+      !window.confirm(t("confirm.revokeRole", { role }))
     ) {
       return;
     }
     setDetailError("");
-    setActionError("");
     try {
       await update(role, type);
       if (detailUser) {
         setDetailUser(await getDetail(detailUser.id_user));
       }
-      setMessage("Affectation mise à jour.");
+      showToast({ type: "success", message: t("feedback.roleUpdateSuccess") });
     } catch (caught) {
-      setDetailError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de modifier le rôle.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.roleUpdateError"),
+      });
     }
   };
 
   return (
     <div>
       <PageHeading
-        title="Utilisateurs"
-        description="Recherchez les comptes, consultez leurs informations et gérez leurs rôles."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <Input
@@ -115,7 +126,7 @@ export default function UsersPage() {
             setSearch(event.target.value);
             setOffset(0);
           }}
-          placeholder="Rechercher par nom ou adresse e-mail"
+          placeholder={t("filters.search")}
           className="sm:max-w-md"
         />
         <select
@@ -127,27 +138,21 @@ export default function UsersPage() {
             setOffset(0);
           }}
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par état"
+          aria-label={t("filters.status")}
         >
-          <option value="all">Tous les comptes</option>
-          <option value="active">Comptes actifs</option>
-          <option value="inactive">Comptes inactifs</option>
+          <option value="all">{t("filters.allAccounts")}</option>
+          <option value="active">{t("filters.activeAccounts")}</option>
+          <option value="inactive">{t("filters.inactiveAccounts")}</option>
         </select>
       </div>
 
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
-      {actionError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {actionError}
-        </p>
-      )}
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error}{" "}
-          <button type="button" onClick={() => void reloadUsers()}>
-            Réessayer
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadUsers}
+          isRetrying={loading}
+        />
       )}
 
       <UserTable
@@ -162,27 +167,17 @@ export default function UsersPage() {
         }
       />
 
-      <div className="mt-4 flex items-center justify-between">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={offset === 0 || loading}
-          onClick={() => setOffset(Math.max(0, offset - pageSize))}
-        >
-          Précédent
-        </Button>
-        <p className="text-xs text-gray-500">
-          Page {Math.floor(offset / pageSize) + 1}
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={users.length < pageSize || loading}
-          onClick={() => setOffset(offset + pageSize)}
-        >
-          Suivant
-        </Button>
-      </div>
+      <TablePagination
+        summary={t("pagination.page", {
+          page: Math.floor(offset / pageSize) + 1,
+        })}
+        previousLabel={t("pagination.previous")}
+        nextLabel={t("pagination.next")}
+        previousDisabled={offset === 0 || loading}
+        nextDisabled={users.length < pageSize || loading}
+        onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+        onNext={() => setOffset(offset + pageSize)}
+      />
 
       <UserDetailDialog
         open={detailOpen}

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -6,10 +5,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { TableActions } from "@/components/shared/table-actions";
+import { CheckCircleIcon, XIcon } from "@/icons";
 import type {
   Mission,
   MissionSignIn,
 } from "@/features/missions/types";
+import { useLocale, useTranslations } from "@/i18n";
 
 export default function MissionDetailDialog({
   open,
@@ -30,90 +39,118 @@ export default function MissionDetailDialog({
   pendingUserId: string | null;
   onValidationChange: (userId: string, isValidated: boolean) => void;
 }) {
+  const t = useTranslations("missions");
+  const locale = useLocale();
   const activeSignIns = signIns.filter((signIn) => !signIn.is_canceled);
+  const statusKeys: Record<string, string> = {
+    draft: "draft",
+    publish: "published",
+    published: "published",
+    complete: "completed",
+    completed: "completed",
+    finished: "completed",
+    canceled: "canceled",
+    cancelled: "canceled",
+  };
+  const translateStatus = (status: string) => {
+    const key = statusKeys[status.toLowerCase()];
+    return key ? t(`statuses.${key}`) : status;
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] overflow-y-auto sm:w-full sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle>{mission?.title ?? "Détail de la mission"}</DialogTitle>
+          <DialogTitle>{mission?.title ?? t("detail.defaultTitle")}</DialogTitle>
           <DialogDescription>
-            Informations de mission et inscriptions bénévoles.
+            {t("detail.description")}
           </DialogDescription>
         </DialogHeader>
-        {loading && <p role="status">Chargement…</p>}
+        {loading && <p role="status">{t("feedback.loading")}</p>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {mission && !loading && (
           <div className="space-y-6">
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-gray-500">Statut</dt>
-                <dd>{mission.status}</dd>
+                <dt className="text-gray-500">{t("detail.status")}</dt>
+                <dd>{translateStatus(mission.status)}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Places restantes</dt>
-                <dd>{mission.remaining_seats ?? "Non limité"}</dd>
+                <dt className="text-gray-500">{t("detail.remainingSeats")}</dt>
+                <dd>{mission.remaining_seats ?? t("detail.unlimited")}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Lieu</dt>
-                <dd>{mission.place ?? "À confirmer"}</dd>
+                <dt className="text-gray-500">{t("detail.place")}</dt>
+                <dd>{mission.place ?? t("detail.placeToConfirm")}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Début</dt>
-                <dd>{mission.start_at ? new Date(mission.start_at).toLocaleString("fr-FR") : "À planifier"}</dd>
+                <dt className="text-gray-500">{t("detail.start")}</dt>
+                <dd>{mission.start_at ? new Date(mission.start_at).toLocaleString(locale) : t("detail.toPlan")}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Fin</dt>
-                <dd>{mission.finish_at ? new Date(mission.finish_at).toLocaleString("fr-FR") : "—"}</dd>
+                <dt className="text-gray-500">{t("detail.finish")}</dt>
+                <dd>{mission.finish_at ? new Date(mission.finish_at).toLocaleString(locale) : "—"}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Compétences</dt>
-                <dd>{mission.required_skills.length ? mission.required_skills.join(", ") : "Aucune compétence spécifiée"}</dd>
+                <dt className="text-gray-500">{t("detail.skills")}</dt>
+                <dd>{mission.required_skills.length ? mission.required_skills.join(", ") : t("detail.noSkills")}</dd>
               </div>
             </dl>
 
             <section>
               <h3 className="mb-3 font-semibold">
-                Inscriptions ({activeSignIns.length})
+                {t("detail.signInsTitle", { count: activeSignIns.length })}
               </h3>
               {signIns.length === 0 ? (
-                <p className="text-sm text-gray-500">Aucune inscription pour cette mission.</p>
+                <p className="text-sm text-gray-500">{t("detail.emptySignIns")}</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-sm">
-                    <thead>
-                      <tr className="border-y border-gray-100 text-start text-gray-500 dark:border-gray-800">
-                        <th className="px-3 py-2 text-start">Bénévole</th>
-                        <th className="px-3 py-2 text-start">Date d’inscription</th>
-                        <th className="px-3 py-2 text-start">État</th>
-                        <th className="px-3 py-2 text-start">Validation</th>
-                        <th className="px-3 py-2 text-start">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[560px]">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                        <TableCell isHeader scope="col">{t("detail.columns.volunteer")}</TableCell>
+                        <TableCell isHeader scope="col">{t("detail.columns.appliedAt")}</TableCell>
+                        <TableCell isHeader scope="col">{t("detail.columns.state")}</TableCell>
+                        <TableCell isHeader scope="col">{t("detail.columns.validation")}</TableCell>
+                        <TableCell isHeader scope="col">{t("detail.columns.action")}</TableCell>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {signIns.map((signIn) => (
-                        <tr key={signIn.id_user} className="border-b border-gray-100 dark:border-gray-800">
-                          <td className="px-3 py-3 font-mono text-xs">{signIn.id_user}</td>
-                          <td className="px-3 py-3">{new Date(signIn.application_date).toLocaleString("fr-FR")}</td>
-                          <td className="px-3 py-3">{signIn.is_canceled ? "Annulée" : "Active"}</td>
-                          <td className="px-3 py-3">{signIn.is_canceled ? "—" : signIn.is_validated ? "Validée" : "En attente"}</td>
-                          <td className="px-3 py-3">
+                        <TableRow key={signIn.id_user}>
+                          <TableCell className="font-mono text-xs">{signIn.id_user}</TableCell>
+                          <TableCell>{new Date(signIn.application_date).toLocaleString(locale)}</TableCell>
+                          <TableCell>{signIn.is_canceled ? t("detail.signInStates.canceled") : t("detail.signInStates.active")}</TableCell>
+                          <TableCell>{signIn.is_canceled ? "—" : signIn.is_validated ? t("detail.signInStates.validated") : t("detail.signInStates.pending")}</TableCell>
+                          <TableCell>
                             {!signIn.is_canceled && (
-                              <Button
-                                type="button"
-                                size="xs"
-                                variant={signIn.is_validated ? "outline" : "default"}
-                                disabled={pendingUserId === signIn.id_user}
-                                onClick={() => onValidationChange(signIn.id_user, !signIn.is_validated)}
-                              >
-                                {signIn.is_validated ? "Retirer la validation" : "Valider"}
-                              </Button>
+                              <TableActions
+                                actions={[
+                                  {
+                                    label: signIn.is_validated
+                                      ? t("actions.removeValidation")
+                                      : t("actions.validateSignIn"),
+                                    icon: signIn.is_validated
+                                      ? <XIcon />
+                                      : <CheckCircleIcon />,
+                                    variant: signIn.is_validated
+                                      ? "warning"
+                                      : "positive",
+                                    disabled: pendingUserId === signIn.id_user,
+                                    onClick: () =>
+                                      onValidationChange(
+                                        signIn.id_user,
+                                        !signIn.is_validated,
+                                      ),
+                                  },
+                                ]}
+                              />
                             )}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </section>

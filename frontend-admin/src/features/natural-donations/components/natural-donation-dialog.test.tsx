@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import NaturalDonationDialog from "@/features/natural-donations/components/natural-donation-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const validDonation = {
   id_don_n: "donation-1",
@@ -24,10 +26,11 @@ describe("NaturalDonationDialog", () => {
     onReception: vi.fn().mockResolvedValue(undefined),
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     actions.onPlan.mockResolvedValue(undefined);
     actions.onReception.mockResolvedValue(undefined);
+    await i18n.changeLanguage("fr");
   });
 
   it("renders loading and detail errors", () => {
@@ -108,8 +111,8 @@ describe("NaturalDonationDialog", () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText("État reçu"), {
-      target: { value: "  Bon état  " },
+    fireEvent.change(screen.getByRole("combobox", { name: "État reçu" }), {
+      target: { value: "Good" },
     });
     fireEvent.click(screen.getByLabelText("Conforme"));
     fireEvent.change(screen.getByPlaceholderText("Motif de non-conformité"), {
@@ -122,7 +125,7 @@ describe("NaturalDonationDialog", () => {
     await waitFor(() =>
       expect(actions.onReception).toHaveBeenCalledWith("item-1", {
         received_quantity: 2,
-        received_state: "Bon état",
+        received_state: "Good",
         is_compliant: false,
         non_compliant_reason: "Emballage endommagé",
       }),
@@ -142,8 +145,8 @@ describe("NaturalDonationDialog", () => {
         onReception={actions.onReception}
       />,
     );
-    fireEvent.change(screen.getByPlaceholderText("État reçu"), {
-      target: { value: "Bon état" },
+    fireEvent.change(screen.getByRole("combobox", { name: "État reçu" }), {
+      target: { value: "Good" },
     });
     fireEvent.click(
       screen.getByRole("button", { name: "Enregistrer la réception" }),

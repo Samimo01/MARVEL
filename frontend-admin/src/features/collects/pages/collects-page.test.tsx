@@ -1,6 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { HelmetProvider } from "react-helmet-async";
 import CollectsPage from "@/features/collects/pages/collects-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useCollects: vi.fn(),
@@ -25,14 +28,17 @@ const collect = {
 describe("CollectsPage", () => {
   function renderPage() {
     return render(
-      <MemoryRouter>
-        <CollectsPage />
-      </MemoryRouter>,
+      <HelmetProvider>
+        <MemoryRouter>
+          <CollectsPage />
+        </MemoryRouter>
+      </HelmetProvider>,
     );
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useCollects.mockReturnValue({
       rows: [collect],
       loading: false,
@@ -44,6 +50,18 @@ describe("CollectsPage", () => {
     mocks.confirm.mockResolvedValue(undefined);
     mocks.updateCollect.mockResolvedValue(undefined);
     vi.spyOn(window, "confirm").mockReturnValue(true);
+  });
+
+  it.each([
+    ["fr", "Collectes", "Confirmer la collecte"],
+    ["en", "Collections", "Confirm collection"],
+    ["ar", "عمليات الجمع", "تأكيد عملية الجمع"],
+  ])("translates collection actions in %s", async (locale, title, confirmLabel) => {
+    await i18n.changeLanguage(locale);
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: confirmLabel })).toBeInTheDocument();
   });
 
   it("confirms a collection only after user confirmation", async () => {

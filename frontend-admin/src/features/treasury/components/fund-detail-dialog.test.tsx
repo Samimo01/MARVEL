@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import FundDetailDialog from "@/features/treasury/components/fund-detail-dialog";
+import i18n from "@/i18n/config";
 
 describe("FundDetailDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders loading and error states", () => {
     const { rerender } = render(
       <FundDetailDialog

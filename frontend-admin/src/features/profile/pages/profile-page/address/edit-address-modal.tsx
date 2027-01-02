@@ -15,7 +15,9 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { addressSchema, type AddressFormData } from "./schema";
+import { useMemo } from "react";
+import { useTranslations } from "@/i18n";
+import { createAddressSchema, type AddressFormData } from "./schema";
 import type { EditAddressModalProps } from "./types";
 
 export default function EditAddressModal({
@@ -24,13 +26,15 @@ export default function EditAddressModal({
   initialData,
   onSave,
 }: EditAddressModalProps) {
+  const t = useTranslations("profile");
+  const schema = useMemo(() => createAddressSchema(t), [t]);
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<AddressFormData>({
-    resolver: zodResolver(addressSchema),
+    resolver: zodResolver(schema),
     defaultValues: initialData,
     mode: "onTouched",
   });
@@ -51,10 +55,10 @@ export default function EditAddressModal({
       <DialogContent className="max-w-[calc(100%-2rem)] rounded-3xl p-6 sm:max-w-146 sm:p-10">
         <DialogHeader className="gap-2 pe-14 text-start">
           <DialogTitle className="text-2xl font-semibold text-gray-800 dark:text-white/90">
-            Edit Address
+            {t("address.editTitle")}
           </DialogTitle>
           <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-            Update your details to keep your profile up-to-date.
+            {t("address.editDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -65,20 +69,20 @@ export default function EditAddressModal({
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             <Field data-invalid={Boolean(errors.country)} className="gap-1.5">
-              <FieldLabel>Country</FieldLabel>
+              <FieldLabel>{t("address.country")}</FieldLabel>
               <Input
                 {...register("country")}
-                placeholder="Country"
+                placeholder={t("address.country")}
                 aria-invalid={errors.country ? "true" : undefined}
               />
               <FieldError errors={[errors.country]} />
             </Field>
 
             <Field data-invalid={Boolean(errors.cityState)} className="gap-1.5">
-              <FieldLabel>City/State</FieldLabel>
+              <FieldLabel>{t("address.cityState")}</FieldLabel>
               <Input
                 {...register("cityState")}
-                placeholder="City/State"
+                placeholder={t("address.cityState")}
                 aria-invalid={errors.cityState ? "true" : undefined}
               />
               <FieldError errors={[errors.cityState]} />
@@ -88,20 +92,20 @@ export default function EditAddressModal({
               data-invalid={Boolean(errors.postalCode)}
               className="gap-1.5"
             >
-              <FieldLabel>Postal Code</FieldLabel>
+              <FieldLabel>{t("address.postalCode")}</FieldLabel>
               <Input
                 {...register("postalCode")}
-                placeholder="Postal Code"
+                placeholder={t("address.postalCode")}
                 aria-invalid={errors.postalCode ? "true" : undefined}
               />
               <FieldError errors={[errors.postalCode]} />
             </Field>
 
             <Field data-invalid={Boolean(errors.taxId)} className="gap-1.5">
-              <FieldLabel>TAX ID</FieldLabel>
+              <FieldLabel>{t("address.taxId")}</FieldLabel>
               <Input
                 {...register("taxId")}
-                placeholder="TAX ID"
+                placeholder={t("address.taxId")}
                 aria-invalid={errors.taxId ? "true" : undefined}
               />
               <FieldError errors={[errors.taxId]} />
@@ -112,12 +116,12 @@ export default function EditAddressModal({
             <DialogClose
               render={
                 <Button variant="outline" type="button">
-                  Close
+                  {t("actions.close")}
                 </Button>
               }
             />
             <Button type="submit" disabled={isSubmitting}>
-              Save Changes
+              {t("actions.save")}
             </Button>
           </DialogFooter>
         </form>

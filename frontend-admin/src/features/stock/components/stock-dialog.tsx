@@ -8,21 +8,22 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type {
   ObjectType,
   StockCreatePayload,
   StockItem,
   StockUpdatePayload,
 } from "@/features/stock/types";
+import { translateCategoryName } from "@/features/natural-donations/categories";
+import { useTranslations } from "@/i18n";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   stock: StockItem | null;
   objectTypes: ObjectType[];
-  onSave: (
-    payload: StockCreatePayload | StockUpdatePayload,
-  ) => Promise<void>;
+  onSave: (payload: StockCreatePayload | StockUpdatePayload) => Promise<void>;
 };
 
 export default function StockDialog({
@@ -32,22 +33,22 @@ export default function StockDialog({
   objectTypes,
   onSave,
 }: Props) {
+  const t = useTranslations("stock");
+  const tCategories = useTranslations("naturalDonations");
   const [idObject, setIdObject] = useState("");
   const [title, setTitle] = useState("");
   const [limitAlert, setLimitAlert] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setIdObject(stock?.id_object ?? "");
     setTitle(stock?.title ?? "");
     setLimitAlert(stock?.limit_alert ?? "");
-    setError("");
   }, [open, stock]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       if (stock) {
         await onSave({
@@ -62,11 +63,19 @@ export default function StockDialog({
           limit_alert: limitAlert.trim() || null,
         } satisfies StockCreatePayload);
       }
+      showToast({
+        type: "success",
+        message: stock
+          ? t("feedback.updateSuccess")
+          : t("feedback.createSuccess"),
+      });
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Impossible d'enregistrer.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : t("feedback.saveError"),
+      });
     } finally {
       setPending(false);
     }
@@ -77,33 +86,31 @@ export default function StockDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {stock ? "Modifier le stock" : "Nouveau stock"}
+            {stock ? t("dialog.editTitle") : t("dialog.createTitle")}
           </DialogTitle>
-          <DialogDescription>
-            Définissez le type d'objet, le titre et le seuil d'alerte.
-          </DialogDescription>
+          <DialogDescription>{t("dialog.description")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Type d'objet *
+              {t("dialog.objectType")} *
             </label>
             <select
               value={idObject}
               onChange={(event) => setIdObject(event.target.value)}
               className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             >
-              <option value="">Sélectionner un type</option>
+              <option value="">{t("dialog.selectObjectType")}</option>
               {objectTypes.map((objectType) => (
                 <option key={objectType.id_object} value={objectType.id_object}>
-                  {objectType.name}
+                  {translateCategoryName(objectType.name, tCategories)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Titre *
+              {t("dialog.itemTitle")} *
             </label>
             <Input
               value={title}
@@ -112,7 +119,7 @@ export default function StockDialog({
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Seuil d'alerte
+              {t("dialog.alertThreshold")}
             </label>
             <Input
               type="number"
@@ -123,14 +130,9 @@ export default function StockDialog({
             />
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("dialog.cancel")}
           </Button>
           <Button
             disabled={
@@ -140,7 +142,7 @@ export default function StockDialog({
             }
             onClick={() => void submit()}
           >
-            {stock ? "Enregistrer" : "Créer"}
+            {stock ? t("dialog.save") : t("dialog.create")}
           </Button>
         </div>
       </DialogContent>

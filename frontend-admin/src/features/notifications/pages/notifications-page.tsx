@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "@/i18n";
+import { useLocale, useTranslations } from "@/i18n";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useToast } from "@/components/shared/toast-provider";
 
 export default function NotificationsPage() {
   const t = useTranslations("notificationsPage");
+  const locale = useLocale();
+  const { showToast } = useToast();
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const {
     notifications,
@@ -27,6 +31,23 @@ export default function NotificationsPage() {
     isRead: filter === "all" ? undefined : filter === "read",
   });
 
+  const runAction = (
+    action: () => Promise<void>,
+    successMessage: string,
+  ) => {
+    void action()
+      .then(() => showToast({ type: "success", message: successMessage }))
+      .catch((caught) =>
+        showToast({
+          type: "error",
+          message:
+            caught instanceof Error
+              ? caught.message
+              : t("feedback.actionError"),
+        }),
+      );
+  };
+
   return (
     <div className="space-y-5">
       <PageMeta
@@ -35,16 +56,12 @@ export default function NotificationsPage() {
       />
       <PageHeading title={t("title")} description={t("description")} />
       {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}{" "}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => void reload()}
-          >
-            {t("retry")}
-          </button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -71,7 +88,9 @@ export default function NotificationsPage() {
           <Button
             variant="outline"
             disabled={actionLoading}
-            onClick={() => void markAllRead()}
+            onClick={() =>
+              runAction(markAllRead, t("feedback.markAllReadSuccess"))
+            }
           >
             {t("markAllRead")}
           </Button>
@@ -113,7 +132,7 @@ export default function NotificationsPage() {
                   <time className="mt-2 block text-xs text-gray-400">
                     {new Date(
                       notification.sent_at ?? notification.created_at,
-                    ).toLocaleString()}
+                    ).toLocaleString(locale)}
                   </time>
                 </div>
                 <div className="flex shrink-0 items-start gap-3">
@@ -122,7 +141,12 @@ export default function NotificationsPage() {
                       type="button"
                       className="text-sm font-medium text-brand-600"
                       disabled={actionLoading}
-                      onClick={() => void markRead(notification.id_notif)}
+                      onClick={() =>
+                        runAction(
+                          () => markRead(notification.id_notif),
+                          t("feedback.markReadSuccess"),
+                        )
+                      }
                     >
                       {t("markRead")}
                     </button>
@@ -131,7 +155,12 @@ export default function NotificationsPage() {
                     type="button"
                     className="text-sm text-red-600"
                     disabled={actionLoading}
-                    onClick={() => void remove(notification.id_notif)}
+                    onClick={() =>
+                      runAction(
+                        () => remove(notification.id_notif),
+                        t("feedback.deleteSuccess"),
+                      )
+                    }
                   >
                     {t("delete")}
                   </button>

@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import DonationChart from "@/features/dashboard/components/donation-chart";
 
+vi.mock("@/i18n", () => ({
+  useTranslations: () => (key: string) => key,
+}));
+
 vi.mock("react-apexcharts", () => ({
   default: ({ type }: { type: string }) => (
     <div data-testid={`apex-chart-${type}`} />
@@ -13,6 +17,7 @@ describe("DonationChart", () => {
       <DonationChart
         financial={[]}
         natural={[]}
+        locale="fr"
         showFinancial
         showNatural
         loading
@@ -27,6 +32,7 @@ describe("DonationChart", () => {
       <DonationChart
         financial={[]}
         natural={[]}
+        locale="fr"
         showFinancial
         showNatural
         loading={false}
@@ -34,10 +40,10 @@ describe("DonationChart", () => {
     );
 
     expect(
-      screen.getByText("Aucun don financier enregistré sur cette période."),
+      screen.getByText("financialChart.empty"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Aucun don en nature enregistré."),
+      screen.getByText("naturalChart.empty"),
     ).toBeInTheDocument();
   });
 
@@ -46,6 +52,7 @@ describe("DonationChart", () => {
       <DonationChart
         financial={[{ month: "Décembre", amount: 125000 }]}
         natural={[{ category: "Nourriture", quantity: 12 }]}
+        locale="fr"
         showFinancial
         showNatural
         loading={false}

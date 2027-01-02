@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { SessionProvider, type UserSession } from "@/app/auth/session-context";
+import { renderWithToast as render } from "@/test/render-with-toast";
 import PersonalInformationSection from "./index";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   updateCurrentProfile: vi.fn(),
@@ -63,16 +65,29 @@ function renderSection(onSessionChange = vi.fn()) {
 }
 
 describe("PersonalInformationSection", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
   });
 
   it("renders current session information", () => {
     renderSection();
 
     expect(screen.getByText("Ada Admin")).toBeInTheDocument();
+    expect(screen.getByText("Administrateur")).toBeInTheDocument();
     expect(screen.getByText("ada@example.com")).toBeInTheDocument();
     expect(screen.getByText("0550000000")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["fr", "Administrateur"],
+    ["en", "Administrator"],
+    ["ar", "مسؤول"],
+  ])("translates assigned profile roles in %s", async (locale, roleName) => {
+    await i18n.changeLanguage(locale);
+    renderSection();
+
+    expect(screen.getByText(roleName)).toBeInTheDocument();
   });
 
   it("updates the profile and session", async () => {

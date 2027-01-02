@@ -9,7 +9,10 @@
     "filter": "تصفية",
     "seeAll": "عرض الكل",
     "confirm": "تأكيد",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "unexpectedError": "حدث خطأ غير متوقع.",
+    "rowActions": "إجراءات الصف",
+    "moreActions": "إجراءات أخرى"
   },
   "sidebar": {
     "groups": {
@@ -28,115 +31,10 @@
     },
     "items": {
       "dashboard": "لوحة التحكم",
-      "ecommerceHome": "التجارة الإلكترونية",
-      "analytics": "التحليلات",
-      "marketing": "التسويق",
-      "crm": "إدارة العملاء",
-      "stocks": "الأسهم",
-      "saas": "SaaS",
-      "logistics": "الخدمات اللوجستية",
-      "ai": "الذكاء الاصطناعي",
-      "sales": "المبيعات",
-      "finance": "المالية",
-      "aiAssistant": "مساعد الذكاء الاصطناعي",
-      "textGenerator": "مولد النصوص",
-      "imageGenerator": "مولد الصور",
-      "codeGenerator": "مولد الأكواد",
-      "videoGenerator": "مولد الفيديو",
-      "aiSettings": "إعدادات الذكاء الاصطناعي",
-      "ecommerce": "التجارة الإلكترونية",
-      "products": "المنتجات",
-      "addProduct": "إضافة منتج",
-      "billing": "الفوترة",
-      "invoices": "الفواتير",
-      "singleInvoice": "فاتورة واحدة",
-      "createInvoice": "إنشاء فاتورة",
-      "transactions": "المعاملات",
-      "singleTransaction": "معاملة واحدة",
-      "calendar": "التقويم",
       "userProfile": "الملف الشخصي",
-      "task": "المهام",
-      "taskList": "القائمة",
-      "kanban": "كانبان",
-      "forms": "النماذج",
-      "formElements": "عناصر النموذج",
-      "formLayout": "تخطيط النموذج",
-      "tables": "الجداول",
-      "basicTables": "الجداول الأساسية",
-      "dataTables": "جداول البيانات",
-      "pages": "الصفحات",
-      "fileManager": "مدير الملفات",
-      "pricingTables": "جداول الأسعار",
-      "faq": "الأسئلة الشائعة",
-      "apiKeys": "مفاتيح API",
-      "integrations": "التكاملات",
-      "blankPage": "صفحة فارغة",
-      "error404": "خطأ 404",
-      "error500": "خطأ 500",
-      "error503": "خطأ 503",
-      "comingSoon": "قريبًا",
-      "maintenance": "الصيانة",
-      "successPage": "نجاح",
-      "layouts": "التخطيطات",
-      "layoutOne": "التخطيط الأول",
-      "layoutTwo": "التخطيط الثاني",
-      "layoutThree": "التخطيط الثالث",
-      "layoutFour": "التخطيط الرابع",
-      "layoutFive": "التخطيط الخامس",
-      "layoutSix": "التخطيط السادس",
-      "charts": "الرسوم البيانية",
-      "lineChart": "رسم بياني خطي",
-      "barChart": "رسم بياني شريطي",
-      "pieChart": "رسم بياني دائري",
-      "radarChart": "رسم بياني نقطي",
-      "radialChart": "رسم بياني شعاعي",
-      "maps": "الخرائط",
-      "mapsGoogle": "الخرائط",
-      "vectorMap": "الخريطة المتجهة",
-      "uiElements": "عناصر الواجهة",
-      "alerts": "التنبيهات",
-      "avatar": "الصورة الرمزية",
-      "badge": "الشارة",
-      "breadcrumb": "مسار التنقل",
-      "buttons": "الأزرار",
-      "buttonsGroup": "مجموعة الأزرار",
-      "cards": "البطاقات",
-      "carousel": "شريط التمرير",
-      "dropdowns": "القوائم المنسدلة",
-      "images": "الصور",
-      "links": "الروابط",
-      "listView": "القائمة",
-      "dialogs": "مربعات الحوار",
-      "notificationUi": "الإشعارات",
-      "pagination": "ترقيم الصفحات",
-      "popovers": "النوافذ العائمة",
-      "progressbar": "شريط التقدم",
-      "ribbons": "الشرائط",
-      "spinners": "مؤشرات التحميل",
-      "tabs": "علامات التبويب",
-      "tooltips": "تلميحات الأدوات",
-      "videos": "مقاطع الفيديو",
-      "authentication": "المصادقة",
-      "signIn": "تسجيل الدخول",
-      "signUp": "إنشاء حساب",
-      "resetPassword": "إعادة تعيين كلمة المرور",
-      "twoStepVerification": "التحقق بخطوتين",
-      "chat": "الدردشة",
-      "supportMenu": "الدعم",
-      "supportList": "قائمة الدعم",
-      "supportReply": "رد الدعم",
-      "email": "البريد الإلكتروني",
-      "inbox": "صندوق الوارد",
-      "inboxDetails": "التفاصيل",
-      "hr": "الموارد البشرية",
-      "emptyState": "حالة فارغة",
-      "variants01": "المتغير 01",
-      "variants02": "المتغير 02",
-      "variants03": "المتغير 03",
-      "variants04": "المتغير 04",
-      "variants05": "المتغير 05",
       "collection": "الجمع",
       "resources": "إدارة الموارد",
+      "finance": "المالية",
       "administration": "الإدارة",
       "account": "الحساب",
       "campaigns": "الحملات",
@@ -161,6 +59,8 @@
   "header": {
     "searchPlaceholder": "ابحث أو اكتب أمرًا...",
     "toggleSidebar": "تبديل الشريط الجانبي",
+    "toggleApplicationMenu": "إظهار قائمة التطبيق أو إخفاؤها",
+    "toggleTheme": "تغيير المظهر",
     "notifications": {
       "title": "الإشعارات",
       "unreadCount": "{count} غير مقروء",
@@ -192,7 +92,13 @@
     "retry": "إعادة المحاولة",
     "total": "{count} إشعار",
     "previous": "السابق",
-    "next": "التالي"
+    "next": "التالي",
+    "feedback": {
+      "actionError": "تعذر تحديث الإشعارات.",
+      "markAllReadSuccess": "تم تحديد جميع الإشعارات كمقروءة.",
+      "markReadSuccess": "تم تحديد الإشعار كمقروء.",
+      "deleteSuccess": "تم حذف الإشعار."
+    }
   },
   "userDropdown": {
     "team": "فريق مارفل",
@@ -205,908 +111,1382 @@
     "signingOut": "جارٍ تسجيل الخروج…",
     "logoutError": "تعذّر تسجيل الخروج. يُرجى المحاولة مرة أخرى."
   },
-  "ecommerce": {
-    "title": "لوحة تحكم التجارة الإلكترونية",
-    "metrics": {
-      "customers": "العملاء",
-      "orders": "الطلبات"
+  "dashboard": {
+    "meta": {
+      "title": "لوحة تحكم مارفل",
+      "description": "نظرة عامة على أنشطة الجمعية."
     },
-    "months": {
-      "jan": "Jan",
-      "feb": "Feb",
-      "mar": "Mar",
-      "apr": "Apr",
-      "may": "May",
-      "jun": "Jun",
-      "jul": "Jul",
-      "aug": "Aug",
-      "sep": "Sep",
-      "oct": "Oct",
-      "nov": "Nov",
-      "dec": "Dec"
+    "heading": {
+      "title": "لوحة التحكم",
+      "description": "إليك نظرة عامة على أنشطة جمعيتك."
     },
-    "monthlySales": {
-      "title": "المبيعات الشهرية",
-      "series": "المبيعات"
-    },
-    "monthlyTarget": {
-      "title": "الهدف الشهري",
-      "subtitle": "الهدف الذي حددته لكل شهر",
-      "earned": "لقد ربحت {amount} اليوم، وهو أعلى من الشهر الماضي. واصل عملك الرائع!",
-      "target": "الهدف",
-      "revenue": "الإيرادات",
-      "today": "اليوم"
-    },
-    "statistics": {
-      "title": "الإحصائيات",
-      "subtitle": "الهدف الذي حددته لكل شهر",
-      "overview": "نظرة عامة",
-      "sales": "المبيعات",
-      "revenue": "الإيرادات",
-      "monthly": "شهري",
-      "quarterly": "ربع سنوي",
-      "annually": "سنوي",
-      "selectDateRange": "اختر نطاق التاريخ"
-    },
-    "recentOrders": {
-      "title": "الطلبات الأخيرة",
-      "products": "المنتجات",
-      "category": "الفئة",
-      "price": "السعر",
-      "status": "الحالة",
-      "variants": "{count, plural, one {متغير واحد} two {متغيران} few {# متغيرات} many {# متغيرًا} other {# متغير}}",
-      "categories": {
-        "laptop": "حاسوب محمول",
-        "watch": "ساعة",
-        "smartphone": "هاتف ذكي",
-        "electronics": "إلكترونيات",
-        "accessories": "إكسسوارات"
+    "currency": "دج",
+    "thousand": "ألف",
+    "stats": {
+      "financial": {
+        "label": "التبرعات المالية",
+        "helper": "{count, plural, =0 {لا توجد تبرعات مسجلة} one {تم تسجيل تبرع واحد} two {تم تسجيل تبرعين} few {تم تسجيل # تبرعات} many {تم تسجيل # تبرعاً} other {تم تسجيل # تبرع}}"
       },
-      "statuses": {
-        "delivered": "تم التوصيل",
-        "pending": "قيد الانتظار",
-        "canceled": "ملغي"
-      }
-    },
-    "demographic": {
-      "title": "التوزيع الديموغرافي للعملاء",
-      "subtitle": "عدد العملاء حسب الدولة",
-      "customers": "{count} عميل",
-      "usa": "USA",
-      "france": "France",
-      "yemen": "Yemen",
-      "uk": "UK"
-    }
-  },
-  "analytics": {
-    "metrics": {
-      "uniqueVisitors": "زوار فريدون",
-      "totalPageviews": "إجمالي مشاهدات الصفحة",
-      "bounceRate": "معدل الارتداد",
-      "visitDuration": "مدة الزيارة",
-      "vsLastMonth": "مقارنة بالشهر الماضي"
-    },
-    "barChart": {
-      "title": "التحليلات",
-      "subtitle": "تحليلات الزوار لآخر 30 يوماً",
-      "twelveMonths": "12 شهراً",
-      "thirtyDays": "30 يوماً",
-      "sevenDays": "7 أيام",
-      "twentyFourHours": "24 ساعة",
-      "visitors": "الزوار"
-    },
-    "topChannels": {
-      "title": "أهم القنوات",
-      "source": "المصدر",
-      "visitors": "الزوار",
-      "channelsReport": "تقرير القنوات"
-    },
-    "topPages": {
-      "title": "أهم الصفحات",
-      "source": "المصدر",
-      "pageview": "مشاهدة الصفحة",
-      "channelsReport": "تقرير القنوات"
-    },
-    "activeUsers": {
-      "title": "المستخدمون النشطون",
-      "liveVisitors": "زوار مباشرون",
-      "avgDaily": "المتوسط اليومي",
-      "avgWeekly": "المتوسط الأسبوعي",
-      "avgMonthly": "المتوسط الشهري"
-    },
-    "acquisitionChannels": {
-      "title": "قنوات الاكتساب",
-      "direct": "مباشر",
-      "organic": "عضوي",
-      "referral": "إحالة",
-      "total": "الإجمالي: 120 ألف"
-    },
-    "session": {
-      "title": "الجلسات حسب الجهاز",
-      "total": "الإجمالي"
-    },
-    "recentOrders": {
-      "title": "الطلبات الأخيرة",
-      "products": "المنتجات",
-      "category": "الفئة",
-      "country": "الدولة",
-      "cr": "معدل التحويل",
-      "value": "القيمة",
-      "categories": {
-        "uiKits": "مجموعات واجهة المستخدم",
-        "templates": "القوالب",
-        "saas": "SaaS"
+      "natural": {
+        "label": "التبرعات العينية",
+        "helper": "التصريحات المستلمة"
       },
-      "crDashboard": "لوحة التحكم"
-    }
-  },
-  "notFound": {
-    "error": "خطأ",
-    "message": "يبدو أننا لا نستطيع العثور على الصفحة التي تبحث عنها!",
-    "backHome": "العودة إلى الصفحة الرئيسية"
-  },
-  "marketing": {
-    "metrics": {
-      "avgClientRating": "متوسط تقييم العملاء",
-      "instagramFollowers": "متابعو إنستغرام",
-      "totalRevenue": "إجمالي الإيرادات",
-      "vsLastMonth": "مقارنة بالشهر الماضي"
-    },
-    "impressionChart": {
-      "title": "الانطباعات وحركة البيانات",
-      "totalRevenue": "إجمالي الإيرادات",
-      "sales": "المبيعات",
-      "revenue": "الإيرادات",
-      "selectDateRange": "تحديد النطاق الزمني"
-    },
-    "featuredCampaign": {
-      "title": "الحملات المميزة",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "products": "المنتجات",
-      "campaign": "الحملة",
-      "status": "الحالة",
-      "adsCampaign": "حملة إعلانية",
       "campaigns": {
-        "growBrand": "نمّ علامتك التجارية عبر...",
-        "betterIdeas": "اصنع أفكارًا أفضل...",
-        "increaseTraffic": "زيادة زيارات موقعك..."
+        "label": "الحملات النشطة",
+        "helper": "الحملات الجارية"
       },
-      "statuses": {
-        "success": "ناجح",
-        "pending": "قيد الانتظار",
-        "failed": "فاشل"
+      "pending": {
+        "label": "إجراءات للمعالجة",
+        "helper": "عناصر بانتظار الإجراء"
       }
     },
-    "trafficStats": {
-      "title": "إحصائيات حركة المرور",
-      "today": "اليوم",
-      "week": "الأسبوع",
-      "month": "الشهر",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "newSubscribers": "مشتركون جدد",
-      "conversionRate": "معدل التحويل",
-      "pageBounceRate": "معدل الارتداد للصفحة",
-      "thenLastWeek": "عن الأسبوع الماضي",
-      "thanYesterday": "عن الأمس",
-      "thanLastMonth": "عن الشهر الماضي",
-      "newSales": "مبيعات جديدة"
+    "financialChart": {
+      "title": "تطور التبرعات المالية",
+      "description": "المبالغ المحصلة خلال الأشهر الستة الماضية",
+      "series": "التبرعات المالية",
+      "empty": "لم يتم تسجيل تبرعات مالية خلال هذه الفترة."
     },
-    "trafficSource": {
-      "title": "أهم مصادر الزيارات",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "viewAll": "عرض الكل"
-    }
-  },
-  "crm": {
-    "metrics": {
-      "activeDeal": "الصفقة النشطة",
-      "revenueTotal": "إجمالي الإيرادات",
-      "closedDeals": "الصفقات المغلقة",
-      "lastMonth": "الشهر الماضي"
+    "naturalChart": {
+      "title": "توزيع التبرعات العينية",
+      "description": "العناصر المجموعة حسب الفئة",
+      "empty": "لم يتم تسجيل تبرعات عينية.",
+      "tooltip": "{count, plural, zero {لا توجد عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصراً} other {# عنصر}}"
     },
-    "statistics": {
-      "title": "الإحصائيات",
-      "subtitle": "الهدف الذي حددته لكل شهر",
-      "avgYearlyProfit": "متوسط الربح السنوي",
-      "sales": "المبيعات",
-      "revenue": "الإيرادات",
-      "monthly": "شهري",
-      "quarterly": "فصلي",
-      "annually": "سنوي"
+    "activity": {
+      "title": "النشاط الأخير",
+      "description": "أحدث الأحداث المسجلة",
+      "empty": "لا يوجد نشاط حديث.",
+      "columns": {
+        "activity": "النشاط",
+        "date": "التاريخ",
+        "status": "الحالة"
+      },
+      "types": {
+        "naturalDonation": "تم التصريح عن تبرع عيني جديد",
+        "campaign": "تم نشر الحملة",
+        "collect": "تم تأكيد عملية الجمع"
+      },
+      "statuses": {
+        "declared": "مصرح به",
+        "pending": "قيد الانتظار",
+        "inProgress": "قيد التنفيذ",
+        "done": "مكتمل",
+        "received": "مستلم",
+        "validated": "تم التحقق",
+        "rejected": "مرفوض"
+      }
     },
-    "estimatedRevenue": {
-      "title": "الإيرادات المقدرة",
-      "subtitle": "الهدف الذي حددته لكل شهر",
-      "goals": "أهداف يونيو",
-      "marketing": "التسويق",
-      "sales": "المبيعات"
+    "quickAccess": {
+      "title": "الوصول السريع",
+      "description": "استخدم القائمة الجانبية للوصول إلى الوحدات المتاحة حسب أدوارك.",
+      "generatedAt": "آخر إنشاء: {date}"
     },
-    "salesCategory": {
-      "title": "فئة المبيعات",
-      "affiliate": "التسويق بالعمولة",
-      "direct": "مباشر",
-      "adsense": "أدسنس",
-      "affiliateProgram": "برنامج التسويق بالعمولة",
-      "directBuy": "شراء مباشر",
-      "products": "منتجات",
-      "total": "الإجمالي",
-      "usedOf": "المستخدم من"
+    "roles": {
+      "admin": "مسؤول",
+      "stock_manager": "مدير المخزون",
+      "collection_manager": "مسؤول الجمع",
+      "treasurer": "أمين الصندوق"
     },
-    "upcomingSchedule": {
-      "title": "الجدول القادم",
-      "schedules": {
-        "item1": {
-          "title": "مؤتمر تحليلات الأعمال",
-          "description": "استكشاف مستقبل البيانات الموجهة +6 المزيد"
+    "roleHeadings": {
+      "stock_manager": {
+        "title": "لوحة تحكم المخزون",
+        "description": "تابع المخزون والتبرعات العينية وعمليات الجمع والتوزيعات."
+      },
+      "collection_manager": {
+        "title": "لوحة تحكم الجمع",
+        "description": "تابع الطلبات والحملات والأحداث والمتطوعين والمهام."
+      },
+      "treasurer": {
+        "title": "لوحة تحكم الخزينة",
+        "description": "تابع التبرعات والمصروفات والأرصدة والحملات."
+      }
+    },
+    "roleStats": {
+      "stock": {
+        "total": "عناصر المخزون",
+        "totalHelper": "المراجع المتابعة",
+        "outOfStock": "نفد المخزون",
+        "outOfStockHelper": "عناصر غير متاحة",
+        "toReceive": "بانتظار الاستلام",
+        "toReceiveHelper": "تبرعات عينية معلقة",
+        "distributed": "الكمية الموزعة",
+        "distributedHelper": "خلال الفترة"
+      },
+      "collection": {
+        "requests": "طلبات للمعالجة",
+        "requestsHelper": "طلبات المساعدة والمتطوعين",
+        "campaigns": "الحملات النشطة",
+        "campaignsHelper": "حملات جارية",
+        "signIns": "تسجيلات للقبول",
+        "signInsHelper": "طلبات المتطوعين",
+        "missions": "مهام ناقصة الأفراد",
+        "missionsHelper": "نقص خلال أربع وأربعين ساعة"
+      },
+      "treasurer": {
+        "donations": "تبرعات الفترة",
+        "donationsHelper": "التبرعات المالية الناجحة",
+        "expenses": "مصروفات الفترة",
+        "expensesHelper": "الأموال المستخدمة",
+        "balance": "الرصيد الإجمالي",
+        "balanceHelper": "التبرعات ناقص المصروفات",
+        "pending": "تبرعات معلقة",
+        "pendingHelper": "مبلغ بانتظار التأكيد"
+      }
+    },
+    "rolePanels": {
+      "stock": {
+        "critical": {
+          "title": "العناصر الحرجة",
+          "description": "عناصر نفد مخزونها أو وصلت تحت حد التنبيه",
+          "empty": "لا توجد عناصر حرجة.",
+          "columns": {
+            "item": "العنصر",
+            "quantity": "الكمية",
+            "limit": "الحد"
+          }
         },
-        "item2": {
-          "title": "سبرنت الأعمال",
-          "description": "تقنيات من سبرنت الأعمال +2 المزيد"
+        "collects": {
+          "title": "عمليات الجمع القادمة",
+          "empty": "لا توجد عمليات جمع قادمة.",
+          "late": "{count, plural, zero {لا توجد عمليات جمع متأخرة} one {عملية جمع واحدة متأخرة} two {عمليتا جمع متأخرتان} few {# عمليات جمع متأخرة} many {# عملية جمع متأخرة} other {# عملية جمع متأخرة}}",
+          "columns": {
+            "place": "الموقع",
+            "date": "التاريخ المخطط"
+          }
+        }
+      },
+      "collection": {
+        "campaigns": {
+          "title": "الحملات النشطة",
+          "empty": "لا توجد حملات نشطة.",
+          "columns": {
+            "title": "الحملة",
+            "balance": "الرصيد",
+            "progress": "التقدم"
+          }
         },
-        "item3": {
-          "title": "اجتماع مراجعة العملاء",
-          "description": "رؤى من اجتماع مراجعة العملاء +8 المزيد"
+        "missions": {
+          "title": "المهام القادمة",
+          "empty": "لا توجد مهام قادمة.",
+          "columns": {
+            "title": "المهمة",
+            "date": "البداية",
+            "validated": "المشاركون المقبولون"
+          }
+        }
+      },
+      "treasurer": {
+        "campaigns": {
+          "title": "أرصدة الحملات",
+          "empty": "لا توجد حملات مسجلة.",
+          "columns": {
+            "title": "الحملة",
+            "balance": "الرصيد",
+            "donors": "المتبرعون",
+            "progress": "التقدم"
+          }
+        },
+        "events": {
+          "title": "مصروفات الأحداث",
+          "empty": "لا توجد مصروفات مرتبطة بالأحداث.",
+          "columns": {
+            "event": "الحدث",
+            "campaign": "الحملة",
+            "amount": "المبلغ"
+          }
         }
       }
     },
-    "recentOrders": {
-      "title": "الطلبات الأخيرة",
-      "searchPlaceholder": "بحث...",
-      "dealId": "معرف الصفقة",
-      "customer": "العميل",
-      "productService": "المنتج/الخدمة",
-      "dealValue": "قيمة الصفقة",
-      "closeDate": "تاريخ الإغلاق",
-      "status": "الحالة",
-      "action": "الإجراء",
-      "products": {
-        "softwareLicense": "ترخيص البرمجيات",
-        "cloudHosting": "استضافة سحابية",
-        "webDomain": "نطاق ويب",
-        "sslCertificate": "شهادة SSL",
-        "premiumSupport": "دعم متميز"
-      },
-      "statuses": {
-        "complete": "مكتمل",
-        "pending": "قيد الانتظار",
-        "cancel": "ملغي"
-      },
-      "noOrders": "لم يتم العثور على طلبات",
-      "noOrdersDescription": "حاول ضبط البحث أو عامل التصفية للعثور على ما تبحث عنه."
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "forbidden": "ليس لديك إذن للوصول إلى لوحة التحكم هذه.",
+      "loadError": "تعذر تحميل لوحة التحكم."
     }
   },
-  "stocks": {
-    "title": "الأسهم",
-    "dividend": {
-      "title": "توزيعات الأرباح",
-      "series": "توزيعات الأرباح",
-      "viewMore": "عرض المزيد",
+  "campaigns": {
+    "meta": {
+      "title": "الحملات",
+      "description": "إدارة حملات جمع التبرعات."
+    },
+    "heading": {
+      "title": "الحملات",
+      "description": "أنشئ حملات جمع التبرعات وانشرها وتابعها."
+    },
+    "currency": "دج",
+    "actions": {
+      "create": "حملة جديدة",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "publish": "نشر",
+      "close": "إغلاق",
+      "deactivate": "تعطيل",
       "delete": "حذف"
     },
-    "portfolioPerformance": {
-      "title": "أداء المحفظة",
-      "subtitle": "إليك إحصائيات أدائك لكل شهر",
-      "series": "أداء المحفظة",
-      "monthly": "شهري",
-      "quarterly": "ربع سنوي",
-      "annually": "سنوي"
+    "statuses": {
+      "draft": "مسودة",
+      "inProgress": "قيد التنفيذ",
+      "published": "منشورة",
+      "completed": "مكتملة",
+      "closed": "مغلقة",
+      "inactive": "غير نشطة"
     },
-    "trendingStocks": {
-      "title": "الأسهم الرائجة",
-      "shortStock": "بيع على المكشوف",
-      "buyStock": "شراء السهم"
+    "donationStatuses": {
+      "succeeded": "ناجح",
+      "received": "مستلم",
+      "pending": "قيد الانتظار",
+      "failed": "فشل",
+      "refused": "مرفوض"
     },
-    "watchlist": {
-      "title": "قائمة مراقبتي",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف"
+    "table": {
+      "title": "جميع الحملات",
+      "description": "الحملات المتاحة حسب دورك.",
+      "campaign": "الحملة",
+      "goal": "الهدف",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد حملات لعرضها."
     },
-    "latestTransactions": {
-      "title": "أحدث المعاملات",
-      "searchPlaceholder": "بحث...",
-      "table": {
-        "name": "الاسم",
-        "date": "التاريخ",
-        "price": "السعر",
-        "category": "الفئة",
-        "status": "الحالة"
+    "dialog": {
+      "createTitle": "حملة جديدة",
+      "editTitle": "تعديل الحملة",
+      "description": "أدخل المعلومات العامة للحملة.",
+      "titleLabel": "العنوان",
+      "descriptionLabel": "الوصف",
+      "goalLabel": "الهدف ({currency})",
+      "categoriesLabel": "الفئات",
+      "categoriesPlaceholder": "حالات طارئة، صحة",
+      "startLabel": "البداية",
+      "endLabel": "النهاية",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "create": "إنشاء"
+    },
+    "detail": {
+      "defaultTitle": "تفاصيل الحملة",
+      "defaultDescription": "معلومات متابعة الحملة.",
+      "status": "الحالة",
+      "goal": "الهدف",
+      "collected": "المبلغ المحصل",
+      "progress": "التقدم",
+      "closureReason": "سبب الإغلاق",
+      "donations": "التبرعات المرتبطة",
+      "emptyDonations": "لا توجد تبرعات مرتبطة.",
+      "donationColumns": {
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "date": "التاريخ"
+      }
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "detailLoadError": "تعذر تحميل الحملة.",
+      "saveError": "تعذر حفظ الحملة.",
+      "confirmClose": "هل تريد إغلاق هذه الحملة؟",
+      "confirmDeactivate": "هل تريد تعطيل هذه الحملة؟",
+      "confirmDelete": "هل تريد حذف هذه الحملة نهائياً؟",
+      "publishSuccess": "تم نشر الحملة.",
+      "closeSuccess": "تم إغلاق الحملة.",
+      "deactivateSuccess": "تم تعطيل الحملة.",
+      "deleteSuccess": "تم حذف الحملة.",
+      "createSuccess": "تم إنشاء الحملة.",
+      "updateSuccess": "تم تحديث الحملة."
+    },
+    "events": {
+      "currency": "دج",
+      "meta": {
+        "title": "الفعاليات",
+        "description": "إدارة الفعاليات المرتبطة بالحملات."
+      },
+      "heading": {
+        "title": "الفعاليات",
+        "description": "إدارة الفعاليات المرتبطة بالحملات."
       },
       "actions": {
-        "bought": "شراء {symbol}",
-        "sell": "بيع {symbol}"
-      },
-      "categories": {
-        "finance": "المالية",
-        "technology": "تكنولوجيا",
-        "ecommerce": "التجارة الإلكترونية",
-        "media": "وسائل التواصل"
-      },
-      "statuses": {
-        "success": "ناجح",
-        "pending": "قيد الانتظار",
-        "failed": "فاشل"
-      }
-    }
-  },
-  "saas": {
-    "title": "SaaS",
-    "metrics": {
-      "overview": "نظرة عامة",
-      "totalRevenue": "إجمالي الإيرادات",
-      "activeUsers": "المستخدمون النشطون",
-      "clv": "القيمة الدائمة للعميل",
-      "cac": "تكلفة اكتساب العميل",
-      "weekly": "أسبوعي",
-      "monthly": "شهري",
-      "yearly": "سنوي",
-      "filter": "تصفية"
-    },
-    "churnRate": {
-      "title": "معدل التراجع",
-      "subtitle": "الرجوع إلى الخطة المجانية",
-      "thanLastWeek": "عن الأسبوع الماضي",
-      "series": "معدل التراجع",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف"
-    },
-    "userGrowth": {
-      "title": "نمو المستخدمين",
-      "subtitle": "تسجيلات جديدة من الموقع والتطبيق",
-      "thanLastWeek": "عن الأسبوع الماضي",
-      "series": "الإيرادات",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف"
-    },
-    "conversionFunnel": {
-      "title": "مسار التحويل",
-      "total": "الإجمالي: 120 ألف",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "series": {
-        "adImpression": "مرات ظهور الإعلانات",
-        "adImpressions": "مرات ظهور الإعلانات",
-        "websiteSession": "جلسات الموقع",
-        "appDownload": "تنزيلات التطبيق",
-        "newUsers": "مستخدمون جدد"
-      }
-    },
-    "recentInvoices": {
-      "title": "أحدث الفواتير",
-      "table": {
-        "serialNo": "الرقم التسلسلي:",
-        "closeDate": "تاريخ الإغلاق",
-        "user": "المستخدم",
-        "amount": "المبلغ",
-        "status": "الحالة"
-      },
-      "statuses": {
-        "complete": "مكتمل",
-        "pending": "قيد الانتظار",
-        "cancelled": "ملغي"
-      }
-    },
-    "productPerformance": {
-      "title": "أداء المنتج",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "tabs": {
-        "dailySales": "المبيعات اليومية",
-        "onlineSales": "المبيعات عبر الإنترنت",
-        "newUsers": "المستخدمون الجدد"
-      },
-      "digitalProduct": "منتج رقمي",
-      "physicalProduct": "منتج مادي",
-      "avgDailySales": "متوسط المبيعات اليومية",
-      "totalOnlineSales": "إجمالي المبيعات عبر الإنترنت",
-      "addedLastMonth": "أضيف الشهر الماضي",
-      "totalNewUsers": "إجمالي المستخدمين الجدد",
-      "series": {
-        "sales": "المبيعات",
-        "revenue": "الإيرادات"
-      }
-    },
-    "activities": {
-      "title": "الأنشطة",
-      "viewMore": "عرض المزيد",
-      "delete": "حذف",
-      "newInvoice": "فاتورة جديدة",
-      "createdInvoice": "أنشأ فاتورة"
-    }
-  },
-  "logistics": {
-    "title": "اللوجستيات",
-    "metrics": {
-      "totalOrders": "إجمالي الطلبات",
-      "ordersInTransit": "طلبات في الطريق"
-    },
-    "deliveryStatistics": {
-      "title": "إحصائيات التوصيل",
-      "subtitle": "إجمالي عدد عمليات التوصيل 70.5K",
-      "monthly": "شهري",
-      "yearly": "سنوي",
-      "shipment": "الشحنة",
-      "inTransit": "في الطريق",
-      "delivery": "التوصيل"
-    },
-    "revenueEarned": {
-      "totalRevenue": "إجمالي الإيرادات المحققة",
-      "shippedQuantities": "الكميات المشحونة",
-      "newSales": "مبيعات جديدة"
-    },
-    "deliveryVehicle": {
-      "title": "مركبات التوصيل",
-      "subtitle": "المركبات العاملة على الطريق",
-      "thanLastWeek": "عن الأسبوع الماضي",
-      "onRoute": "في الطريق"
-    },
-    "trackingDelivery": {
-      "title": "تتبع التوصيل",
-      "subtitle": "آخر سجل تسليم تمت مشاهدته"
-    },
-    "trackingProgress": {
-      "trackingId": "معرف التتبع",
-      "inTransit": "في الطريق",
-      "pickedUp": "تم الاستلام",
-      "delivered": "تم التوصيل"
-    },
-    "deliveryMan": {
-      "courier": "مندوب التوصيل"
-    },
-    "deliveriesActivity": {
-      "title": "أنشطة التوصيل",
-      "subtitle": "تتبع أنشطة الشحن الأخيرة الخاصة بك",
-      "tabs": {
-        "all": "جميع الشحنات",
-        "delivered": "تم التوصيل",
-        "inTransit": "في الطريق",
-        "pending": "قيد الانتظار",
-        "processing": "قيد المعالجة"
-      },
-      "filter": {
-        "button": "تصفية",
-        "category": "الفئة",
-        "searchCategory": "البحث في الفئة...",
-        "company": "الشركة",
-        "searchCompany": "البحث عن شركة...",
-        "apply": "تطبيق"
+        "create": "فعالية جديدة",
+        "edit": "تعديل",
+        "delete": "حذف"
       },
       "table": {
-        "orderId": "معرف الطلب",
-        "category": "الفئة",
-        "company": "الشركة",
-        "arrivalTime": "وقت الوصول",
-        "route": "المسار",
-        "price": "السعر",
-        "status": "الحالة"
-      },
-      "categories": {
-        "furniture": "أثاث",
-        "clothing": "ملابس",
-        "books": "كتب",
-        "automotive": "سيارات",
-        "electronics": "إلكترونيات",
-        "health": "صحة",
-        "toys": "ألعاب",
-        "kitchen": "مطبخ",
-        "beauty": "جمال",
-        "sports": "رياضة"
-      },
-      "statuses": {
-        "delivered": "تم التوصيل",
-        "inTransit": "في الطريق",
-        "pending": "قيد الانتظار",
-        "processing": "قيد المعالجة",
-        "canceled": "ملغي"
-      },
-      "pagination": {
-        "showing": "عرض",
-        "to": "إلى",
-        "of": "من",
-        "page": "صفحة"
-      }
-    }
-  },
-  "aiDashboard": {
-    "stats": {
-      "users": "المستخدمون",
-      "projects": "المشاريع",
-      "revenue": "الإيرادات",
-      "paidUsers": "المستخدمون المشتركون",
-      "last30Days": "آخر 30 يوماً"
-    },
-    "userRevenue": {
-      "title": "إحصائيات المستخدمين والإيرادات",
-      "subtitle": "تصور التقدم والتفاعل شهراً بعد شهر.",
-      "users": "المستخدمون",
-      "revenue": "الإيرادات",
-      "monthly": "شهري",
-      "quarterly": "ربع سنوي",
-      "annually": "سنوي"
-    },
-    "apiToken": {
-      "title": "استخدامات رمز API",
-      "totalApiTokenUsed": "إجمالي رموز API المستخدمة",
-      "tokenUsed": "الرمز المستخدم",
-      "configuredKey": "{count, plural, one {تم تكوين مفتاح API واحد} other {تم تكوين {count} مفاتيح API}}",
-      "viewAllUsageDetails": "عرض كافة تفاصيل الاستخدام"
-    },
-    "userAnalytics": {
-      "title": "تحليلات المستخدمين",
-      "subtitle": "رؤى مستخدمي المنصة",
-      "totalUsers": "إجمالي المستخدمين",
-      "freeUsers": "المستخدمون المجانيون",
-      "paidUsers": "المستخدمون المشتركون",
-      "ofTotalUser": "من إجمالي المستخدمين",
-      "thisMonth": "هذا الشهر",
-      "fromLastMonth": "عن الشهر الماضي",
-      "thisYear": "هذا العام",
-      "fromLastYear": "عن العام الماضي"
-    },
-    "projectAnalytics": {
-      "title": "تحليلات المشاريع",
-      "subtitle": "عرض تفاصيل رؤى المشاريع",
-      "totalProjects": "إجمالي المشاريع",
-      "today": "اليوم",
-      "yesterday": "أمس",
-      "projectCreated": "تم إنشاء المشروع",
-      "thisMonth": "هذا الشهر",
-      "fromLastMonth": "عن الشهر الماضي",
-      "thisYear": "هذا العام",
-      "fromLastYear": "عن العام الماضي"
-    },
-    "recentTransactions": {
-      "title": "المعاملات الأخيرة",
-      "searchPlaceholder": "بحث...",
-      "filter": "تصفية",
-      "noTransactions": "لم يتم العثور على معاملات",
-      "noTransactionsDescription": "حاول ضبط البحث أو عامل التصفية للعثور على ما تبحث عنه.",
-      "table": {
-        "paidBy": "دفع بواسطة",
-        "packageName": "اسم الباقة",
-        "price": "السعر",
-        "paidDate": "تاريخ الدفع",
-        "status": "الحالة",
-        "actions": "الإجراءات"
-      },
-      "packages": {
-        "starterMonthly": "المبتدئ - شهري",
-        "growthYearly": "النمو - سنوي",
-        "premiumMonthly": "المميز - شهري"
-      },
-      "statuses": {
-        "active": "نشط",
-        "expired": "منتهي الصلاحية"
-      },
-      "pagination": {
-        "previous": "السابق",
-        "next": "التالي",
-        "pageOf": "صفحة {current} من {total}"
-      }
-    }
-  },
-  "sales": {
-    "salesStats": {
-      "title": "لوحة بيانات المبيعات",
-      "subtitle": "تتبع الإيرادات والأداء ونمو المبيعات في الوقت الفعلي",
-      "selectDateRange": "تحديد النطاق الزمني",
-      "export": "تصدير",
-      "totalRevenue": "إجمالي الإيرادات",
-      "totalSales": "إجمالي المبيعات",
-      "conversionRate": "معدل التحويل",
-      "refundRate": "معدل الاسترداد",
-      "vsLastMonth": "مقارنة بالشهر الماضي",
-      "newSales": "مبيعات جديدة"
-    },
-    "userRevenueStats": {
-      "title": "إحصائيات المستخدمين والإيرادات",
-      "subtitle": "تصور التقدم والتفاعل من شهر لآخر.",
-      "daily": "يومي",
-      "weekly": "أسبوعي",
-      "monthly": "شهري",
-      "onlineSales": "المبيعات عبر الإنترنت",
-      "offlineSales": "المبيعات في المتجر"
-    },
-    "revenueChart": {
-      "title": "تفاصيل الإيرادات",
-      "subtitle": "رؤى الإيرادات ونظرة عامة على الأداء",
-      "daily": "يومي",
-      "weekly": "أسبوعي",
-      "monthly": "شهري",
-      "online": "عبر الإنترنت",
-      "offline": "في المتجر"
-    },
-    "userRetention": {
-      "title": "الاحتفاظ بالمستخدمين",
-      "subtitle": "تفاعل المستخدم بمرور الوقت",
-      "increasedVsLastWeek": "زيادة مقارنة بالأسبوع الماضي"
-    },
-    "salesByChannel": {
-      "title": "المبيعات حسب القناة",
-      "subtitle": "نظرة عامة على أداء القنوات",
-      "increasedVsLastWeek": "زيادة مقارنة بالأسبوع الماضي",
-      "channels": {
-        "website": "الموقع الإلكتروني",
-        "email": "البريد الإلكتروني",
-        "socialMedia": "وسائل التواصل الاجتماعي"
-      },
-      "table": {
-        "channels": "القنوات",
-        "metric": "المقياس",
-        "total": "الإجمالي"
-      }
-    },
-    "salesByCountry": {
-      "title": "المبيعات حسب الدولة",
-      "subtitle": "نظرة عامة على المبيعات حسب الدولة",
-      "countries": {
-        "usa": "الولايات المتحدة",
-        "france": "فرنسا",
-        "japan": "اليابان",
-        "egypt": "مصر",
-        "germany": "ألمانيا"
-      }
-    },
-    "topProducts": {
-      "title": "أفضل المنتجات",
-      "searchPlaceholder": "بحث...",
-      "noProducts": "لم يتم العثور على منتجات",
-      "noProductsDescription": "حاول تغيير استعلام البحث.",
-      "table": {
-        "productName": "اسم المنتج",
-        "productId": "معرف المنتج",
-        "category": "الفئة",
-        "sales": "المبيعات",
-        "earnings": "الأرباح",
-        "stocks": "المخزون",
-        "status": "الحالة"
-      },
-      "products": {
-        "classicDenimJacket": "جاكيت جينز كلاسيكي",
-        "slimFitChinos": "بنطال تشينو سليم فيت",
-        "organicCottonTShirt": "تي شيرت قطن عضوي",
-        "leatherAnkleBoots": "حذاء كاحل جلدي",
-        "woolBlendScarf": "وشاح مزيج الصوف"
-      },
-      "variants": {
-        "threeSizes": "3 مقاسات",
-        "fourColors": "4 ألوان",
-        "fiveColors": "5 ألوان",
-        "sixSizes": "6 مقاسات",
-        "twoColors": "لونان"
-      },
-      "categories": {
-        "jacket": "جاكيت",
-        "pants": "بنطال",
-        "tShirt": "تي شيرت",
-        "footwear": "أحذية",
-        "accessory": "إكسسوار"
-      },
-      "statuses": {
-        "inStock": "متوفر بالمخزون",
-        "lowStock": "مخزون منخفض",
-        "outOfStock": "نفد المخزون"
-      }
-    }
-  },
-  "finance": {
-    "totalBalanceOverview": {
-      "title": "إجمالي الرصيد",
-      "overview": "نظرة عامة على أموالك الحالية",
-      "thanLastMonth": "مقارنة بالشهر الماضي",
-      "primaryAccount": "الحساب الأساسي:",
-      "seeDetails": "عرض التفاصيل",
-      "transfer": "تحويل",
-      "received": "استلام",
-      "balance": "الرصيد"
-    },
-    "stats": {
-      "totalBalance": "إجمالي الرصيد",
-      "monthlyIncome": "الدخل الشهري",
-      "totalSpent": "إجمالي المصروفات",
-      "savingRate": "معدل الادخار",
-      "thanLastMonth": "مقارنة بالشهر الماضي",
-      "goalProgress": "الهدف: 30% - 3.9% متبقية"
-    },
-    "cashflow": {
-      "title": "نظرة عامة على التدفق النقدي",
-      "totalRevenue": "إجمالي الإيرادات",
-      "income": "الدخل",
-      "expense": "المصروفات"
-    },
-    "spending": {
-      "title": "الإنفاق",
-      "yearly": "سنوي",
-      "monthly": "شهري",
-      "total": "الإجمالي",
-      "categories": {
-        "activity": "النشاط",
-        "onlinePurchases": "المشتريات عبر الإنترنت",
-        "groceries": "البقالة",
-        "digitalGoods": "السلع الرقمية",
-        "stationery": "القرطاسية",
-        "others": "أخرى"
-      }
-    },
-    "quickSend": {
-      "title": "إرسال سريع",
-      "sendFrom": "إرسال من",
-      "currency": "العملة",
-      "amount": "المبلغ",
-      "sendMoney": "إرسال الأموال"
-    },
-    "myCards": {
-      "title": "بطاقاتي",
-      "addCard": "إضافة بطاقة",
-      "virtualCard": "بطاقة افتراضية",
-      "recentTransactions": "المعاملات الأخيرة",
-      "seeAllTransactions": "عرض جميع المعاملات",
-      "transactions": {
-        "paymentReceived": "تم استلام الدفعة",
-        "cashbackDesc": "استرداد نقدي من Stellar Rewards",
-        "netflixSubscription": "اشتراك Netflix",
-        "netflixDesc": "رسوم اشتراك شهر سبتمبر",
-        "moneyReceived": "تم استلام الأموال",
-        "paypalDesc": "تم استلام الدفعة عبر PayPal",
-        "googleAds": "إعلانات Google",
-        "googleAdsDesc": "تم استلام الدفعة من إعلانات Google"
-      }
-    },
-    "transactionsTable": {
-      "title": "المعاملات الأخيرة",
-      "searchPlaceholder": "بحث...",
-      "filter": "تصفية",
-      "table": {
-        "orderId": "معرف الطلب",
-        "activity": "النشاط",
-        "price": "السعر",
+        "title": "فعاليات الجمع",
+        "description": "الفعاليات المرتبطة بالحملات.",
+        "event": "الفعالية",
+        "campaign": "الحملة",
+        "place": "الموقع",
         "date": "التاريخ",
-        "status": "الحالة"
+        "actions": "الإجراءات",
+        "empty": "لا توجد فعاليات لعرضها."
       },
-      "activities": {
-        "hotelBooking": "حجز فندق",
-        "onlineShopping": "تسوق عبر الإنترنت",
-        "gamePurchase": "شراء لعبة",
-        "utilityBillPayment": "دفع فواتير الخدمات",
-        "onlineCourseEnrollment": "التسجيل في دورة تدريبية"
+      "dialog": {
+        "createTitle": "فعالية جديدة",
+        "editTitle": "تعديل الفعالية",
+        "description": "معلومات تشغيلية عن الفعالية.",
+        "campaign": "الحملة",
+        "selectCampaign": "اختر حملة",
+        "title": "العنوان",
+        "descriptionLabel": "الوصف",
+        "date": "التاريخ",
+        "place": "الموقع",
+        "expectedDonationTypes": "أنواع التبرعات المتوقعة",
+        "selectDonationType": "اختر نوع التبرع",
+        "goalLabel": "الهدف ({currency})",
+        "cancel": "إلغاء",
+        "save": "حفظ"
       },
-      "statuses": {
-        "completed": "مكتمل",
-        "inProgress": "قيد التنفيذ"
+      "donationTypes": {
+        "nature": "تبرعات عينية",
+        "mixed": "تبرعات مالية وعينية",
+        "finnancial": "تبرعات مالية"
+      },
+      "feedback": {
+        "loading": "جارٍ التحميل…",
+        "retry": "إعادة المحاولة",
+        "unexpected": "حدث خطأ غير متوقع.",
+        "confirmDelete": "هل تريد حذف هذه الفعالية؟",
+        "saveSuccess": "تم حفظ الفعالية.",
+        "saveError": "تعذر حفظ الفعالية.",
+        "deleteSuccess": "تم حذف الفعالية.",
+        "deleteError": "تعذر حذف الفعالية."
       }
     }
   },
-  "hr": {
-    "header": {
-      "title": "لوحة تحكم الموارد البشرية",
-      "subtitle": "إليك ما يحدث في جميع أنحاء فريقك.",
-      "dateRange": "16 أغسطس 2028 - 16 سبتمبر 2028",
-      "addMember": "إضافة عضو"
+  "collects": {
+    "meta": {
+      "title": "عمليات الجمع",
+      "description": "إدارة عمليات الجمع المجدولة واستلامها."
     },
-    "quickStats": {
-      "title": "إحصائيات سريعة",
-      "monthly": "شهرياً",
-      "weekly": "أسبوعياً",
-      "yearly": "سنوياً",
-      "thanLastMonth": "عن الشهر الماضي",
-      "thanLastWeek": "عن الأسبوع الماضي",
-      "thanLastYear": "عن العام الماضي",
-      "totalEmployee": "إجمالي الموظفين",
-      "activeEmployee": "الموظفون النشطون",
-      "onLeave": "في إجازة",
-      "totalPayroll": "إجمالي الرواتب"
+    "heading": {
+      "title": "عمليات الجمع",
+      "description": "راجع عمليات الجمع المجدولة وأكد استلامها."
     },
-    "attendanceOverview": {
-      "title": "نظرة عامة على الحضور",
-      "monthly": "شهرياً",
-      "weekly": "أسبوعياً",
-      "yearly": "سنوياً",
-      "days": {
-        "mon": "الإثنين",
-        "tue": "الثلاثاء",
-        "wed": "الأربعاء",
-        "thu": "الخميس",
-        "fri": "الجمعة",
-        "sat": "السبت",
-        "sun": "الأحد"
-      }
+    "table": {
+      "title": "عمليات الجمع المجدولة",
+      "place": "الموقع",
+      "plannedAt": "التاريخ المجدول",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد عمليات جمع لعرضها."
     },
-    "employeeByDepartment": {
-      "title": "الموظفون حسب القسم",
-      "thanLastMonth": "عن الشهر الماضي",
-      "viewDetails": "عرض التفاصيل",
-      "exportData": "تصدير البيانات",
-      "departments": {
-        "engineering": "الهندسة",
-        "marketing": "التسويق",
-        "sales": "المبيعات",
-        "hr": "الموارد البشرية",
-        "finance": "المالية",
-        "others": "أخرى"
-      }
+    "statuses": {
+      "planned": "مجدولة",
+      "done": "مكتملة"
     },
-    "interviewAndMeetings": {
-      "title": "المقابلات والاجتماعات",
-      "monthYear": "يناير 2027",
-      "joinNow": "الانضمام الآن",
-      "days": {
-        "mon": "الإثنين",
-        "tue": "الثلاثاء",
-        "wed": "الأربعاء",
-        "thu": "الخميس",
-        "fri": "الجمعة",
-        "sat": "السبت",
-        "sun": "الأحد"
-      },
-      "meetings": {
-        "productSync": "مزامنة فريق المنتج",
-        "frontendInterview": "مقابلات المرشحين - مطور واجهات أمامية"
-      }
+    "actions": {
+      "edit": "تعديل",
+      "confirm": "تأكيد عملية الجمع"
     },
-    "jobStatistics": {
-      "title": "إحصائيات الوظائف",
-      "monthly": "شهرياً",
-      "weekly": "أسبوعياً",
-      "yearly": "سنوياً",
-      "totalJob": "إجمالي الوظائف",
-      "activeJob": "وظائف نشطة",
-      "interview": "مقابلات",
-      "hired": "تم التعيين"
+    "confirm": {
+      "reception": "هل تريد تأكيد استلام هذه المجموعة؟"
     },
-    "employeeGrowth": {
-      "title": "نمو الموظفين",
-      "weekly": "أسبوعياً",
-      "monthly": "شهرياً",
-      "yearly": "سنوياً",
-      "series": "الموظفون",
-      "days": {
-        "sat": "السبت",
-        "sun": "الأحد",
-        "mon": "الإثنين",
-        "tue": "الثلاثاء",
-        "wed": "الأربعاء",
-        "thu": "الخميس",
-        "fri": "الجمعة"
-      }
+    "dialog": {
+      "title": "تعديل عملية الجمع",
+      "description": "عدّل التاريخ المجدول أو موقع الجمع.",
+      "plannedAt": "التاريخ المجدول",
+      "place": "الموقع",
+      "placePlaceholder": "موقع الجمع",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…"
     },
-    "employeeDirectory": {
-      "title": "دليل الموظفين",
-      "searchPlaceholder": "بحث...",
-      "filter": "تصفية",
-      "noEmployeesTitle": "لم يتم العثور على موظفين",
-      "allDepartment": "جميع الأقسام",
-      "allStatus": "جميع الحالات",
-      "table": {
-        "users": "المستخدمون",
-        "department": "القسم",
-        "role": "الدور",
-        "status": "الحالة",
-        "joined": "تاريخ الانضمام",
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "confirmSuccess": "تم تأكيد عملية الجمع.",
+      "updateSuccess": "تم تحديث عملية الجمع."
+    }
+  },
+  "financialDonations": {
+    "meta": {
+      "title": "التبرعات المالية",
+      "description": "إدارة التبرعات المالية ومدفوعاتها."
+    },
+    "heading": {
+      "title": "التبرعات المالية",
+      "description": "راجع التبرعات المالية وحالة الدفع. يتم إنشاء التبرعات ودفعها عبر الموقع العام."
+    },
+    "currency": "دج",
+    "filters": {
+      "status": "الحالة",
+      "allStatuses": "الكل",
+      "campaign": "الحملة",
+      "allCampaigns": "جميع الحملات",
+      "loadingCampaigns": "جارٍ تحميل الحملات…",
+      "startDate": "من",
+      "endDate": "إلى",
+      "apply": "تصفية",
+      "reset": "إعادة تعيين"
+    },
+    "statuses": {
+      "pending": "قيد الانتظار",
+      "success": "ناجح",
+      "failure": "فشل"
+    },
+    "donor": {
+      "anonymous": "مجهول",
+      "identified": "معروف"
+    },
+    "table": {
+      "title": "التبرعات المالية",
+      "description": "التبرعات المالية المسجلة في التطبيق.",
+      "reference": "المرجع",
+      "amount": "المبلغ",
+      "campaign": "الحملة",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "donor": "المتبرع",
+      "actions": "الإجراءات",
+      "empty": "لا توجد تبرعات مالية لعرضها."
+    },
+    "actions": {
+      "detail": "التفاصيل",
+      "showReceipt": "عرض الإيصال",
+      "receiptTooltip": "عرض إيصال PDF",
+      "receiptUnavailable": "متاح بعد تأكيد الدفع"
+    },
+    "detail": {
+      "title": "تفاصيل التبرع المالي",
+      "description": "تفاصيل التبرع وحالة الدفع كما أعادها الخادم.",
+      "reference": "المرجع",
+      "amount": "المبلغ",
+      "paymentStatus": "حالة الدفع",
+      "paidAt": "تاريخ الدفع",
+      "paymentReference": "مرجع الدفع",
+      "campaign": "الحملة",
+      "failureReason": "سبب الفشل"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "detailLoadError": "تعذر تحميل تفاصيل التبرع.",
+      "detailForbidden": "غير مصرح لك بالاطلاع على تفاصيل هذا التبرع.",
+      "detailNotFound": "تعذر العثور على هذا التبرع.",
+      "campaignsLoadError": "تعذر تحميل قائمة الحملات",
+      "receiptOpened": "تم فتح إيصال PDF في علامة تبويب جديدة.",
+      "receiptError": "تعذر عرض الإيصال."
+    }
+  },
+  "missions": {
+    "meta": {
+      "title": "المهام",
+      "description": "إدارة المهام وتسجيلات المتطوعين."
+    },
+    "heading": {
+      "title": "المهام",
+      "description": "أنشئ المهام وأدرها وتابع حالاتها وتسجيلات المتطوعين."
+    },
+    "actions": {
+      "create": "مهمة جديدة",
+      "details": "التفاصيل / التسجيلات",
+      "edit": "تعديل",
+      "publish": "نشر",
+      "complete": "إنهاء",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "validateSignIn": "تحقق",
+      "removeValidation": "إزالة التحقق"
+    },
+    "statuses": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "completed": "مكتملة",
+      "canceled": "ملغاة"
+    },
+    "table": {
+      "title": "المهام",
+      "mission": "المهمة",
+      "placeToConfirm": "الموقع قيد التأكيد",
+      "start": "البداية",
+      "toPlan": "تحتاج إلى جدولة",
+      "seats": "الأماكن",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد مهام لعرضها."
+    },
+    "dialog": {
+      "createTitle": "إنشاء مهمة",
+      "editTitle": "تعديل المهمة",
+      "description": "تُنشأ المهام الجديدة كمسودات.",
+      "title": "العنوان",
+      "start": "البداية",
+      "finish": "النهاية",
+      "seats": "عدد الأماكن",
+      "skills": "المهارات المطلوبة",
+      "skillsPlaceholder": "الإسعافات الأولية، اللوجستيات",
+      "eventIdOptional": "الفعالية (اختياري)",
+      "collectIdOptional": "عملية الجمع (اختياري)",
+      "noEvent": "لا توجد فعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "noCollect": "لا توجد عملية جمع",
+      "loadingCollects": "جارٍ تحميل عمليات الجمع…",
+      "invalidDateOrder": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية.",
+      "saveError": "تعذر حفظ المهمة.",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…"
+    },
+    "detail": {
+      "defaultTitle": "تفاصيل المهمة",
+      "description": "معلومات المهمة وتسجيلات المتطوعين.",
+      "status": "الحالة",
+      "remainingSeats": "الأماكن المتبقية",
+      "unlimited": "غير محدود",
+      "place": "الموقع",
+      "placeToConfirm": "قيد التأكيد",
+      "start": "البداية",
+      "toPlan": "تحتاج إلى جدولة",
+      "finish": "النهاية",
+      "skills": "المهارات",
+      "noSkills": "لم تُحدد مهارات",
+      "signInsTitle": "التسجيلات ({count})",
+      "emptySignIns": "لا توجد تسجيلات لهذه المهمة.",
+      "columns": {
+        "volunteer": "المتطوع",
+        "appliedAt": "تاريخ التسجيل",
+        "state": "الحالة",
+        "validation": "التحقق",
         "action": "الإجراء"
       },
-      "departments": {
-        "all": "جميع الأقسام",
-        "engineering": "الهندسة",
-        "hr": "الموارد البشرية",
-        "sales": "المبيعات",
-        "marketing": "التسويق",
-        "finance": "المالية"
-      },
-      "statuses": {
-        "all": "جميع الحالات",
+      "signInStates": {
+        "canceled": "ملغى",
         "active": "نشط",
-        "onboarding": "قيد الإعداد",
-        "onLeave": "في إجازة"
-      },
-      "roles": {
-        "seniorDeveloper": "مطور أول",
-        "juniorDeveloper": "مطور مبتدئ",
-        "hrSpecialist": "أخصائي موارد بشرية",
-        "accountExecutive": "مسؤول حسابات"
-      },
-      "noEmployees": "لم يتم العثور على موظفين يطابقون المعايير المحددة."
+        "validated": "تم التحقق",
+        "pending": "قيد الانتظار"
+      }
+    },
+    "confirm": {
+      "complete": "هل تريد وضع علامة مكتملة على المهمة؟",
+      "cancel": "هل تريد إلغاء هذه المهمة؟",
+      "delete": "هل تريد حذف هذه المهمة المسودة؟"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "فشلت العملية.",
+      "detailLoadError": "تعذر تحميل المهمة وتسجيلات المتطوعين.",
+      "eventsLoadError": "تعذر تحميل قائمة الفعاليات.",
+      "collectsLoadError": "تعذر تحميل قائمة عمليات الجمع.",
+      "publishSuccess": "تم نشر المهمة.",
+      "completeSuccess": "اكتملت المهمة.",
+      "cancelSuccess": "تم إلغاء المهمة.",
+      "deleteSuccess": "تم حذف المهمة.",
+      "createSuccess": "تم إنشاء المهمة كمسودة.",
+      "updateSuccess": "تم تحديث المهمة.",
+      "signInValidated": "تم التحقق من التسجيل.",
+      "signInValidationRemoved": "تمت إزالة التحقق من التسجيل.",
+      "signInUpdateError": "تعذر تحديث التسجيل."
+    }
+  },
+  "stock": {
+    "heading": {
+      "title": "المخزون",
+      "description": "اطّلع على الكميات المتاحة حسب الفئة."
+    },
+    "actions": {
+      "create": "مخزون جديد",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "adjust": "تسوية",
+      "delete": "حذف"
+    },
+    "filters": {
+      "search": "البحث عن عنصر",
+      "category": "تصفية حسب الفئة",
+      "allCategories": "جميع الفئات",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "available": "متوفر",
+      "low": "مخزون منخفض"
+    },
+    "table": {
+      "title": "مستويات المخزون",
+      "description": "الكميات المتاحة وحدود التنبيه.",
+      "item": "العنصر",
+      "category": "الفئة",
+      "quantity": "الكمية",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد عناصر تطابق عوامل التصفية."
+    },
+    "dialog": {
+      "createTitle": "مخزون جديد",
+      "editTitle": "تعديل المخزون",
+      "description": "حدد نوع العنصر والعنوان وحد التنبيه.",
+      "objectType": "نوع العنصر",
+      "selectObjectType": "اختر نوعًا",
+      "objectTypeRequired": "يرجى اختيار نوع العنصر.",
+      "itemTitle": "العنوان",
+      "alertThreshold": "حد التنبيه",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "create": "إنشاء"
+    },
+    "adjust": {
+      "title": "تسوية الكمية",
+      "description": "تستبدل هذه العملية الكمية المتاحة في المخزون.",
+      "quantity": "الكمية الجديدة",
+      "reason": "السبب",
+      "reasonPlaceholder": "جرد، تصحيح…",
+      "cancel": "إلغاء",
+      "submit": "تسوية"
+    },
+    "confirm": {
+      "delete": "هل تريد حذف المخزون «{title}»؟"
+    },
+    "detail": {
+      "title": "تفاصيل المخزون",
+      "category": "الفئة: {category}",
+      "itemsStored": "العناصر المخزنة",
+      "noItems": "لا توجد عناصر مخزنة في هذا المخزون.",
+      "noDescription": "عنصر بلا وصف",
+      "receivedQuantity": "الكمية المستلمة"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل المخزون.",
+      "objectTypesLoadError": "تعذر تحميل أنواع العناصر.",
+      "detailLoadError": "تعذر تحميل تفاصيل المخزون.",
+      "saveError": "تعذر حفظ المخزون.",
+      "createSuccess": "تم إنشاء المخزون.",
+      "updateSuccess": "تم تحديث المخزون.",
+      "deleteSuccess": "تم حذف المخزون.",
+      "deleteError": "تعذر حذف المخزون.",
+      "adjustSuccess": "تمت تسوية الكمية.",
+      "adjustError": "تعذرت تسوية الكمية."
+    }
+  },
+  "distributions": {
+    "heading": {
+      "title": "التوزيعات",
+      "description": "تابع تحضير المساعدات وتسليمها."
+    },
+    "actions": {
+      "create": "توزيع جديد",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "stockOut": "إخراج من المخزون",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
+    "filters": {
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "planned": "مجدول",
+      "stockExited": "تم إخراجه من المخزون",
+      "delivered": "تم التسليم",
+      "canceled": "ملغى"
+    },
+    "table": {
+      "title": "التوزيعات",
+      "description": "التحضير والإخراج من المخزون والتسليم.",
+      "reference": "المرجع",
+      "beneficiary": "ملف المستفيد",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد توزيعات تطابق عامل التصفية."
+    },
+    "dialog": {
+      "createTitle": "توزيع جديد",
+      "editTitle": "تعديل التوزيع",
+      "description": "اختر ملف مستفيد نشطًا ومخزونًا وكمية.",
+      "beneficiary": "المستفيد",
+      "selectBeneficiary": "اختر ملفًا نشطًا",
+      "date": "التاريخ المجدول",
+      "stock": "المخزون",
+      "selectStock": "اختر المخزون",
+      "available": "متاح {quantity}",
+      "quantity": "الكمية",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "create": "إنشاء"
+    },
+    "detail": {
+      "title": "التوزيع",
+      "description": "الحالة والتاريخ المجدول وبنود المخزون.",
+      "beneficiary": "ملف المستفيد",
+      "beneficiaryUnavailable": "الاسم غير متاح",
+      "date": "التاريخ",
+      "dateUndefined": "غير محدد",
+      "status": "الحالة",
+      "stockUnavailable": "اسم العنصر غير متاح",
+      "quantity": "الكمية",
+      "noLines": "لا توجد عناصر في هذا التوزيع."
+    },
+    "confirm": {
+      "stockOut": "هل تريد إخراج العناصر من المخزون؟",
+      "confirmDelivery": "هل تؤكد التسليم إلى المستفيد؟",
+      "cancel": "هل تريد إلغاء هذا التوزيع؟"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل التوزيعات.",
+      "optionsLoadError": "تعذر تحميل بيانات نموذج التوزيع.",
+      "beneficiaryNamesLoadError": "تعذر تحميل أسماء بعض ملفات المستفيدين.",
+      "detailLoadError": "تعذر تحميل تفاصيل التوزيع.",
+      "saveError": "تعذر حفظ التوزيع.",
+      "createSuccess": "تم إنشاء التوزيع.",
+      "updateSuccess": "تم تحديث التوزيع.",
+      "stockOutSuccess": "تم إخراج العناصر من المخزون.",
+      "stockOutError": "تعذر إخراج العناصر من المخزون.",
+      "confirmSuccess": "تم تأكيد التوزيع.",
+      "confirmError": "تعذر تأكيد التوزيع.",
+      "cancelSuccess": "تم إلغاء التوزيع.",
+      "cancelError": "تعذر إلغاء التوزيع."
+    }
+  },
+  "requests": {
+    "heading": {
+      "title": "الطلبات قيد المراجعة",
+      "description": "راجع طلبات المساعدة والتطوع."
+    },
+    "types": {
+      "help": "مساعدة",
+      "individual": "مساعدة فردية",
+      "association": "مساعدة جمعية",
+      "collective": "جماعي",
+      "volunteer": "تطوع"
+    },
+    "statuses": {
+      "submitted": "مقدّم",
+      "inProgress": "قيد المعالجة",
+      "incomplete": "مطلوب معلومات إضافية",
+      "accepted": "مقبول",
+      "refused": "مرفوض"
+    },
+    "filters": {
+      "type": "تصفية حسب نوع الطلب",
+      "allTypes": "جميع الأنواع",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات",
+      "dateFrom": "تاريخ البداية",
+      "dateTo": "تاريخ النهاية"
+    },
+    "table": {
+      "title": "الطلبات",
+      "description": "طلبات المساعدة والتطوع المتاحة لفريق الجمع.",
+      "reference": "المرجع",
+      "type": "النوع",
+      "requester": "مقدم الطلب",
+      "submittedAt": "تاريخ التقديم",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد طلبات تطابق عوامل التصفية."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "review": "استلام المعالجة",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "requestComplement": "طلب معلومات إضافية"
+    },
+    "detail": {
+      "title": "تفاصيل الطلب",
+      "description": "معلومات الطلب والمستندات الداعمة.",
+      "type": "النوع",
+      "status": "الحالة",
+      "requester": "مقدم الطلب",
+      "submittedAt": "تاريخ التقديم",
+      "repliedAt": "تاريخ الرد",
+      "reason": "السبب",
+      "availability": "التوفر",
+      "skills": "المهارات",
+      "motivations": "الدوافع",
+      "need": "الاحتياج",
+      "address": "العنوان",
+      "people": "عدد الأشخاص",
+      "household": "تكوين الأسرة",
+      "employment": "الحالة المهنية",
+      "income": "الدخل",
+      "association": "الجمعية",
+      "registrationNumber": "رقم التسجيل",
+      "representative": "الممثل",
+      "representativeRole": "الصفة",
+      "publicSupport": "الدعم العمومي",
+      "refusalInformation": "معلومات الرفض",
+      "documents": "المستندات الداعمة",
+      "noDocuments": "لا توجد مستندات داعمة لهذا الطلب.",
+      "documentFallback": "مستند PDF",
+      "openDocument": "فتح"
+    },
+    "reasonDialog": {
+      "rejectTitle": "رفض الطلب",
+      "complementTitle": "طلب معلومات إضافية",
+      "description": "أدخل السبب الذي سيتم إبلاغ مقدم الطلب به.",
+      "reasonLabel": "السبب",
+      "reasonPlaceholder": "السبب مطلوب",
+      "reasonRequired": "السبب مطلوب.",
+      "cancel": "إلغاء",
+      "send": "إرسال",
+      "pending": "جارٍ المعالجة…"
+    },
+    "confirm": {
+      "approve": "هل تريد الموافقة على هذا الطلب؟"
+    },
+    "pagination": {
+      "range": "{from}–{to} من {total}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "listLoadError": "تعذر تحميل الطلبات.",
+      "detailLoadError": "تعذر تحميل تفاصيل الطلب.",
+      "actionError": "تعذرت معالجة الطلب.",
+      "documentOpenError": "تعذر فتح المستند الداعم.",
+      "reasonSubmitError": "تعذرت معالجة الطلب.",
+      "reviewSuccess": "تم استلام الطلب للمعالجة.",
+      "approveSuccess": "تمت الموافقة على الطلب.",
+      "rejectSuccess": "تم رفض الطلب.",
+      "complementSuccess": "تم طلب معلومات إضافية."
+    }
+  },
+  "beneficiaries": {
+    "heading": {
+      "title": "المستفيدون",
+      "description": "متابعة ملفات مستفيدي الجمعية."
+    },
+    "filters": {
+      "search": "البحث عن مستفيد",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "active": "نشط",
+      "suspended": "معلّق",
+      "closed": "مغلق"
+    },
+    "table": {
+      "title": "المستفيدون",
+      "description": "ملفات المستفيدين المسجلة.",
+      "reference": "المرجع",
+      "beneficiary": "المستفيد",
+      "location": "الموقع",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "actions": "الإجراءات",
+      "empty": "لا توجد ملفات تطابق عوامل التصفية."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "suspend": "تعليق",
+      "reactivate": "إعادة التفعيل",
+      "close": "إغلاق"
+    },
+    "detail": {
+      "title": "ملف المستفيد",
+      "description": "معلومات المستفيد والطلب الأصلي والتوزيعات.",
+      "phone": "الهاتف",
+      "fileCreatedAt": "تاريخ إنشاء الملف",
+      "requestOrigin": "مصدر الطلب",
+      "need": "الاحتياج",
+      "location": "الموقع",
+      "requestStatus": "حالة الطلب",
+      "requestDate": "تاريخ الطلب",
+      "responseDate": "تاريخ الرد",
+      "reason": "السبب",
+      "requestType": "نوع الطلب",
+      "denomination": "اسم الجمعية",
+      "registrationNumber": "رقم التسجيل",
+      "representative": "الممثل",
+      "representativeRole": "صفة الممثل",
+      "publicSupport": "الدعم العمومي",
+      "people": "عدد الأشخاص",
+      "household": "تكوين الأسرة",
+      "employment": "الحالة المهنية",
+      "income": "الدخل",
+      "distributionsReceived": "التوزيعات المستلمة",
+      "noDistributions": "لا توجد توزيعات مسجلة.",
+      "dateUndefined": "التاريخ غير محدد",
+      "distributionLines": "{count, plural, zero {# أسطر} one {# سطر} two {# سطران} few {# أسطر} many {# سطرًا} other {# سطر}}",
+      "distributionStatuses": {
+        "planned": "مجدول",
+        "stockExited": "تم إخراج المخزون",
+        "delivered": "تم التوزيع",
+        "canceled": "ملغى"
+      }
+    },
+    "confirm": {
+      "suspend": "هل تريد تعليق ملف المستفيد؟",
+      "reactivate": "هل تريد إعادة تفعيل ملف المستفيد؟",
+      "close": "هل تريد إغلاق هذا الملف نهائيًا؟"
+    },
+    "pagination": {
+      "range": "{from}–{to} من {total}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل ملفات المستفيدين.",
+      "detailLoadError": "تعذر تحميل ملف المستفيد.",
+      "suspendSuccess": "تم تعليق ملف المستفيد.",
+      "suspendError": "تعذر تعليق الملف.",
+      "reactivateSuccess": "تمت إعادة تفعيل ملف المستفيد.",
+      "reactivateError": "تعذرت إعادة تفعيل الملف.",
+      "closeSuccess": "تم إغلاق ملف المستفيد.",
+      "closeError": "تعذر إغلاق الملف."
+    }
+  },
+  "naturalDonations": {
+    "meta": {
+      "title": "التبرعات العينية",
+      "description": "إدارة التصريحات عن التبرعات العينية واستلامها."
+    },
+    "heading": {
+      "title": "التبرعات العينية",
+      "description": "راجع التصريحات ونظّم الاستلام وتابع إدخال العناصر إلى المخزون."
+    },
+    "table": {
+      "title": "تصريحات التبرعات العينية",
+      "description": "راجع التبرعات وتابع استلامها.",
+      "reference": "المرجع",
+      "recoveryMode": "طريقة الاستلام",
+      "address": "العنوان",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد تصريحات تبرع عيني."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "validate": "تحقق",
+      "reject": "رفض",
+      "stockIn": "إضافة إلى المخزون",
+      "plan": "جدولة"
+    },
+    "statuses": {
+      "declared": "مصرح به",
+      "collectionPlanned": "تمت جدولة الجمع",
+      "validated": "تم التحقق",
+      "refused": "مرفوض",
+      "inStock": "في المخزون"
+    },
+    "recoveryModes": {
+      "deposit": "إيداع",
+      "collect": "جمع",
+      "dropOff": "تسليم"
+    },
+    "states": {
+      "new": "جديد",
+      "veryGood": "جيد جداً",
+      "good": "جيد",
+      "fair": "مقبول",
+      "damaged": "متضرر",
+      "unusable": "غير قابل للاستعمال"
+    },
+    "detail": {
+      "title": "تفاصيل التبرع العيني",
+      "description": "العناصر المصرح بها والاستلام وجدولة الجمع.",
+      "status": "الحالة",
+      "recoveryMode": "الطريقة",
+      "address": "العنوان",
+      "planCollection": "جدولة الجمع",
+      "collectionAddress": "عنوان الجمع",
+      "items": "العناصر",
+      "item": "عنصر",
+      "declaredQuantity": "الكمية المصرح بها",
+      "receivedQuantity": "الكمية المستلمة",
+      "receivedState": "حالة العنصر عند الاستلام",
+      "selectState": "اختر الحالة",
+      "compliant": "مطابق",
+      "noncomplianceReason": "سبب عدم المطابقة",
+      "saveReception": "حفظ الاستلام"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "unexpected": "حدث خطأ غير متوقع.",
+      "detailLoadError": "تعذر تحميل تفاصيل التبرع.",
+      "operationFailed": "تعذر إتمام العملية.",
+      "rejectPrompt": "سبب الرفض (خمسة أحرف على الأقل):",
+      "confirmStockIn": "هل تريد تأكيد إضافة العناصر المطابقة إلى المخزون؟",
+      "validateSuccess": "تم التحقق من التبرع العيني.",
+      "rejectSuccess": "تم رفض التبرع العيني.",
+      "stockInSuccess": "تمت إضافة العناصر إلى المخزون.",
+      "collectionPlanned": "تمت جدولة الجمع.",
+      "receptionSaved": "تم تسجيل الاستلام."
+    },
+    "categoryNames": {
+      "food": "طعام",
+      "blankets": "أغطية",
+      "schoolSupplies": "لوازم مدرسية",
+      "oil": "زيت",
+      "toys": "ألعاب",
+      "medicine": "أدوية",
+      "furniture": "أثاث",
+      "hygieneProducts": "منتجات النظافة",
+      "rice": "أرز",
+      "clothing": "ملابس",
+      "clothingAndShoes": "ملابس وأحذية"
+    }
+  },
+  "users": {
+    "heading": {
+      "title": "المستخدمون",
+      "description": "ابحث عن الحسابات واطلع على معلوماتها وأدر أدوارها."
+    },
+    "filters": {
+      "search": "البحث بالاسم أو البريد الإلكتروني",
+      "status": "تصفية حسب الحالة",
+      "allAccounts": "جميع الحسابات",
+      "activeAccounts": "الحسابات النشطة",
+      "inactiveAccounts": "الحسابات غير النشطة"
+    },
+    "statuses": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "table": {
+      "title": "جميع المستخدمين",
+      "description": "البحث والحالة والتفعيل والأدوار",
+      "user": "المستخدم",
+      "phone": "الهاتف",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "actions": "الإجراءات",
+      "empty": "لا يوجد مستخدمون يطابقون عوامل التصفية."
+    },
+    "actions": {
+      "details": "التفاصيل",
+      "activate": "تفعيل",
+      "deactivate": "إلغاء التفعيل",
+      "assign": "إسناد",
+      "revoke": "إلغاء"
+    },
+    "roles": {
+      "title": "أدوار الحساب",
+      "assigned": "مُسند",
+      "unassigned": "غير مُسند",
+      "names": {
+        "administrator": "مسؤول",
+        "collectionManager": "مسؤول الجمع",
+        "stockManager": "مسؤول المخزون",
+        "treasurer": "أمين الصندوق",
+        "volunteer": "متطوع",
+        "beneficiary": "مستفيد"
+      }
+    },
+    "detail": {
+      "title": "تفاصيل المستخدم",
+      "description": "معلومات الحساب وحالته والأدوار المسندة.",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "roles": "الأدوار",
+      "activity": "النشاط المرتبط"
+    },
+    "activity": {
+      "campaigns": "الحملات: {count}",
+      "missions": "المهام: {count}",
+      "financialDonations": "التبرعات المالية: {count}",
+      "naturalDonations": "التبرعات العينية: {count}",
+      "collects": "عمليات الجمع: {count}",
+      "operations": "العمليات: {count}"
+    },
+    "pagination": {
+      "previous": "السابق",
+      "page": "الصفحة {page}",
+      "next": "التالي"
+    },
+    "confirm": {
+      "deactivate": "هل تريد إلغاء تفعيل هذا الحساب؟ سيتم إنهاء جلساته النشطة.",
+      "revokeRole": "هل تريد إلغاء دور {role}؟"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "detailLoadError": "تعذر تحميل المستخدم.",
+      "activateSuccess": "تم تفعيل الحساب.",
+      "deactivateSuccess": "تم إلغاء تفعيل الحساب.",
+      "accountUpdateError": "تعذر تحديث الحساب.",
+      "roleUpdateSuccess": "تم تحديث إسناد الدور.",
+      "roleUpdateError": "تعذر تحديث الدور."
+    }
+  },
+  "profile": {
+    "page": {
+      "title": "الملف الشخصي",
+      "description": "إدارة معلومات حساب المسؤول."
+    },
+    "actions": {
+      "edit": "تعديل",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "close": "إغلاق"
+    },
+    "roles": {
+      "names": {
+        "administrator": "مسؤول",
+        "collectionManager": "مسؤول الجمع",
+        "stockManager": "مسؤول المخزون",
+        "treasurer": "أمين الصندوق",
+        "volunteer": "متطوع",
+        "beneficiary": "مستفيد"
+      }
+    },
+    "personal": {
+      "title": "المعلومات الشخصية",
+      "editTitle": "تعديل المعلومات الشخصية",
+      "editDescription": "حدّث المعلومات المرتبطة بحسابك.",
+      "firstName": "الاسم الأول",
+      "lastName": "اسم العائلة",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "firstNamePlaceholder": "أدخل الاسم الأول",
+      "lastNamePlaceholder": "أدخل اسم العائلة",
+      "emailPlaceholder": "address@example.com",
+      "phonePlaceholder": "05 00 00 00 00",
+      "validation": {
+        "nameMinLength": "يجب ألا يقل هذا الحقل عن {min} أحرف.",
+        "emailRequired": "البريد الإلكتروني مطلوب.",
+        "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا.",
+        "phoneInvalid": "يجب أن يبدأ رقم الهاتف بـ 05 أو 06 أو 07."
+      }
+    },
+    "address": {
+      "title": "العنوان",
+      "editTitle": "تعديل العنوان",
+      "editDescription": "حدّث معلومات ملفك الشخصي.",
+      "country": "البلد",
+      "cityState": "المدينة / المنطقة",
+      "postalCode": "الرمز البريدي",
+      "taxId": "الرقم الضريبي",
+      "validation": {
+        "countryRequired": "البلد مطلوب.",
+        "cityStateRequired": "المدينة أو المنطقة مطلوبة.",
+        "postalCodeRequired": "الرمز البريدي مطلوب.",
+        "taxIdRequired": "الرقم الضريبي مطلوب."
+      }
+    },
+    "security": {
+      "title": "الأمان",
+      "password": "كلمة المرور",
+      "passwordDescription": "غيّر كلمة المرور المستخدمة للوصول إلى حسابك.",
+      "twoFactor": "المصادقة الثنائية (2FA)",
+      "twoFactorUnavailable": "هذه الميزة غير مفعّلة من الخادم.",
+      "toggleTwoFactor": "تفعيل المصادقة الثنائية أو إيقافها"
+    },
+    "password": {
+      "title": "تغيير كلمة المرور",
+      "description": "استخدم كلمة مرور قوية لحماية حسابك.",
+      "current": "كلمة المرور الحالية",
+      "new": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور",
+      "currentPlaceholder": "أدخل كلمة المرور الحالية",
+      "newPlaceholder": "أدخل كلمة المرور الجديدة",
+      "confirmPlaceholder": "أكّد كلمة المرور الجديدة",
+      "validation": {
+        "currentRequired": "كلمة المرور الحالية مطلوبة.",
+        "newMinLength": "يجب ألا تقل كلمة المرور الجديدة عن {min} أحرف.",
+        "confirmRequired": "يرجى تأكيد كلمة المرور الجديدة.",
+        "mismatch": "كلمتا المرور غير متطابقتين.",
+        "mustDiffer": "يجب أن تختلف كلمة المرور الجديدة عن الحالية."
+      }
+    },
+    "danger": {
+      "title": "منطقة حساسة",
+      "logoutAllTitle": "تسجيل الخروج من جميع الأجهزة",
+      "logoutAllDescription": "إنهاء جميع الجلسات النشطة.",
+      "logoutAllAction": "تسجيل الخروج",
+      "deleteAccountTitle": "حذف الحساب",
+      "deleteAccountDescription": "احذف حسابك وجميع بياناته نهائيًا.",
+      "deleteAccountAction": "حذف"
+    },
+    "feedback": {
+      "personalInfoUpdated": "تم تحديث المعلومات الشخصية.",
+      "profileUpdateError": "تعذر تحديث الملف الشخصي.",
+      "addressUpdated": "تم تحديث العنوان.",
+      "passwordUpdated": "تم تغيير كلمة المرور بنجاح.",
+      "passwordUpdateError": "تعذر تغيير كلمة المرور.",
+      "logoutAllUnavailable": "تسجيل الخروج من جميع الأجهزة غير متاح.",
+      "deleteAccountUnavailable": "حذف الحساب غير متاح."
+    }
+  },
+  "auth": {
+    "title": "تسجيل الدخول إلى لوحة الإدارة",
+    "description": "سجّل الدخول باستخدام حساب عضو مصرّح له.",
+    "backToPublicSite": "مارفل — العودة إلى الموقع العام",
+    "accessNotice": "يقتصر الوصول على الأعضاء ذوي دور إداري نشط. إذا لم يكن حسابك مصرّحًا له، فتواصل مع مسؤول الجمعية.",
+    "backToAssociation": "العودة إلى موقع الجمعية",
+    "form": {
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "name@example.com",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "أدخل كلمة المرور",
+      "rememberMe": "تذكرني",
+      "pending": "جارٍ تسجيل الدخول…",
+      "submit": "تسجيل الدخول"
+    },
+    "errors": {
+      "noBackofficeRole": "حسابك صالح، لكنه لا يملك دورًا مصرّحًا له بدخول لوحة الإدارة.",
+      "roleAndLogoutFailure": "لا يملك حسابك دورًا مصرّحًا له بدخول لوحة الإدارة، وتعذر إنهاء الجلسة. تواصل مع مسؤول قبل إعادة المحاولة.",
+      "invalidInput": "أدخل بريدًا إلكترونيًا صالحًا وكلمة المرور.",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحين.",
+      "connectionUnavailable": "تسجيل الدخول غير متاح مؤقتًا. يُرجى المحاولة مرة أخرى."
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "خطأ",
+      "metaTitle": "الصفحة غير موجودة | مارفل",
+      "description": "يبدو أننا لا نستطيع العثور على الصفحة التي تبحث عنها!",
+      "backHome": "العودة إلى الصفحة الرئيسية",
+      "imageAlt": "رسم توضيحي لخطأ 404"
+    },
+    "accessDenied": {
+      "title": "تم رفض الوصول",
+      "description": "لا تملك الأذونات المطلوبة.",
+      "message": "لا يملك حسابك الأدوار اللازمة لعرض هذه الصفحة.",
+      "backToDashboard": "العودة إلى لوحة التحكم"
+    }
+  },
+  "treasury": {
+    "heading": {
+      "title": "الخزينة",
+      "description": "راجع العمليات والميزانية والنفقات المرتبطة بالفعاليات."
+    },
+    "currency": "دج",
+    "budget": {
+      "donations": "التبرعات المستلمة",
+      "otherIncome": "إيرادات أخرى",
+      "expenses": "النفقات",
+      "balance": "الرصيد"
+    },
+    "actions": {
+      "exportCsv": "تصدير CSV",
+      "exportExcel": "تصدير Excel",
+      "exportPdf": "تصدير PDF",
+      "createExpense": "نفقة جديدة",
+      "details": "عرض",
+      "edit": "تعديل"
+    },
+    "table": {
+      "operationsTitle": "العمليات المالية",
+      "operationsDescription": "المبالغ والإجماليات المعروضة.",
+      "date": "التاريخ",
+      "category": "الفئة",
+      "amount": "المبلغ",
+      "event": "الفعالية",
+      "details": "التفاصيل",
+      "proof": "المستند الداعم",
+      "actions": "الإجراءات",
+      "noOperations": "لا توجد عمليات مالية لعرضها."
+    },
+    "expenses": {
+      "title": "النفقات حسب الفعالية",
+      "description": "تشمل الفعاليات المتاحة الفعاليات القادمة والمرتبطة بعمليات مسجلة.",
+      "tableTitle": "النفقات",
+      "forEvent": "الفعالية: {event}",
+      "empty": "لا توجد نفقات لعرضها."
+    },
+    "filters": {
+      "event": "الفعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "selectEvent": "اختر فعالية",
+      "category": "الفئة",
+      "startDate": "من",
+      "endDate": "إلى",
+      "show": "عرض",
+      "clear": "مسح"
+    },
+    "events": {
+      "linkedFund": "فعالية مرتبطة بعملية ({id}…)"
+    },
+    "dialog": {
+      "createTitle": "نفقة جديدة",
+      "editTitle": "تعديل النفقة",
+      "createDescription": "سجّل نفقة مرتبطة بفعالية.",
+      "editDescription": "حدّث المعلومات والمستند الداعم.",
+      "event": "الفعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "selectEvent": "اختر فعالية",
+      "linkedEventFallback": "فعالية مرتبطة ({id}…)",
+      "amount": "المبلغ ({currency})",
+      "category": "الفئة",
+      "transactionDate": "تاريخ العملية",
+      "textProof": "مستند داعم نصي",
+      "proofPlaceholder": "مرجع أو ملاحظة",
+      "proofImage": "صورة المستند الداعم",
+      "viewCurrentProof": "عرض المستند الداعم الحالي",
+      "selectEventRequired": "اختر فعالية.",
+      "singleProofRequired": "اختر مستندًا نصيًا أو صورة، وليس كليهما.",
+      "cancel": "إلغاء",
+      "save": "حفظ"
+    },
+    "detail": {
+      "title": "تفاصيل العملية المالية",
+      "description": "المعلومات المسجلة في الخزينة.",
+      "identifier": "المعرّف",
+      "amount": "المبلغ",
+      "category": "الفئة",
+      "date": "التاريخ",
+      "event": "الفعالية",
+      "eventUnavailable": "اسم الفعالية غير متاح",
+      "proof": "المستند الداعم",
+      "openProof": "فتح المستند الداعم"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "selectEventRequired": "اختر فعالية.",
+      "expensesLoadError": "تعذر تحميل نفقات هذه الفعالية.",
+      "eventNameLoadError": "تعذر تحميل اسم الفعالية.",
+      "detailLoadError": "تعذر تحميل العملية.",
+      "saveError": "تعذر حفظ النفقة.",
+      "expenseUpdateSuccess": "تم تحديث النفقة.",
+      "expenseCreateSuccess": "تم حفظ النفقة.",
+      "exportError": "تعذر تصدير التقرير.",
+      "eventsLoadError": "تعذر تحميل قائمة الفعاليات القادمة"
+    }
+  },
+  "receipts": {
+    "heading": {
+      "title": "الإيصالات",
+      "description": "اعرض إيصالات PDF للتبرعات المالية الناجحة مباشرة في المتصفح."
+    },
+    "currency": "دج",
+    "donor": {
+      "anonymous": "مجهول",
+      "identified": "معروف"
+    },
+    "statuses": {
+      "success": "ناجح",
+      "pending": "قيد الانتظار",
+      "failure": "فاشل"
+    },
+    "table": {
+      "title": "الإيصالات",
+      "description": "إيصالات التبرعات المالية الناجحة. ينشئ الخادم كل مستند عند التنزيل.",
+      "donationReference": "مرجع التبرع",
+      "donor": "المتبرع",
+      "amount": "المبلغ",
+      "paidAt": "تاريخ الدفع",
+      "status": "الحالة",
+      "receipt": "الإيصال",
+      "empty": "لا توجد إيصالات لعرضها."
+    },
+    "actions": {
+      "openPdf": "عرض PDF"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "openSuccess": "تم فتح إيصال PDF في علامة تبويب جديدة.",
+      "openError": "تعذر عرض الإيصال."
     }
   }
 }

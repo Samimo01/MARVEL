@@ -1,43 +1,54 @@
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
 import { useReceipts } from "@/features/receipts/hooks/use-receipts";
 import ReceiptTable from "@/features/receipts/components/receipt-table";
-import { useState } from "react";
+import { useToast } from "@/components/shared/toast-provider";
+import { useTranslations } from "@/i18n";
+
 export default function ReceiptsPage() {
+  const t = useTranslations("receipts");
   const { rows, loading, error, reload, openReceipt } = useReceipts();
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
 
   const handleOpen = async (id: string) => {
-    setMessage("");
-    setActionError("");
     try {
       await openReceipt(id);
-      setMessage("Reçu PDF ouvert dans un nouvel onglet.");
+      showToast({
+        type: "success",
+        message: t("feedback.openSuccess"),
+      });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d’afficher le reçu.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.openError"),
+      });
     }
   };
 
   return (
     <div>
       <PageHeading
-        title="Reçus"
-        description="Consultez les reçus PDF des dons financiers réussis directement dans votre navigateur."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
 
-      {message && <p role="status" className="mb-4 text-sm text-brand-600">{message}</p>}
-      {actionError && <p role="alert" className="mb-4 text-sm text-red-600">{actionError}</p>}
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button type="button" onClick={() => void reload()}>Réessayer</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
       )}
 
-      <ReceiptTable rows={rows} loading={loading} onOpen={(id) => void handleOpen(id)} />
+      <ReceiptTable
+        rows={rows}
+        loading={loading}
+        onOpen={(id) => void handleOpen(id)}
+      />
     </div>
   );
 }

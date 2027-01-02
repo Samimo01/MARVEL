@@ -12,10 +12,13 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { changePasswordSchema } from "./schema";
+import { useTranslations } from "@/i18n";
+import { createChangePasswordSchema } from "./schema";
 import type { ChangePasswordFormData, ChangePasswordModalProps } from "./types";
 
 export default function ChangePasswordModal({
@@ -23,13 +26,15 @@ export default function ChangePasswordModal({
   onOpenChange,
   onSubmitSuccess,
 }: ChangePasswordModalProps) {
+  const t = useTranslations("profile");
+  const schema = useMemo(() => createChangePasswordSchema(t), [t]);
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordFormData>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       currentPassword: "",
       newPassword: "",
@@ -37,11 +42,10 @@ export default function ChangePasswordModal({
     },
     mode: "onTouched",
   });
-  const [submitError, setSubmitError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
-      setSubmitError("");
       reset({
         currentPassword: "",
         newPassword: "",
@@ -51,16 +55,17 @@ export default function ChangePasswordModal({
   }, [isOpen, reset]);
 
   const onSubmit = async (data: ChangePasswordFormData) => {
-    setSubmitError("");
     try {
       await onSubmitSuccess(data);
       onOpenChange(false);
     } catch (caught) {
-      setSubmitError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de modifier le mot de passe.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : "Impossible de modifier le mot de passe.",
+      });
     }
   };
 
@@ -69,10 +74,10 @@ export default function ChangePasswordModal({
       <DialogContent className="max-w-[calc(100%-2rem)] rounded-3xl p-6 sm:max-w-146 sm:p-10">
         <DialogHeader className="gap-2 pe-14 text-start">
           <DialogTitle className="text-xl font-semibold text-gray-800 sm:text-2xl dark:text-white/90">
-            Modifier le mot de passe
+            {t("password.title")}
           </DialogTitle>
           <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-            Utilisez un mot de passe solide pour protéger votre compte.
+            {t("password.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -85,22 +90,22 @@ export default function ChangePasswordModal({
             data-invalid={Boolean(errors.currentPassword)}
             className="gap-1.5"
           >
-            <FieldLabel>Mot de passe actuel</FieldLabel>
+            <FieldLabel>{t("password.current")}</FieldLabel>
             <Input
               type="password"
               {...register("currentPassword")}
-              placeholder="Saisir le mot de passe actuel"
+              placeholder={t("password.currentPlaceholder")}
               aria-invalid={errors.currentPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.currentPassword]} />
           </Field>
 
           <Field data-invalid={Boolean(errors.newPassword)} className="gap-1.5">
-            <FieldLabel>Nouveau mot de passe</FieldLabel>
+            <FieldLabel>{t("password.new")}</FieldLabel>
             <Input
               type="password"
               {...register("newPassword")}
-              placeholder="Saisir le nouveau mot de passe"
+              placeholder={t("password.newPlaceholder")}
               aria-invalid={errors.newPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.newPassword]} />
@@ -110,31 +115,25 @@ export default function ChangePasswordModal({
             data-invalid={Boolean(errors.confirmPassword)}
             className="gap-1.5"
           >
-            <FieldLabel>Confirmer le mot de passe</FieldLabel>
+            <FieldLabel>{t("password.confirm")}</FieldLabel>
             <Input
               type="password"
               {...register("confirmPassword")}
-              placeholder="Confirmer le nouveau mot de passe"
+              placeholder={t("password.confirmPlaceholder")}
               aria-invalid={errors.confirmPassword ? "true" : undefined}
             />
             <FieldError errors={[errors.confirmPassword]} />
           </Field>
-          {submitError && (
-            <p role="alert" className="text-sm text-red-600">
-              {submitError}
-            </p>
-          )}
-
           <DialogFooter className="mx-0 mb-0 gap-3 p-0 pt-2 sm:justify-end">
             <DialogClose
               render={
                 <Button variant="outline" type="button">
-                  Fermer
+                  {t("actions.close")}
                 </Button>
               }
             />
             <Button type="submit" disabled={isSubmitting}>
-              Enregistrer
+              {isSubmitting ? t("actions.saving") : t("actions.save")}
             </Button>
           </DialogFooter>
         </form>

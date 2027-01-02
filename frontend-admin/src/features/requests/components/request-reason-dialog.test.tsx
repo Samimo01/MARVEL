@@ -1,7 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import RequestReasonDialog from "@/features/requests/components/request-reason-dialog";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 describe("RequestReasonDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("requires a non-empty reason", () => {
     render(
       <RequestReasonDialog
@@ -22,10 +28,11 @@ describe("RequestReasonDialog", () => {
 
   it("submits the trimmed reason for a rejection", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const onOpenChange = vi.fn();
     render(
       <RequestReasonDialog
         open
-        onOpenChange={vi.fn()}
+        onOpenChange={onOpenChange}
         decision="reject"
         pending={false}
         onSubmit={onSubmit}
@@ -36,7 +43,11 @@ describe("RequestReasonDialog", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
 
-    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Dossier incomplet"));
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith("Dossier incomplet");
+      expect(screen.getByRole("status")).toHaveTextContent("Demande refusée.");
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("shows submission errors and pending labels", async () => {
@@ -54,9 +65,7 @@ describe("RequestReasonDialog", () => {
       target: { value: "Document manquant" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "La demande n'a pas pu être traitée.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Erreur API");
 
     rerender(
       <RequestReasonDialog

@@ -1,38 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import NotificationsPage from "@/features/notifications/pages/notifications-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useNotifications: vi.fn(),
-  translations: {
-    title: "Notifications",
-    description: "Consultez les notifications.",
-    filter: "Afficher",
-    all: "Toutes",
-    unread: "Non lues",
-    read: "Lues",
-    unreadCount: "{count} non lue(s)",
-    markAllRead: "Tout marquer comme lu",
-    markRead: "Marquer comme lu",
-    delete: "Supprimer",
-    untitled: "Notification",
-    loading: "Chargement…",
-    empty: "Aucune notification à afficher.",
-    retry: "Réessayer",
-    total: "{count} notification(s)",
-    previous: "Précédent",
-    next: "Suivant",
-  },
 }));
 
 vi.mock("@/features/notifications/hooks/use-notifications", () => ({
   useNotifications: mocks.useNotifications,
 }));
-vi.mock("@/i18n", () => ({
-  useTranslations: () => (key: keyof typeof mocks.translations, values?: { count?: number }) =>
-    mocks.translations[key].replace("{count}", String(values?.count ?? "")),
-}));
-
 const notification = {
   id_notif: "notif-1",
   title: "Nouvelle mission",
@@ -54,8 +32,12 @@ describe("NotificationsPage", () => {
     remove: vi.fn(),
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
+    actions.markRead.mockResolvedValue(undefined);
+    actions.markAllRead.mockResolvedValue(undefined);
+    actions.remove.mockResolvedValue(undefined);
     mocks.useNotifications.mockReturnValue({
       notifications: [notification],
       total: 25,
@@ -77,6 +59,19 @@ describe("NotificationsPage", () => {
     );
   }
 
+  it.each([
+    ["fr", "Notifications", "Afficher", "Tout marquer comme lu"],
+    ["en", "Notifications", "Show", "Mark all as read"],
+    ["ar", "الإشعارات", "عرض", "تحديد الكل كمقروء"],
+  ])("translates the notifications page in %s", async (locale, title, filter, action) => {
+    await i18n.changeLanguage(locale);
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: filter })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: action })).toBeInTheDocument();
+  });
+
   it("shows unread count and actions for unread notifications", () => {
     renderPage();
 
@@ -88,6 +83,17 @@ describe("NotificationsPage", () => {
 
     expect(actions.markRead).toHaveBeenCalledWith("notif-1");
     expect(actions.remove).toHaveBeenCalledWith("notif-1");
+  });
+
+  it("shows a success toast after marking all notifications as read", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tout marquer comme lu" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Toutes les notifications sont lues.",
+    );
+    expect(actions.markAllRead).toHaveBeenCalledTimes(1);
   });
 
   it("filters read and unread notifications", () => {

@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Fund } from "@/features/treasury/types";
+import { useLocale, useTranslations } from "@/i18n";
 
 export default function FundDetailDialog({
   open,
@@ -24,44 +25,48 @@ export default function FundDetailDialog({
   loading: boolean;
   error: string;
 }) {
+  const t = useTranslations("treasury");
+  const locale = useLocale();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Détail de l’opération financière</DialogTitle>
-          <DialogDescription>Informations enregistrées dans la trésorerie.</DialogDescription>
+          <DialogTitle>{t("detail.title")}</DialogTitle>
+          <DialogDescription>{t("detail.description")}</DialogDescription>
         </DialogHeader>
-        {loading && <p role="status">Chargement…</p>}
+        {loading && <p role="status">{t("feedback.loading")}</p>}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {fund && !loading && (
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-gray-500">Identifiant</dt>
+              <dt className="text-gray-500">{t("detail.identifier")}</dt>
               <dd className="font-mono">{fund.id_fund}</dd>
             </div>
             <div>
-              <dt className="text-gray-500">Montant</dt>
-              <dd>{Number(fund.amount).toLocaleString("fr-FR")} DA</dd>
+              <dt className="text-gray-500">{t("detail.amount")}</dt>
+              <dd>
+                {Number(fund.amount).toLocaleString(locale)} {t("currency")}
+              </dd>
             </div>
             <div>
-              <dt className="text-gray-500">Catégorie</dt>
+              <dt className="text-gray-500">{t("detail.category")}</dt>
               <dd>{fund.category ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-gray-500">Date</dt>
-              <dd>{new Date(fund.transaction_at).toLocaleString("fr-FR")}</dd>
+              <dt className="text-gray-500">{t("detail.date")}</dt>
+              <dd>{new Date(fund.transaction_at).toLocaleString(locale)}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-gray-500">Événement</dt>
+              <dt className="text-gray-500">{t("detail.event")}</dt>
               <dd>{eventName ?? fund.id_event ?? "—"}</dd>
               {eventNameError && (
                 <p role="alert" className="mt-1 text-xs text-red-600">
-                  Nom de l’événement indisponible : {eventNameError}
+                  {t("detail.eventUnavailable")}: {eventNameError}
                 </p>
               )}
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-gray-500">Justificatif</dt>
+              <dt className="text-gray-500">{t("detail.proof")}</dt>
               <dd>
                 {fund.justificative?.startsWith("http") ? (
                   <a
@@ -70,7 +75,7 @@ export default function FundDetailDialog({
                     rel="noreferrer"
                     className="text-brand-600 underline"
                   >
-                    Ouvrir le justificatif
+                    {t("detail.openProof")}
                   </a>
                 ) : (
                   fund.justificative ?? "—"

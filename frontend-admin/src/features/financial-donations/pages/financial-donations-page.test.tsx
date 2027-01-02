@@ -1,11 +1,16 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { HelmetProvider } from "react-helmet-async";
+import { ApiError } from "@/app/api-client";
 import FinancialDonationsPage from "@/features/financial-donations/pages/financial-donations-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useFinancialDonations: vi.fn(),
   setFilters: vi.fn(),
   reload: vi.fn(),
+  reloadCampaigns: vi.fn(),
   openReceipt: vi.fn(),
   getDetail: vi.fn(),
   getPaymentStatus: vi.fn(),
@@ -28,16 +33,27 @@ const donation = {
 describe("FinancialDonationsPage", () => {
   function renderPage() {
     return render(
-      <MemoryRouter>
-        <FinancialDonationsPage />
-      </MemoryRouter>,
+      <HelmetProvider>
+        <MemoryRouter>
+          <FinancialDonationsPage />
+        </MemoryRouter>
+      </HelmetProvider>,
     );
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useFinancialDonations.mockReturnValue({
       rows: [donation],
+      campaigns: [{
+        id_campaign: "campaign-1",
+        title: "Campagne Hiver",
+        status: "Published",
+      }],
+      campaignsLoading: false,
+      campaignsError: "",
+      reloadCampaigns: mocks.reloadCampaigns,
       loading: false,
       error: "",
       openReceipt: mocks.openReceipt,
@@ -58,15 +74,31 @@ describe("FinancialDonationsPage", () => {
     });
   });
 
+  it.each([
+    ["fr", "Dons financiers", "Filtrer"],
+    ["en", "Financial donations", "Filter"],
+    ["ar", "التبرعات المالية", "تصفية"],
+  ])("translates the page and filters in %s", async (locale, title, filterLabel) => {
+    await i18n.changeLanguage(locale);
+
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: filterLabel })).toBeInTheDocument();
+  });
+
   it("applies and resets donation filters", () => {
     renderPage();
 
     fireEvent.change(screen.getByLabelText("Statut"), {
       target: { value: "Pending" },
     });
-    fireEvent.change(screen.getByLabelText("Identifiant campagne"), {
-      target: { value: " campaign-1 " },
+    fireEvent.change(screen.getByLabelText("Campagne"), {
+      target: { value: "campaign-1" },
     });
+    expect(
+      screen.getByRole("option", { name: "Campagne Hiver" }),
+    ).toHaveValue("campaign-1");
     fireEvent.change(screen.getByLabelText("Depuis"), {
       target: { value: "2026-01-01T10:00" },
     });
@@ -93,12 +125,32 @@ describe("FinancialDonationsPage", () => {
     expect(mocks.getDetail).toHaveBeenCalledWith("donation-1");
     expect(mocks.getPaymentStatus).toHaveBeenCalledWith("donation-1");
 
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     fireEvent.click(screen.getByRole("button", { name: "Afficher le reçu" }));
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Reçu PDF ouvert dans un nouvel onglet.",
     );
     expect(mocks.openReceipt).toHaveBeenCalledWith("donation-1");
+  });
+
+  it.each([
+    ["fr", "Vous n’êtes pas autorisé à consulter les détails de ce don."],
+    ["en", "You are not authorized to view this donation's details."],
+    ["ar", "غير مصرح لك بالاطلاع على تفاصيل هذا التبرع."],
+  ])("localizes the donation detail access error in %s", async (locale, message) => {
+    await i18n.changeLanguage(locale);
+    mocks.getDetail.mockRejectedValueOnce(
+      new ApiError(403, "Vous n'êtes pas autorisé à accéder à ce don."),
+    );
+
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: locale === "fr" ? "Détail" : locale === "en" ? "Details" : "التفاصيل",
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 
   it("reports receipt and list errors with retry actions", async () => {

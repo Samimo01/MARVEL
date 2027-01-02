@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import NaturalDonationTable from "@/features/natural-donations/components/natural-donation-table";
+import i18n from "@/i18n/config";
 
 const donation = {
   id_don_n: "donation-1234",
@@ -14,6 +15,10 @@ const donation = {
 };
 
 describe("NaturalDonationTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders donation details and invokes available actions", () => {
     const callbacks = {
       onValidate: vi.fn(),
@@ -32,10 +37,12 @@ describe("NaturalDonationTable", () => {
 
     expect(screen.getByText(/donation/)).toBeInTheDocument();
     expect(screen.getByText("12 rue du Test")).toBeInTheDocument();
+    expect(screen.getByText("Déclaré")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Valider" }));
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
     fireEvent.click(screen.getByRole("button", { name: "Entrée en stock" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planifier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Autres actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Planifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));
 
     expect(callbacks.onValidate).toHaveBeenCalledWith("donation-1234");

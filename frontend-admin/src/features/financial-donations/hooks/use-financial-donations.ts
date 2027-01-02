@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useAsyncResource } from "@/hooks/use-async-resource";
+import { listCampaigns } from "@/features/campaigns/api";
 import {
   openFinancialDonationReceipt,
   getFinancialDonation,
@@ -18,6 +19,7 @@ export function useFinancialDonations() {
     [filters],
   );
   const resource = useAsyncResource(loadDonations);
+  const campaignsResource = useAsyncResource(listCampaigns);
   const rows = (resource.data ?? []).map((donation) => ({
     ...donation,
     canDownloadReceipt: donation.status === "Success",
@@ -26,6 +28,10 @@ export function useFinancialDonations() {
   return {
     ...resource,
     rows,
+    campaigns: campaignsResource.data ?? [],
+    campaignsLoading: campaignsResource.loading,
+    campaignsError: campaignsResource.error,
+    reloadCampaigns: campaignsResource.reload,
     filters,
     setFilters,
     getDetail: getFinancialDonation,

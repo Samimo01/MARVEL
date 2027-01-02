@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { translateRoleName, useTranslations } from "@/i18n";
 export default function UserRolePanel({
   roles,
   activeRoles,
@@ -11,10 +12,11 @@ export default function UserRolePanel({
   loading: boolean;
   onUpdate: (role: string, type: "assigned" | "revoked") => void;
 }) {
+  const t = useTranslations("users");
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Rôles du compte</CardTitle>
+        <CardTitle>{t("roles.title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {roles.map((role) => {
@@ -26,10 +28,10 @@ export default function UserRolePanel({
             >
               <div>
                 <p className="text-sm font-medium text-gray-800 dark:text-white">
-                  {role}
+                  {translateRoleName(role, t)}
                 </p>
                 <p className="text-xs text-gray-400">
-                  {active ? "Actif" : "Non attribué"}
+                  {active ? t("roles.assigned") : t("roles.unassigned")}
                 </p>
               </div>
               <Button
@@ -38,7 +40,7 @@ export default function UserRolePanel({
                 disabled={loading}
                 onClick={() => onUpdate(role, active ? "revoked" : "assigned")}
               >
-                {active ? "Révoquer" : "Attribuer"}
+                {active ? t("actions.revoke") : t("actions.assign")}
               </Button>
             </div>
           );

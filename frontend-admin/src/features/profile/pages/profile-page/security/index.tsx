@@ -2,38 +2,39 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+// import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/components/shared/toast-provider";
 import { PencilIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { ApiError } from "@/app/api-client";
 import { changeCurrentPassword } from "@/features/profile/api";
 import ChangePasswordModal from "./change-password-modal";
-import { defaultSecuritySettings } from "./data";
+// import { defaultSecuritySettings } from "./data";
 import SecurityItem from "./security-item";
 import type { ChangePasswordFormData, SecurityProps } from "./types";
+import { useTranslations } from "@/i18n";
 
 export default function SecuritySection({
-  initialSettings = defaultSecuritySettings,
+  // initialSettings = defaultSecuritySettings,
   className,
   onPasswordChange,
-  onTwoFactorChange,
+  // onTwoFactorChange,
 }: SecurityProps) {
+  const t = useTranslations("profile");
+  const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(
-    initialSettings.twoFactorEnabled,
-  );
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
 
-  const handleTwoFactorChange = (checked: boolean) => {
-    setTwoFactorEnabled(checked);
-    onTwoFactorChange?.(checked);
-  };
+  // const [twoFactorEnabled, setTwoFactorEnabled] = useState(
+  //   initialSettings.twoFactorEnabled,
+  // );
+
+  // const handleTwoFactorChange = (checked: boolean) => {
+  //   setTwoFactorEnabled(checked);
+  //   onTwoFactorChange?.(checked);
+  // };
 
   const handlePasswordSubmit = async (data: ChangePasswordFormData) => {
-    setPasswordError("");
-    setPasswordSuccess("");
     try {
       await changeCurrentPassword({
         current_password: data.currentPassword,
@@ -41,7 +42,10 @@ export default function SecuritySection({
         confirm_new_password: data.confirmPassword,
       });
       onPasswordChange?.(data);
-      setPasswordSuccess("Mot de passe modifié avec succès.");
+      showToast({
+        type: "success",
+        message: t("feedback.passwordUpdated"),
+      });
     } catch (caught) {
       if (caught instanceof ApiError) {
         const detail =
@@ -50,7 +54,7 @@ export default function SecuritySection({
             : caught.message;
         throw new Error(String(detail), { cause: caught });
       }
-      throw new Error("Impossible de modifier le mot de passe.", { cause: caught });
+      throw new Error(t("feedback.passwordUpdateError"), { cause: caught });
     }
   };
 
@@ -63,13 +67,13 @@ export default function SecuritySection({
         )}
       >
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Sécurité
+          {t("security.title")}
         </h4>
 
         <div className="mt-1">
           <SecurityItem
-            title="Mot de passe"
-            description="Modifier le mot de passe utilisé pour accéder au compte."
+            title={t("security.password")}
+            description={t("security.passwordDescription")}
             hasDivider
             action={
               <Button
@@ -79,33 +83,25 @@ export default function SecuritySection({
                 className="gap-2"
               >
                 <PencilIcon className="size-5" />
-                <span>Modifier</span>
+                <span>{t("actions.edit")}</span>
               </Button>
             }
           />
 
-          <SecurityItem
-            title="Authentification à deux facteurs (2FA)"
-            description="Fonctionnalité non activée par le backend."
+          {/* <SecurityItem
+            title={t("security.twoFactor")}
+            description={t("security.twoFactorUnavailable")}
             action={
               <Switch
                 size="sm"
                 checked={twoFactorEnabled}
                 onCheckedChange={handleTwoFactorChange}
-                aria-label="Toggle two-factor authentication"
+                aria-label={t("security.toggleTwoFactor")}
                 disabled
               />
             }
-          />
+          /> */}
         </div>
-        {(passwordError || passwordSuccess) && (
-          <p
-            role={passwordError ? "alert" : "status"}
-            className={`mt-4 text-sm ${passwordError ? "text-red-600" : "text-green-600"}`}
-          >
-            {passwordError || passwordSuccess}
-          </p>
-        )}
       </Card>
 
       <ChangePasswordModal

@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from "react";
+import { DataLoadError } from "@/components/shared/data-load-error";
 import { PageHeading } from "@/components/shared/feature-page";
+import { PageMeta } from "@/components/shared/page-meta";
+import { useToast } from "@/components/shared/toast-provider";
 import { useFinancialDonations } from "@/features/financial-donations/hooks/use-financial-donations";
 import DonationTable from "@/features/financial-donations/components/donation-table";
 import DonationDetailDialog from "@/features/financial-donations/components/donation-detail-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ApiError } from "@/app/api-client";
 import type { FinancialDonation } from "@/features/financial-donations/types";
+import { useTranslations } from "@/i18n";
 
 export default function FinancialDonationsPage() {
+  const t = useTranslations("financialDonations");
   const {
     rows,
+    campaigns,
+    campaignsLoading,
+    campaignsError,
+    reloadCampaigns,
     loading,
     error,
     openReceipt,
@@ -20,8 +30,7 @@ export default function FinancialDonationsPage() {
   } =
     useFinancialDonations();
 
-  const [message, setMessage] = useState("");
-  const [actionError, setActionError] = useState("");
+  const { showToast } = useToast();
   const [campaignId, setCampaignId] = useState("");
   const [status, setStatus] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -37,18 +46,20 @@ export default function FinancialDonationsPage() {
   } | null>(null);
 
   const handleReceipt = async (id: string) => {
-    setActionError("");
-    setMessage("");
-
     try {
       await openReceipt(id);
-      setMessage("Reçu PDF ouvert dans un nouvel onglet.");
+      showToast({
+        type: "success",
+        message: t("feedback.receiptOpened"),
+      });
     } catch (caught) {
-      setActionError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible d’afficher le reçu.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.receiptError"),
+      });
     }
   };
 
@@ -67,11 +78,17 @@ export default function FinancialDonationsPage() {
       setDonation(donationDetail);
       setPaymentStatus(payment);
     } catch (caught) {
-      setDetailError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de charger le détail du don.",
-      );
+      if (caught instanceof ApiError && caught.status === 403) {
+        setDetailError(t("feedback.detailForbidden"));
+      } else if (caught instanceof ApiError && caught.status === 404) {
+        setDetailError(t("feedback.detailNotFound"));
+      } else {
+        setDetailError(
+          caught instanceof Error
+            ? caught.message
+            : t("feedback.detailLoadError"),
+        );
+      }
     } finally {
       setDetailLoading(false);
     }
@@ -91,9 +108,13 @@ export default function FinancialDonationsPage() {
 
   return (
     <div>
+      <PageMeta
+        title={t("meta.title")}
+        description={t("meta.description")}
+      />
       <PageHeading
-        title="Dons financiers"
-        description="Consultez les dons financiers et leur statut de paiement. La création et le paiement sont effectués depuis le site public."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
 
       <form
@@ -101,27 +122,40 @@ export default function FinancialDonationsPage() {
         className="mb-5 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-gray-800 dark:bg-white/3"
       >
         <label className="text-sm">
-          Statut
+          {t("filters.status")}
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             className="mt-1.5 h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900"
           >
-            <option value="">Tous</option>
-            <option value="Pending">En attente</option>
-            <option value="Success">Réussi</option>
+            <option value="">{t("filters.allStatuses")}</option>
+            <option value="Pending">{t("statuses.pending")}</option>
+            <option value="Success">{t("statuses.success")}</option>
+            <option value="Failure">{t("statuses.failure")}</option>
           </select>
         </label>
         <label className="text-sm">
-          Identifiant campagne
-          <Input
-            className="mt-1.5"
+          {t("filters.campaign")}
+          <select
             value={campaignId}
             onChange={(event) => setCampaignId(event.target.value)}
-          />
+            disabled={campaignsLoading}
+            className="mt-1.5 h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900"
+          >
+            <option value="">
+              {campaignsLoading
+                ? t("filters.loadingCampaigns")
+                : t("filters.allCampaigns")}
+            </option>
+            {campaigns.map((campaign) => (
+              <option key={campaign.id_campaign} value={campaign.id_campaign}>
+                {campaign.title}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="text-sm">
-          Depuis
+          {t("filters.startDate")}
           <Input
             className="mt-1.5"
             type="datetime-local"
@@ -130,7 +164,7 @@ export default function FinancialDonationsPage() {
           />
         </label>
         <label className="text-sm">
-          Jusqu'au
+          {t("filters.endDate")}
           <Input
             className="mt-1.5"
             type="datetime-local"
@@ -139,7 +173,7 @@ export default function FinancialDonationsPage() {
           />
         </label>
         <div className="flex items-end gap-2">
-          <Button type="submit">Filtrer</Button>
+          <Button type="submit">{t("filters.apply")}</Button>
           <Button
             type="button"
             variant="outline"
@@ -151,29 +185,31 @@ export default function FinancialDonationsPage() {
               setFilters({ limit: 50, offset: 0 });
             }}
           >
-            Réinitialiser
+            {t("filters.reset")}
           </Button>
         </div>
       </form>
 
-      {message && (
-        <p role="status" className="mb-4 text-sm text-brand-600">
-          {message}
-        </p>
-      )}
-      {actionError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {actionError}
-        </p>
-      )}
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button onClick={reload}>Réessayer</button>
-        </p>
+        <DataLoadError
+          message={error}
+          retryLabel={t("feedback.retry")}
+          onRetry={reload}
+          isRetrying={loading}
+        />
+      )}
+      {campaignsError && (
+        <DataLoadError
+          message={`${t("feedback.campaignsLoadError")}: ${campaignsError}`}
+          retryLabel={t("feedback.retry")}
+          onRetry={reloadCampaigns}
+          isRetrying={campaignsLoading}
+        />
       )}
 
       <DonationTable
         rows={rows}
+        campaigns={campaigns}
         loading={loading}
         onReceipt={(id) => void handleReceipt(id)}
         onDetail={(id) => void openDetail(id)}

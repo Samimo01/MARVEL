@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import UserTable from "@/features/users/components/user-table";
+import i18n from "@/i18n/config";
 
 const user = {
   id_user: "user-1",
@@ -15,6 +16,10 @@ const user = {
 };
 
 describe("UserTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders a user and invokes detail and deactivation actions", () => {
     const onDetail = vi.fn();
     const onToggleActivation = vi.fn();

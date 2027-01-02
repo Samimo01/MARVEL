@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getTranslations } from "@/i18n";
 
 export function useAsyncResource<T>(loader: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -12,7 +13,9 @@ export function useAsyncResource<T>(loader: () => Promise<T>) {
       setData(await loader());
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Une erreur est survenue.",
+        caught instanceof Error
+          ? caught.message
+          : getTranslations("common")("unexpectedError"),
       );
     } finally {
       setLoading(false);

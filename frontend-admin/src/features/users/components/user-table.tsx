@@ -1,7 +1,9 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DataPanel, type Column } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { User } from "@/features/users/types";
+import { CheckCircleIcon, EyeIcon, LockIcon } from "@/icons";
+import { useLocale, useTranslations } from "@/i18n";
 
 type UserRow = User & {
   canToggleActivation: boolean;
@@ -18,10 +20,12 @@ export default function UserTable({
   onDetail: (id: string) => void;
   onToggleActivation: (id: string, active: boolean) => void;
 }) {
+  const t = useTranslations("users");
+  const locale = useLocale();
   const columns: Column<UserRow>[] = [
     {
       key: "name",
-      label: "Utilisateur",
+      label: t("table.user"),
       render: (row) => (
         <div>
           <p className="font-medium text-gray-800 dark:text-white">
@@ -33,55 +37,65 @@ export default function UserTable({
     },
     {
       key: "tel",
-      label: "Téléphone",
+      label: t("table.phone"),
       render: (row) => row.tel || "—",
     },
     {
       key: "active",
-      label: "Statut",
+      label: t("table.status"),
       render: (row) => (
         <Badge color={row.active ? "success" : "error"}>
-          {row.active ? "Actif" : "Inactif"}
+          {row.active ? t("statuses.active") : t("statuses.inactive")}
         </Badge>
       ),
     },
     {
       key: "created_at",
-      label: "Création",
+      label: t("table.createdAt"),
       render: (row) =>
-        new Date(row.created_at).toLocaleDateString("fr-FR"),
+        new Date(row.created_at).toLocaleDateString(locale),
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => (
-        <div className="flex gap-2">
-          <Button size="xs" variant="outline" onClick={() => onDetail(row.id_user)}>
-            Détail
-          </Button>
-          {row.canToggleActivation && (
-            <Button
-              size="xs"
-              variant={row.active ? "destructive" : "default"}
-              disabled={loading}
-              onClick={() => onToggleActivation(row.id_user, !row.active)}
-            >
-              {row.active ? "Désactiver" : "Activer"}
-            </Button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: t("actions.details"),
+              icon: <EyeIcon />,
+              onClick: () => onDetail(row.id_user),
+            },
+            ...(row.canToggleActivation
+              ? [
+                  {
+                    label: row.active
+                      ? t("actions.deactivate")
+                      : t("actions.activate"),
+                    icon: row.active ? <LockIcon /> : <CheckCircleIcon />,
+                    variant: row.active
+                      ? ("warning" as const)
+                      : ("positive" as const),
+                    disabled: loading,
+                    onClick: () => onToggleActivation(row.id_user, !row.active),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];
 
   return (
     <DataPanel
-      title="Tous les utilisateurs"
-      description="Recherche, statut, activation et rôles"
+      title={t("table.title")}
+      description={t("table.description")}
       rows={rows}
       columns={columns}
       loading={loading}
-      empty="Aucun utilisateur ne correspond aux filtres."
+      loadingLabel={t("feedback.loading")}
+      empty={t("table.empty")}
     />
   );
 }

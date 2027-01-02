@@ -72,17 +72,18 @@ describe("useNotifications", () => {
     expect(result.current.actionLoading).toBe(false);
   });
 
-  it("exposes action failures", async () => {
+  it("rejects action failures so the page can show them as toasts", async () => {
     mocks.deleteMyNotification.mockRejectedValue(
       new Error("Suppression impossible."),
     );
     const { result } = renderHook(() => useNotifications());
 
     await act(async () => {
-      await result.current.remove("notif-1");
+      await expect(result.current.remove("notif-1")).rejects.toThrow(
+        "Suppression impossible.",
+      );
     });
 
-    expect(result.current.error).toBe("Suppression impossible.");
     expect(result.current.actionLoading).toBe(false);
   });
 

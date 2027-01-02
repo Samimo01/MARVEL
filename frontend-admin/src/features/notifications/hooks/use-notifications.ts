@@ -69,12 +69,6 @@ export function useNotifications({
     try {
       await action();
       await Promise.all([reloadList(), reloadUnreadCount()]);
-    } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Impossible de mettre à jour les notifications.",
-      );
     } finally {
       setActionLoading(false);
     }

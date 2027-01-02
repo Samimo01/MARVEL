@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import BeneficiaryDetailDialog from "@/features/beneficiaries/components/beneficiary-detail-dialog";
+import i18n from "@/i18n/config";
 
 describe("BeneficiaryDetailDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders loading and errors", () => {
     const { rerender } = render(
       <BeneficiaryDetailDialog
@@ -64,15 +69,23 @@ describe("BeneficiaryDetailDialog", () => {
             employment_status: null,
             income: null,
           },
-          distributions_received: [{
-            id_distribution: "dist-1",
-            id_ben_file: "ben-1",
-            status: "Delivered",
-            distribution_date: "2026-02-01",
-            created_by: null,
-            created_at: "2026-01-15",
-            lines: [{ id_distribution_line: "line-1", id_stock: "stock-1", quantity: "12" }],
-          }],
+          distributions_received: [
+            {
+              id_distribution: "dist-1",
+              id_ben_file: "ben-1",
+              status: "Delivered",
+              distribution_date: "2026-02-01",
+              created_by: null,
+              created_at: "2026-01-15",
+              lines: [
+                {
+                  id_distribution_line: "line-1",
+                  id_stock: "stock-1",
+                  quantity: "12",
+                },
+              ],
+            },
+          ],
         }}
         loading={false}
         error=""
@@ -81,6 +94,8 @@ describe("BeneficiaryDetailDialog", () => {
 
     expect(screen.getByText("Ada Admin")).toBeInTheDocument();
     expect(screen.getByText("Nourriture")).toBeInTheDocument();
-    expect(screen.getByText("Delivered")).toBeInTheDocument();
+    expect(screen.getByText("Distribuée")).toBeInTheDocument();
+    expect(screen.getByText("Acceptée")).toBeInTheDocument();
+    expect(screen.getByText("Collectif")).toBeInTheDocument();
   });
 });

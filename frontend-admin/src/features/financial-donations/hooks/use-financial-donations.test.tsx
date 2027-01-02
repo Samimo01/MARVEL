@@ -7,8 +7,12 @@ const apiMocks = vi.hoisted(() => ({
   getFinancialDonationPaymentStatus: vi.fn(),
   openFinancialDonationReceipt: vi.fn(),
 }));
+const campaignApiMocks = vi.hoisted(() => ({
+  listCampaigns: vi.fn(),
+}));
 
 vi.mock("@/features/financial-donations/api", () => apiMocks);
+vi.mock("@/features/campaigns/api", () => campaignApiMocks);
 
 const donations = [
   {
@@ -33,12 +37,16 @@ describe("useFinancialDonations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     apiMocks.listFinancialDonations.mockResolvedValue(donations);
+    campaignApiMocks.listCampaigns.mockResolvedValue([
+      { id_campaign: "campaign-1", title: "Campagne Hiver", status: "Published" },
+    ]);
   });
 
   it("loads donations and enables receipts only for successful payments", async () => {
     const { result } = renderHook(() => useFinancialDonations());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.campaignsLoading).toBe(false));
 
     expect(apiMocks.listFinancialDonations).toHaveBeenCalledWith({
       limit: 50,
@@ -47,6 +55,9 @@ describe("useFinancialDonations", () => {
     expect(result.current.rows).toEqual([
       { ...donations[0], canDownloadReceipt: true },
       { ...donations[1], canDownloadReceipt: false },
+    ]);
+    expect(result.current.campaigns).toEqual([
+      { id_campaign: "campaign-1", title: "Campagne Hiver", status: "Published" },
     ]);
   });
 
@@ -86,5 +97,20 @@ describe("useFinancialDonations", () => {
 
     expect(result.current.error).toBe("");
     expect(result.current.rows).toHaveLength(2);
+  });
+
+  it("keeps donations available when campaigns fail to load", async () => {
+    campaignApiMocks.listCampaigns.mockRejectedValueOnce(
+      new Error("Campagnes indisponibles."),
+    );
+    const { result } = renderHook(() => useFinancialDonations());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() =>
+      expect(result.current.campaignsError).toBe("Campagnes indisponibles."),
+    );
+
+    expect(result.current.rows).toHaveLength(2);
+    expect(result.current.campaigns).toEqual([]);
   });
 });

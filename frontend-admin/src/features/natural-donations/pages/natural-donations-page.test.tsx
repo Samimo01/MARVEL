@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import NaturalDonationsPage from "@/features/natural-donations/pages/natural-donations-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useNaturalDonations: vi.fn(),
@@ -48,8 +50,9 @@ describe("NaturalDonationsPage", () => {
     );
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useNaturalDonations.mockReturnValue({
       rows: [donation],
       loading: false,
@@ -78,7 +81,7 @@ describe("NaturalDonationsPage", () => {
       expect(mocks.validate).toHaveBeenCalledWith("donation-1"),
     );
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Opération enregistrée.",
+      "Don en nature validé.",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Refuser" }));
@@ -88,10 +91,24 @@ describe("NaturalDonationsPage", () => {
         "Refus justifié",
       ),
     );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("status")
+          .some((toast) => toast.textContent === "Don en nature refusé."),
+      ).toBe(true),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Entrée en stock" }));
     await waitFor(() =>
       expect(mocks.stockIn).toHaveBeenCalledWith("donation-1"),
+    );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("status")
+          .some((toast) => toast.textContent === "Articles ajoutés au stock."),
+      ).toBe(true),
     );
     expect(window.confirm).toHaveBeenCalledWith(
       "Confirmer l'entrée en stock des articles conformes ?",
@@ -127,5 +144,17 @@ describe("NaturalDonationsPage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Service indisponible.");
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(mocks.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["en", "In-kind donations"],
+    ["fr", "Dons en nature"],
+    ["ar", "التبرعات العينية"],
+  ])("translates the page heading in %s", async (locale, expected) => {
+    await i18n.changeLanguage(locale);
+
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: expected })).toBeInTheDocument();
   });
 });

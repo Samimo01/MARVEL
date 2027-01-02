@@ -14,15 +14,15 @@ import type {
   RequestStatus,
   RequestType,
 } from "@/features/requests/types";
+import { useTranslations } from "@/i18n";
 
 export function requestId(item: ProcessingRequestListItem | RequestDetail) {
   const request = item.request;
-  return "id_help_req" in request
-    ? request.id_help_req
-    : request.id_volunt_req;
+  return "id_help_req" in request ? request.id_help_req : request.id_volunt_req;
 }
 
 export function useRequests() {
+  const t = useTranslations("requests");
   const [data, setData] = useState<ProcessingRequestListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,12 +52,12 @@ export function useRequests() {
       );
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Impossible de charger les demandes.",
+        caught instanceof Error ? caught.message : t("feedback.listLoadError"),
       );
     } finally {
       setLoading(false);
     }
-  }, [dateFrom, dateTo, page, requestType, status]);
+  }, [dateFrom, dateTo, page, requestType, status, t]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => void reload(), 200);
@@ -76,7 +76,9 @@ export function useRequests() {
       setDetail(await getRequestDetail(id));
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger le détail.",
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -91,7 +93,7 @@ export function useRequests() {
       await reload();
     } catch (caught) {
       const message =
-        caught instanceof Error ? caught.message : "Impossible de traiter la demande.";
+        caught instanceof Error ? caught.message : t("feedback.actionError");
       setError(message);
       throw caught;
     } finally {

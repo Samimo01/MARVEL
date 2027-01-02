@@ -3,7 +3,17 @@ import {
   StatusPill,
   type Column,
 } from "@/components/shared/feature-page";
+import { TableActions } from "@/components/shared/table-actions";
 import type { Mission } from "@/features/missions/types";
+import {
+  CheckCircleIcon,
+  EyeIcon,
+  PencilIcon,
+  TrashBinIcon,
+  UploadIcon,
+  XIcon,
+} from "@/icons";
+import { useLocale, useTranslations } from "@/i18n";
 type MissionRow = Mission & {
   canManage: boolean;
   canPublish: boolean;
@@ -30,104 +40,126 @@ export default function MissionTable({
   onEdit: (mission: Mission) => void;
   onDelete: (id: string) => void;
 }) {
+  const t = useTranslations("missions");
+  const locale = useLocale();
+  const statusKeys: Record<string, string> = {
+    draft: "draft",
+    publish: "published",
+    published: "published",
+    complete: "completed",
+    completed: "completed",
+    finished: "completed",
+    canceled: "canceled",
+    cancelled: "canceled",
+  };
+  const translateStatus = (status: string) => {
+    const key = statusKeys[status.toLowerCase()];
+    return key ? t(`statuses.${key}`) : status;
+  };
+
   const columns: Column<MissionRow>[] = [
     {
       key: "title",
-      label: "Mission",
+      label: t("table.mission"),
       render: (r) => (
         <div>
           <p className="font-medium">{r.title}</p>
           <p className="text-xs text-gray-400">
-            {r.place ?? "Lieu à confirmer"}
+            {r.place ?? t("table.placeToConfirm")}
           </p>
         </div>
       ),
     },
     {
       key: "start_at",
-      label: "Début",
+      label: t("table.start"),
       render: (r) =>
         r.start_at
-          ? new Date(r.start_at).toLocaleString("fr-FR")
-          : "À planifier",
+          ? new Date(r.start_at).toLocaleString(locale)
+          : t("table.toPlan"),
     },
     {
       key: "seat_number",
-      label: "Places",
+      label: t("table.seats"),
       render: (r) => r.seat_number ?? "—",
     },
     {
       key: "status",
-      label: "Statut",
-      render: (r) => <StatusPill value={r.status} />,
+      label: t("table.status"),
+      render: (r) => (
+        <StatusPill value={translateStatus(r.status)} colorValue={r.status} />
+      ),
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (r) => (
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className="text-xs text-gray-600"
-            onClick={() => onDetail(r.id_mission)}
-          >
-            Détail / inscriptions
-          </button>
-          {r.canManage && (
-            <button
-              type="button"
-              className="text-xs text-brand-600"
-              onClick={() => onEdit(r)}
-            >
-              Modifier
-            </button>
-          )}
-          {r.canPublish && (
-            <button
-              type="button"
-              className="text-xs text-brand-600"
-              onClick={() => onPublish(r.id_mission)}
-            >
-              Publier
-            </button>
-          )}
-          {r.canComplete && r.canCancel && (
-            <>
-              <button
-                type="button"
-                className="text-xs text-green-600"
-                onClick={() => onComplete(r.id_mission)}
-              >
-                Terminer
-              </button>
-              <button
-                type="button"
-                className="text-xs text-red-600"
-                onClick={() => onCancel(r.id_mission)}
-              >
-                Annuler
-              </button>
-            </>
-          )}
-          {r.canDelete && (
-            <button
-              type="button"
-              className="text-xs text-red-600"
-              onClick={() => onDelete(r.id_mission)}
-            >
-              Supprimer
-            </button>
-          )}
-        </div>
+        <TableActions
+          actions={[
+            {
+              label: t("actions.details"),
+              icon: <EyeIcon />,
+              onClick: () => onDetail(r.id_mission),
+            },
+            ...(r.canManage
+              ? [
+                  {
+                    label: t("actions.edit"),
+                    icon: <PencilIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onEdit(r),
+                  },
+                ]
+              : []),
+            ...(r.canPublish
+              ? [
+                  {
+                    label: t("actions.publish"),
+                    icon: <UploadIcon />,
+                    variant: "primary" as const,
+                    onClick: () => onPublish(r.id_mission),
+                  },
+                ]
+              : []),
+            ...(r.canComplete && r.canCancel
+              ? [
+                  {
+                    label: t("actions.complete"),
+                    icon: <CheckCircleIcon />,
+                    variant: "positive" as const,
+                    onClick: () => onComplete(r.id_mission),
+                  },
+                  {
+                    label: t("actions.cancel"),
+                    icon: <XIcon />,
+                    variant: "warning" as const,
+                    onClick: () => onCancel(r.id_mission),
+                  },
+                ]
+              : []),
+            ...(r.canDelete
+              ? [
+                  {
+                    label: t("actions.delete"),
+                    icon: <TrashBinIcon />,
+                    variant: "destructive" as const,
+                    onClick: () => onDelete(r.id_mission),
+                  },
+                ]
+              : []),
+          ]}
+        />
       ),
     },
   ];
   return (
     <DataPanel
-      title="Missions"
+      title={t("table.title")}
       rows={rows}
       columns={columns}
       loading={loading}
+      loadingLabel={t("feedback.loading")}
+      empty={t("table.empty")}
     />
   );
 }

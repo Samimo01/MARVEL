@@ -15,6 +15,12 @@ describe("permissions", () => {
     ]);
   });
 
+  it("allows all management roles to access the dashboard", () => {
+    expect(canAccessPage([ROLE.stock], "dashboard")).toBe(true);
+    expect(canAccessPage([ROLE.collection], "dashboard")).toBe(true);
+    expect(canAccessPage([ROLE.treasurer], "dashboard")).toBe(true);
+  });
+
   it("allows access when one role matches", () => {
     expect(
       hasAnyRole(

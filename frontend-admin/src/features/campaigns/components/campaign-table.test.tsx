@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import CampaignTable from "@/features/campaigns/components/campaign-table";
+import i18n from "@/i18n/config";
 
 describe("CampaignTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders allowed actions and callbacks", () => {
     const callbacks = {
       onPublish: vi.fn(),
@@ -25,6 +30,7 @@ describe("CampaignTable", () => {
     render(<CampaignTable rows={[row]} loading={false} {...callbacks} />);
 
     expect(screen.getByText("Campagne Hiver")).toBeInTheDocument();
+    expect(screen.getByText("Brouillon")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Publier" }));
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));

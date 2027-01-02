@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import UsersPage from "@/features/users/pages/users-page";
+import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useUserRoles: vi.fn(),
@@ -48,8 +50,9 @@ describe("UsersPage", () => {
     update: vi.fn(),
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useUserRoles.mockReturnValue({
       users: [user],
       roles: ["Administrator", "Volunteer"],
@@ -91,6 +94,18 @@ describe("UsersPage", () => {
     expect(actions.setOffset).toHaveBeenCalledWith(0);
   });
 
+  it.each([
+    ["fr", "Utilisateurs", "Rechercher par nom ou adresse e-mail"],
+    ["en", "Users", "Search by name or email address"],
+    ["ar", "المستخدمون", "البحث بالاسم أو البريد الإلكتروني"],
+  ])("translates the users page in %s", async (locale, title, searchPlaceholder) => {
+    await i18n.changeLanguage(locale);
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(searchPlaceholder)).toBeInTheDocument();
+  });
+
   it("requires confirmation to deactivate and displays the result", async () => {
     actions.setActivation.mockResolvedValue(undefined);
     renderPage();
@@ -109,6 +124,7 @@ describe("UsersPage", () => {
     renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));
+    expect(await screen.findByText("Bénévole")).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Attribuer" }));
 
     expect(actions.searchUserRoles).toHaveBeenCalledWith("user-1");

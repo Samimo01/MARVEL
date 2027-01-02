@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
+// import { PageBreadcrumb } from "@/components/shared/page-breadcrumb";
 import {
   Card,
   CardContent,
@@ -9,6 +9,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 function primitiveString(value: unknown): string | null {
   if (typeof value === "string") return value;
@@ -49,8 +56,11 @@ export function PageHeading({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <PageBreadcrumb pageTitle={title} />
-        <p className="-mt-4 text-sm text-gray-500 dark:text-gray-400">
+        {/* <PageBreadcrumb pageTitle={title} /> */}
+        <h2 className="text-title-lg font-semibold text-gray-800 dark:text-white/90">
+          {title}
+        </h2>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {description}
         </p>
       </div>
@@ -64,6 +74,7 @@ export function DataPanel<T extends object>({
   rows,
   columns,
   loading = false,
+  loadingLabel = "Chargement…",
   empty = "Aucune donnée à afficher.",
   badge,
 }: {
@@ -72,6 +83,7 @@ export function DataPanel<T extends object>({
   rows: T[];
   columns: Column<T>[];
   loading?: boolean;
+  loadingLabel?: string;
   empty?: string;
   badge?: string;
 }) {
@@ -85,46 +97,44 @@ export function DataPanel<T extends object>({
         {badge && <Badge color="info">{badge}</Badge>}
       </CardHeader>
       <CardContent className="overflow-x-auto p-0">
-        <table className="w-full min-w-[640px] text-start text-sm">
-          <thead>
-            <tr className="border-y border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
+        <Table className="w-full min-w-[640px]">
+          <TableHeader>
+            <TableRow className="text-xs uppercase tracking-wide text-gray-500 hover:bg-transparent dark:text-gray-400 dark:hover:bg-transparent">
               {columns.map((column) => (
-                <th
+                <TableCell
                   key={String(column.key)}
-                  className="px-5 py-3 text-start font-medium"
+                  isHeader
+                  scope="col"
                 >
                   {column.label}
-                </th>
+                </TableCell>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
-              <tr>
-                <td
+              <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                <TableCell
                   colSpan={columns.length}
-                  className="px-5 py-10 text-center text-gray-500"
+                  className="py-10 text-center text-gray-500 dark:text-gray-400"
                 >
-                  Chargement…
-                </td>
-              </tr>
+                  {loadingLabel}
+                </TableCell>
+              </TableRow>
             ) : rows.length === 0 ? (
-              <tr>
-                <td
+              <TableRow className="hover:bg-transparent dark:hover:bg-transparent">
+                <TableCell
                   colSpan={columns.length}
-                  className="px-5 py-10 text-center text-gray-500"
+                  className="py-10 text-center text-gray-500 dark:text-gray-400"
                 >
                   {empty}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               rows.map((row, index) => (
-                <tr
-                  key={rowKey(row, index)}
-                  className="text-gray-700 dark:text-gray-300"
-                >
+                <TableRow key={rowKey(row, index)}>
                   {columns.map((column) => (
-                    <td key={String(column.key)} className="px-5 py-4">
+                    <TableCell key={String(column.key)}>
                       {column.render
                         ? column.render(row)
                         : primitiveString(
@@ -132,13 +142,13 @@ export function DataPanel<T extends object>({
                               String(column.key)
                             ],
                           ) ?? "—"}
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
@@ -160,8 +170,14 @@ export function ActionButton({
     </Button>
   );
 }
-export function StatusPill({ value }: { value: string }) {
-  const normalized = value.toLowerCase();
+export function StatusPill({
+  value,
+  colorValue = value,
+}: {
+  value: string;
+  colorValue?: string;
+}) {
+  const normalized = colorValue.toLowerCase();
   const color = [
     "active",
     "published",
@@ -172,19 +188,20 @@ export function StatusPill({ value }: { value: string }) {
     "completed",
     "received",
     "confirmed",
+    "available",
     "in_progress",
     "in_stock",
     "done",
     "valid",
   ].some((part) => normalized.includes(part))
     ? "success"
-    : ["pending", "draft", "planned", "waiting", "declare", "valid"].some(
+    : ["pending", "draft", "planned", "waiting", "declare", "valid", "low"].some(
           (part) => normalized.includes(part),
         )
       ? "warning"
-      : ["rejected", "cancelled", "failed", "closed", "inactive"].some((part) =>
-            normalized.includes(part),
-          )
+      : ["rejected", "refus", "cancelled", "failed", "closed", "inactive"].some(
+          (part) => normalized.includes(part),
+        )
         ? "error"
         : "light";
   return (

@@ -4,9 +4,9 @@ export type DangerActionVariant = "outline" | "danger-outline";
 
 export interface DangerActionItem {
   id: string;
-  title: string;
-  description: string;
-  buttonText: string;
+  title?: string;
+  description?: string;
+  buttonText?: string;
   icon?: ReactNode;
   variant?: DangerActionVariant;
   onClick?: () => void;

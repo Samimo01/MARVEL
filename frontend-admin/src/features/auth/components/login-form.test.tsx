@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import LoginForm from "@/features/auth/components/login-form";
+import i18n from "@/i18n/config";
 
 function renderForm(overrides: Partial<React.ComponentProps<typeof LoginForm>> = {}) {
   const props: React.ComponentProps<typeof LoginForm> = {
@@ -19,6 +20,10 @@ function renderForm(overrides: Partial<React.ComponentProps<typeof LoginForm>> =
 }
 
 describe("LoginForm", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders and submits the login fields", () => {
     const { props } = renderForm({
       email: "admin@example.com",
@@ -28,6 +33,19 @@ describe("LoginForm", () => {
     fireEvent.submit(screen.getByRole("button", { name: "Se connecter" }).closest("form")!);
 
     expect(props.onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["fr", "Adresse e-mail", "Mot de passe", "Se connecter"],
+    ["en", "Email address", "Password", "Sign in"],
+    ["ar", "البريد الإلكتروني", "كلمة المرور", "تسجيل الدخول"],
+  ])("translates the login form in %s", async (locale, email, password, submit) => {
+    await i18n.changeLanguage(locale);
+    renderForm();
+
+    expect(screen.getByLabelText(email)).toBeInTheDocument();
+    expect(screen.getByLabelText(password)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: submit })).toBeInTheDocument();
   });
 
   it("reports email and password changes", () => {

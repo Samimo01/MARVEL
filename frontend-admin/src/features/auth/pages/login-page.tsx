@@ -3,8 +3,10 @@ import { useNavigate } from "react-router";
 import { useLogin } from "@/features/auth/hooks/use-login";
 import LoginForm from "@/features/auth/components/login-form";
 import { config } from "@/app/config";
+import { useTranslations } from "@/i18n";
 
 export default function LoginPage() {
+  const t = useTranslations("auth");
   const navigate = useNavigate();
   const { pending, error, signIn } = useLogin();
   const [email, setEmail] = useState("");
@@ -24,7 +26,7 @@ export default function LoginPage() {
           <a
             href={config.publicUrl.replace(/\/+$/, "")}
             className="mb-7 inline-flex items-center gap-2.5"
-            aria-label="MARVEL — retourner au site public"
+            aria-label={t("backToPublicSite")}
           >
             <span className="grid size-11 place-items-center rounded-xl bg-brand-500 text-lg font-bold text-white shadow-theme-md">
               M
@@ -34,10 +36,10 @@ export default function LoginPage() {
             </span>
           </a>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
-            Connexion au back-office
+            {t("title")}
           </h1>
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-            Connectez-vous avec votre compte membre autorisé.
+            {t("description")}
           </p>
         </div>
 
@@ -54,9 +56,7 @@ export default function LoginPage() {
             onSubmit={handleSubmit}
           />
           <p className="mt-6 text-center text-xs leading-5 text-gray-500 dark:text-gray-400">
-            L’accès est réservé aux membres disposant d’un rôle de gestion
-            actif. Si votre compte n’est pas autorisé, contactez un
-            administrateur de l’association.
+            {t("accessNotice")}
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export default function LoginPage() {
             href={config.publicUrl.replace(/\/+$/, "")}
             className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
           >
-            Retour au site de l’association
+            {t("backToAssociation")}
           </a>
         </p>
       </div>

@@ -8,7 +8,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/shared/toast-provider";
 import type { StockItem } from "@/features/stock/types";
+import { useTranslations } from "@/i18n";
 
 export default function StockAdjustDialog({
   open,
@@ -21,27 +23,29 @@ export default function StockAdjustDialog({
   stock: StockItem | null;
   onSave: (quantity: string, reason: string) => Promise<void>;
 }) {
+  const t = useTranslations("stock");
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     setQuantity(stock?.available_quantity ?? "");
     setReason("");
-    setError("");
   }, [open, stock]);
 
   const submit = async () => {
     setPending(true);
-    setError("");
     try {
       await onSave(quantity, reason);
+      showToast({ type: "success", message: t("feedback.adjustSuccess") });
       onOpenChange(false);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Impossible d'ajuster.",
-      );
+      showToast({
+        type: "error",
+        message:
+          caught instanceof Error ? caught.message : t("feedback.adjustError"),
+      });
     } finally {
       setPending(false);
     }
@@ -51,15 +55,13 @@ export default function StockAdjustDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ajuster la quantité</DialogTitle>
-          <DialogDescription>
-            Cette opération remplace la quantité disponible du stock.
-          </DialogDescription>
+          <DialogTitle>{t("adjust.title")}</DialogTitle>
+          <DialogDescription>{t("adjust.description")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Nouvelle quantité *
+              {t("adjust.quantity")} *
             </label>
             <Input
               type="number"
@@ -71,29 +73,24 @@ export default function StockAdjustDialog({
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Motif *
+              {t("adjust.reason")} *
             </label>
             <Input
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Inventaire, correction..."
+              placeholder={t("adjust.reasonPlaceholder")}
             />
           </div>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("adjust.cancel")}
           </Button>
           <Button
             disabled={pending || quantity.trim() === "" || reason.trim() === ""}
             onClick={() => void submit()}
           >
-            Ajuster
+            {t("adjust.submit")}
           </Button>
         </div>
       </DialogContent>

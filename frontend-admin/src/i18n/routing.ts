@@ -1,6 +1,6 @@
 export const routing = {
   locales: ["en", "fr", "ar"] as const,
-  defaultLocale: "en",
+  defaultLocale: "fr",
 } as const;
 
 export type Locale = (typeof routing.locales)[number];

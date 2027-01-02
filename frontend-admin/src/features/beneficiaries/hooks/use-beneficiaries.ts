@@ -12,13 +12,17 @@ import type {
   BeneficiaryFileDetail,
   BeneficiaryFileListResponse,
 } from "@/features/beneficiaries/types";
+import { useTranslations } from "@/i18n";
 
 export function useBeneficiaries() {
+  const t = useTranslations("beneficiaries");
   const { roles } = useSession();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
-  const [response, setResponse] = useState<BeneficiaryFileListResponse | null>(null);
+  const [response, setResponse] = useState<BeneficiaryFileListResponse | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<BeneficiaryFileDetail | null>(null);
@@ -39,12 +43,12 @@ export function useBeneficiaries() {
       );
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Impossible de charger les dossiers.",
+        caught instanceof Error ? caught.message : t("feedback.listLoadError"),
       );
     } finally {
       setLoading(false);
     }
-  }, [page, search, status]);
+  }, [page, search, status, t]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => void reload(), 250);
@@ -63,7 +67,9 @@ export function useBeneficiaries() {
       setDetail(await getBeneficiary(row.id_ben_file));
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger le dossier.",
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
