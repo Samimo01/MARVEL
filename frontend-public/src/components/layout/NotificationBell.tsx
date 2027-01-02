@@ -290,39 +290,45 @@ export default function NotificationBell({ isDark }: NotificationBellProps) {
     }
   }, [open])
 
-  // ── Charger la page courante ───────────────────────────
   useEffect(() => {
     if (!open) return
-    let cancelled = false
-    setLoadingList(true)
-    setError(null)
 
-    api
-      .listNotifications({
-        is_read: tab === 'unread' ? false : undefined,
-        page,
-        page_size: PAGE_SIZE,
-      })
-      .then((pageData) => {
-        if (cancelled) return
+    const controller = new AbortController()
+
+    async function fetchNotifications() {
+      setLoadingList(true)  
+      setError(null)
+
+      try {
+        const pageData = await api.listNotifications({
+          is_read: tab === 'unread' ? false : undefined,
+          page,
+          page_size: PAGE_SIZE,
+        })
+
+        if (controller.signal.aborted) return
+
         setItems((prev) =>
           page === 1 ? pageData.items : [...prev, ...pageData.items],
         )
         setTotal(pageData.total)
-      })
-      .catch(() => {
-        if (!cancelled) setError('Impossible de charger les notifications.')
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingList(false)
-      })
+      } catch {
+        if (controller.signal.aborted) return
+        setError('Impossible de charger les notifications.')
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingList(false)
+        }
+      }
+    }
+
+    fetchNotifications()
 
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [open, tab, page, refreshTrigger])
-
-  // ── Changement d'onglet ────────────────────────────────
+  
   function switchTab(next: Tab) {
     if (next === tab) return
     setTab(next)
