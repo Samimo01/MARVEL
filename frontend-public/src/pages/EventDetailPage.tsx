@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -62,6 +61,30 @@ function formatMissionDate(value: string | null): string {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date)
+}
+
+function isMissionFinished(mission: PublicMission): boolean {
+  const finishedStatuses = [
+    'complete',
+    'completed',
+    'finished',
+    'canceled',
+    'cancelled',
+  ]
+
+  const status = mission.status.trim().toLowerCase()
+
+  if (finishedStatuses.includes(status)) {
+    return true
+  }
+
+  if (!mission.finish_at) {
+    return false
+  }
+
+  const finishTime = new Date(mission.finish_at).getTime()
+
+  return Number.isFinite(finishTime) && finishTime <= Date.now()
 }
 
 function EventDetailSkeleton() {
@@ -237,6 +260,10 @@ function MissionCard({
               ? 'Vous êtes inscrit à cette mission.'
               : "Votre inscription n'a pas pu être confirmée : la mission est complète."}
           </p>
+        ) : isMissionFinished(mission) ? (
+          <Button disabled variant="secondary">
+            Mission terminée
+          </Button>
         ) : !isAuthenticated ? (
           <Link
             to="/auth?mode=register"
@@ -421,6 +448,17 @@ export default function EventDetailPage() {
   }, [authLoading, isAuthenticated, isVolunteer])
 
   async function handleRegister(mission: PublicMission) {
+    if (isMissionFinished(mission)) {
+      setRegistrationFeedback((current) => ({
+        ...current,
+        [mission.id_mission]: {
+          message: 'Cette mission est terminée. Les inscriptions sont fermées.',
+          isSuccess: false,
+        },
+      }))
+      return
+    }
+
     setRegisteringMissionId(mission.id_mission)
 
     setRegistrationFeedback((current) => {
