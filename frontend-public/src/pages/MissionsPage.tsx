@@ -48,10 +48,42 @@ function getErrorMessage(error: unknown): string {
     : 'Une erreur est survenue. Veuillez réessayer.'
 }
 
+function isMissionFinished(
+  mission: PublicMission,
+  now = Date.now(),
+): boolean {
+  const finishDate = mission.finish_at
+    ? new Date(mission.finish_at).getTime()
+    : null
+
+  const isFinishedByDate =
+    finishDate !== null &&
+    Number.isFinite(finishDate) &&
+    finishDate <= now
+
+  const normalizedStatus = mission.status.trim().toLowerCase()
+
+  const isFinishedByStatus = [
+    'complete',
+    'completed',
+    'finished',
+  ].includes(normalizedStatus)
+
+  return isFinishedByDate || isFinishedByStatus
+}
+
+function isMissionCanceled(mission: PublicMission): boolean {
+  const normalizedStatus = mission.status.trim().toLowerCase()
+
+  return ['canceled', 'cancelled'].includes(normalizedStatus)
+}
+
 function getMissionCategory(
   mission: PublicMission,
   now = Date.now(),
 ): MissionFilter {
+  if (isMissionFinished(mission, now)) return 'past'
+
   if (!mission.start_at) return 'undated'
 
   const startDate = new Date(mission.start_at).getTime()
@@ -76,10 +108,16 @@ function formatShortDate(value: string | null): string {
 }
 
 function getMissionStatusLabel(mission: PublicMission): string {
+  if (isMissionCanceled(mission)) return 'Annulée'
+
+  if (isMissionFinished(mission)) return 'Terminée'
+
   if (mission.status !== 'Published') {
     const labels: Record<string, string> = {
       Draft: 'Brouillon',
       Completed: 'Terminée',
+      Complete: 'Terminée',
+      Finished: 'Terminée',
       Cancelled: 'Annulée',
       Canceled: 'Annulée',
       In_progress: 'En cours',
@@ -97,6 +135,10 @@ function getMissionStatusLabel(mission: PublicMission): string {
 }
 
 function getMissionStatusStyle(mission: PublicMission): string {
+  if (isMissionCanceled(mission) || isMissionFinished(mission)) {
+    return 'border-border bg-surface-alt text-muted'
+  }
+
   if (mission.status !== 'Published') {
     return 'border-border bg-surface-alt text-muted'
   }
@@ -244,9 +286,10 @@ function MissionCard({
   )
 
   const category = getMissionCategory(mission)
-  const isPast = category === 'past'
-  const isUpcoming = category === 'upcoming'
+  const isPast = isMissionFinished(mission)
+  const isUpcoming = category === 'upcoming' && !isPast
   const isPublished = mission.status === 'Published'
+  const isCanceled = isMissionCanceled(mission)
 
   const skills =
     mission.required_skills.length > 0
@@ -408,15 +451,7 @@ function MissionCard({
             </p>
           )}
 
-          {registration ? (
-            <div className="rounded-xl border border-success/20 bg-success/10 px-4 py-3">
-              <p className="text-sm font-bold text-success">
-                {registration.sign_in.is_validated
-                  ? 'Vous êtes inscrit à cette mission.'
-                  : 'Votre inscription n’a pas pu être confirmée : la mission est complète.'}
-              </p>
-            </div>
-          ) : isPast ? (
+          {isPast ? (
             <Button
               disabled
               variant="secondary"
@@ -424,7 +459,7 @@ function MissionCard({
             >
               Mission terminée
             </Button>
-          ) : !isPublished ? (
+          ) : isCanceled || !isPublished ? (
             <Button
               disabled
               variant="secondary"
@@ -440,6 +475,14 @@ function MissionCard({
             >
               Date à confirmer
             </Button>
+          ) : registration ? (
+            <div className="rounded-xl border border-success/20 bg-success/10 px-4 py-3">
+              <p className="text-sm font-bold text-success">
+                {registration.sign_in.is_validated
+                  ? 'Vous êtes inscrit à cette mission.'
+                  : 'Votre inscription n’a pas pu être confirmée : la mission est complète.'}
+              </p>
+            </div>
           ) : !isAuthenticated ? (
             <Link
               to="/auth?mode=register"
