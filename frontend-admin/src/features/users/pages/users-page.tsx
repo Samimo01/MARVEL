@@ -7,8 +7,10 @@ import { useUserRoles } from "@/features/users/hooks/use-user-roles";
 import UserTable from "@/features/users/components/user-table";
 import UserDetailDialog from "@/features/users/components/user-detail-dialog";
 import type { UserDetail } from "@/features/users/types";
+import { useTranslations } from "@/i18n";
 
 export default function UsersPage() {
+  const t = useTranslations("users");
   const {
     users,
     roles,
@@ -49,7 +51,7 @@ export default function UsersPage() {
       setDetailError(
         caught instanceof Error
           ? caught.message
-          : "Impossible de charger l'utilisateur.",
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -59,7 +61,7 @@ export default function UsersPage() {
   const toggleActivation = async (id: string, active: boolean) => {
     if (
       !active &&
-      !window.confirm("Désactiver ce compte ? Ses sessions actives seront invalidées.")
+      !window.confirm(t("confirm.deactivate"))
     ) {
       return;
     }
@@ -67,7 +69,9 @@ export default function UsersPage() {
       await setActivation(id, active);
       showToast({
         type: "success",
-        message: active ? "Compte activé." : "Compte désactivé.",
+        message: active
+          ? t("feedback.activateSuccess")
+          : t("feedback.deactivateSuccess"),
       });
     } catch (caught) {
       showToast({
@@ -75,7 +79,7 @@ export default function UsersPage() {
         message:
           caught instanceof Error
             ? caught.message
-            : "Impossible de modifier le compte.",
+            : t("feedback.accountUpdateError"),
       });
     }
   };
@@ -86,7 +90,7 @@ export default function UsersPage() {
   ) => {
     if (
       type === "revoked" &&
-      !window.confirm(`Révoquer le rôle ${role} ?`)
+      !window.confirm(t("confirm.revokeRole", { role }))
     ) {
       return;
     }
@@ -96,14 +100,14 @@ export default function UsersPage() {
       if (detailUser) {
         setDetailUser(await getDetail(detailUser.id_user));
       }
-      showToast({ type: "success", message: "Affectation mise à jour." });
+      showToast({ type: "success", message: t("feedback.roleUpdateSuccess") });
     } catch (caught) {
       showToast({
         type: "error",
         message:
           caught instanceof Error
             ? caught.message
-            : "Impossible de modifier le rôle.",
+            : t("feedback.roleUpdateError"),
       });
     }
   };
@@ -111,8 +115,8 @@ export default function UsersPage() {
   return (
     <div>
       <PageHeading
-        title="Utilisateurs"
-        description="Recherchez les comptes, consultez leurs informations et gérez leurs rôles."
+        title={t("heading.title")}
+        description={t("heading.description")}
       />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <Input
@@ -121,7 +125,7 @@ export default function UsersPage() {
             setSearch(event.target.value);
             setOffset(0);
           }}
-          placeholder="Rechercher par nom ou adresse e-mail"
+          placeholder={t("filters.search")}
           className="sm:max-w-md"
         />
         <select
@@ -133,11 +137,11 @@ export default function UsersPage() {
             setOffset(0);
           }}
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par état"
+          aria-label={t("filters.status")}
         >
-          <option value="all">Tous les comptes</option>
-          <option value="active">Comptes actifs</option>
-          <option value="inactive">Comptes inactifs</option>
+          <option value="all">{t("filters.allAccounts")}</option>
+          <option value="active">{t("filters.activeAccounts")}</option>
+          <option value="inactive">{t("filters.inactiveAccounts")}</option>
         </select>
       </div>
 
@@ -145,7 +149,7 @@ export default function UsersPage() {
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}{" "}
           <button type="button" onClick={() => void reloadUsers()}>
-            Réessayer
+            {t("feedback.retry")}
           </button>
         </p>
       )}
@@ -169,10 +173,12 @@ export default function UsersPage() {
           disabled={offset === 0 || loading}
           onClick={() => setOffset(Math.max(0, offset - pageSize))}
         >
-          Précédent
+          {t("pagination.previous")}
         </Button>
         <p className="text-xs text-gray-500">
-          Page {Math.floor(offset / pageSize) + 1}
+          {t("pagination.page", {
+            page: Math.floor(offset / pageSize) + 1,
+          })}
         </p>
         <Button
           variant="outline"
@@ -180,7 +186,7 @@ export default function UsersPage() {
           disabled={users.length < pageSize || loading}
           onClick={() => setOffset(offset + pageSize)}
         >
-          Suivant
+          {t("pagination.next")}
         </Button>
       </div>
 

@@ -59,6 +59,8 @@
   "header": {
     "searchPlaceholder": "Rechercher ou saisir une commande...",
     "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "toggleApplicationMenu": "Afficher ou masquer le menu de l’application",
+    "toggleTheme": "Changer le thème",
     "notifications": {
       "title": "Notifications",
       "unreadCount": "{count} non lue(s)",
@@ -90,7 +92,13 @@
     "retry": "Réessayer",
     "total": "{count} notification(s)",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "feedback": {
+      "actionError": "Impossible de mettre à jour les notifications.",
+      "markAllReadSuccess": "Toutes les notifications sont lues.",
+      "markReadSuccess": "Notification marquée comme lue.",
+      "deleteSuccess": "Notification supprimée."
+    }
   },
   "userDropdown": {
     "team": "Équipe MARVEL",
@@ -1009,6 +1017,227 @@
       "clothingAndShoes": "Vêtements et chaussures"
     }
   },
+  "users": {
+    "heading": {
+      "title": "Utilisateurs",
+      "description": "Recherchez les comptes, consultez leurs informations et gérez leurs rôles."
+    },
+    "filters": {
+      "search": "Rechercher par nom ou adresse e-mail",
+      "status": "Filtrer par état",
+      "allAccounts": "Tous les comptes",
+      "activeAccounts": "Comptes actifs",
+      "inactiveAccounts": "Comptes inactifs"
+    },
+    "statuses": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "table": {
+      "title": "Tous les utilisateurs",
+      "description": "Recherche, statut, activation et rôles",
+      "user": "Utilisateur",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "createdAt": "Création",
+      "actions": "Actions",
+      "empty": "Aucun utilisateur ne correspond aux filtres."
+    },
+    "actions": {
+      "details": "Détail",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "assign": "Attribuer",
+      "revoke": "Révoquer"
+    },
+    "roles": {
+      "title": "Rôles du compte",
+      "assigned": "Attribué",
+      "unassigned": "Non attribué",
+      "names": {
+        "administrator": "Administrateur",
+        "collectionManager": "Responsable de collecte",
+        "stockManager": "Responsable du stock",
+        "treasurer": "Trésorier",
+        "volunteer": "Bénévole",
+        "beneficiary": "Bénéficiaire"
+      }
+    },
+    "detail": {
+      "title": "Détail utilisateur",
+      "description": "Informations du compte, état et affectations de rôles.",
+      "email": "Adresse e-mail",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "createdAt": "Création",
+      "roles": "Rôles",
+      "activity": "Activité liée"
+    },
+    "activity": {
+      "campaigns": "Campagnes : {count}",
+      "missions": "Missions : {count}",
+      "financialDonations": "Dons financiers : {count}",
+      "naturalDonations": "Dons en nature : {count}",
+      "collects": "Collectes : {count}",
+      "operations": "Opérations : {count}"
+    },
+    "pagination": {
+      "previous": "Précédent",
+      "page": "Page {page}",
+      "next": "Suivant"
+    },
+    "confirm": {
+      "deactivate": "Désactiver ce compte ? Ses sessions actives seront invalidées.",
+      "revokeRole": "Révoquer le rôle {role} ?"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "detailLoadError": "Impossible de charger l'utilisateur.",
+      "activateSuccess": "Compte activé.",
+      "deactivateSuccess": "Compte désactivé.",
+      "accountUpdateError": "Impossible de modifier le compte.",
+      "roleUpdateSuccess": "Affectation mise à jour.",
+      "roleUpdateError": "Impossible de modifier le rôle."
+    }
+  },
+  "profile": {
+    "page": {
+      "title": "Profil",
+      "description": "Gestion des informations du compte administrateur."
+    },
+    "actions": {
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "close": "Fermer"
+    },
+    "roles": {
+      "names": {
+        "administrator": "Administrateur",
+        "collectionManager": "Responsable de collecte",
+        "stockManager": "Responsable du stock",
+        "treasurer": "Trésorier",
+        "volunteer": "Bénévole",
+        "beneficiary": "Bénéficiaire"
+      }
+    },
+    "personal": {
+      "title": "Informations personnelles",
+      "editTitle": "Modifier les informations personnelles",
+      "editDescription": "Mettre à jour les informations associées à votre compte.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Adresse e-mail",
+      "phone": "Téléphone",
+      "firstNamePlaceholder": "Saisir le prénom",
+      "lastNamePlaceholder": "Saisir le nom",
+      "emailPlaceholder": "adresse@example.com",
+      "phonePlaceholder": "05 00 00 00 00",
+      "validation": {
+        "nameMinLength": "Ce champ doit contenir au moins {min} caractères.",
+        "emailRequired": "L'adresse e-mail est obligatoire.",
+        "emailInvalid": "Veuillez saisir une adresse e-mail valide.",
+        "phoneInvalid": "Le téléphone doit commencer par 05, 06 ou 07."
+      }
+    },
+    "address": {
+      "title": "Adresse",
+      "editTitle": "Modifier l’adresse",
+      "editDescription": "Mettez à jour les informations de votre profil.",
+      "country": "Pays",
+      "cityState": "Ville / région",
+      "postalCode": "Code postal",
+      "taxId": "Identifiant fiscal",
+      "validation": {
+        "countryRequired": "Le pays est obligatoire.",
+        "cityStateRequired": "La ville ou la région est obligatoire.",
+        "postalCodeRequired": "Le code postal est obligatoire.",
+        "taxIdRequired": "L’identifiant fiscal est obligatoire."
+      }
+    },
+    "security": {
+      "title": "Sécurité",
+      "password": "Mot de passe",
+      "passwordDescription": "Modifier le mot de passe utilisé pour accéder au compte.",
+      "twoFactor": "Authentification à deux facteurs (2FA)",
+      "twoFactorUnavailable": "Fonctionnalité non activée par le backend.",
+      "toggleTwoFactor": "Activer ou désactiver l’authentification à deux facteurs"
+    },
+    "password": {
+      "title": "Modifier le mot de passe",
+      "description": "Utilisez un mot de passe solide pour protéger votre compte.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "currentPlaceholder": "Saisir le mot de passe actuel",
+      "newPlaceholder": "Saisir le nouveau mot de passe",
+      "confirmPlaceholder": "Confirmer le nouveau mot de passe",
+      "validation": {
+        "currentRequired": "Le mot de passe actuel est obligatoire.",
+        "newMinLength": "Le nouveau mot de passe doit contenir au moins {min} caractères.",
+        "confirmRequired": "Veuillez confirmer le nouveau mot de passe.",
+        "mismatch": "Les mots de passe ne correspondent pas.",
+        "mustDiffer": "Le nouveau mot de passe doit être différent du mot de passe actuel."
+      }
+    },
+    "danger": {
+      "title": "Zone sensible",
+      "logoutAllTitle": "Déconnecter tous les appareils",
+      "logoutAllDescription": "Fermer toutes les sessions actives.",
+      "logoutAllAction": "Déconnecter",
+      "deleteAccountTitle": "Supprimer le compte",
+      "deleteAccountDescription": "Supprimer définitivement votre compte et toutes ses données.",
+      "deleteAccountAction": "Supprimer"
+    },
+    "feedback": {
+      "personalInfoUpdated": "Informations personnelles mises à jour.",
+      "profileUpdateError": "Impossible de mettre à jour le profil.",
+      "addressUpdated": "Adresse mise à jour.",
+      "passwordUpdated": "Mot de passe modifié avec succès.",
+      "passwordUpdateError": "Impossible de modifier le mot de passe.",
+      "logoutAllUnavailable": "La déconnexion de tous les appareils n'est pas disponible.",
+      "deleteAccountUnavailable": "La suppression du compte n'est pas disponible."
+    }
+  },
+  "auth": {
+    "title": "Connexion au back-office",
+    "description": "Connectez-vous avec votre compte membre autorisé.",
+    "backToPublicSite": "MARVEL — retourner au site public",
+    "accessNotice": "L’accès est réservé aux membres disposant d’un rôle de gestion actif. Si votre compte n’est pas autorisé, contactez un administrateur de l’association.",
+    "backToAssociation": "Retour au site de l’association",
+    "form": {
+      "email": "Adresse e-mail",
+      "emailPlaceholder": "nom@exemple.com",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "Saisissez votre mot de passe",
+      "rememberMe": "Se souvenir de moi",
+      "pending": "Connexion en cours…",
+      "submit": "Se connecter"
+    },
+    "errors": {
+      "noBackofficeRole": "Votre compte est valide, mais il ne possède aucun rôle autorisé à accéder au back-office.",
+      "roleAndLogoutFailure": "Votre compte ne possède aucun rôle autorisé pour le back-office et la fermeture de session a échoué. Contactez un administrateur avant de réessayer.",
+      "invalidInput": "Veuillez saisir une adresse e-mail valide et un mot de passe.",
+      "invalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
+      "connectionUnavailable": "La connexion est momentanément impossible. Veuillez réessayer."
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "ERREUR",
+      "metaTitle": "Page introuvable | MARVEL",
+      "description": "Nous ne trouvons pas la page que vous recherchez.",
+      "backHome": "Retour à l'accueil",
+      "imageAlt": "Illustration d’erreur 404"
+    },
+    "accessDenied": {
+      "title": "Accès refusé",
+      "description": "Vous ne disposez pas des autorisations nécessaires.",
+      "message": "Votre compte ne possède pas les rôles nécessaires pour consulter cette page.",
+      "backToDashboard": "Retour au tableau de bord"
+    }
+  },
   "treasury": {
     "heading": {
       "title": "Trésorerie",
@@ -1143,10 +1372,5 @@
       "openSuccess": "Reçu PDF ouvert dans un nouvel onglet.",
       "openError": "Impossible d’afficher le reçu."
     }
-  },
-  "notFound": {
-    "error": "ERREUR",
-    "message": "Nous ne trouvons pas la page que vous recherchez.",
-    "backHome": "Retour à l'accueil"
   }
 }

@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { ApiError } from "@/app/api-client";
 import { renderWithToast as render } from "@/test/render-with-toast";
 import SecuritySection from "./index";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   changeCurrentPassword: vi.fn(),
@@ -40,8 +41,9 @@ vi.mock("./change-password-modal", () => ({
 }));
 
 describe("SecuritySection", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
   });
 
   it("changes the password successfully", async () => {

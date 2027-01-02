@@ -3,6 +3,7 @@ import { DataPanel, type Column } from "@/components/shared/feature-page";
 import { TableActions } from "@/components/shared/table-actions";
 import type { User } from "@/features/users/types";
 import { CheckCircleIcon, EyeIcon, LockIcon } from "@/icons";
+import { useLocale, useTranslations } from "@/i18n";
 
 type UserRow = User & {
   canToggleActivation: boolean;
@@ -19,10 +20,12 @@ export default function UserTable({
   onDetail: (id: string) => void;
   onToggleActivation: (id: string, active: boolean) => void;
 }) {
+  const t = useTranslations("users");
+  const locale = useLocale();
   const columns: Column<UserRow>[] = [
     {
       key: "name",
-      label: "Utilisateur",
+      label: t("table.user"),
       render: (row) => (
         <div>
           <p className="font-medium text-gray-800 dark:text-white">
@@ -34,39 +37,41 @@ export default function UserTable({
     },
     {
       key: "tel",
-      label: "Téléphone",
+      label: t("table.phone"),
       render: (row) => row.tel || "—",
     },
     {
       key: "active",
-      label: "Statut",
+      label: t("table.status"),
       render: (row) => (
         <Badge color={row.active ? "success" : "error"}>
-          {row.active ? "Actif" : "Inactif"}
+          {row.active ? t("statuses.active") : t("statuses.inactive")}
         </Badge>
       ),
     },
     {
       key: "created_at",
-      label: "Création",
+      label: t("table.createdAt"),
       render: (row) =>
-        new Date(row.created_at).toLocaleDateString("fr-FR"),
+        new Date(row.created_at).toLocaleDateString(locale),
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => (
         <TableActions
           actions={[
             {
-              label: "Détail",
+              label: t("actions.details"),
               icon: <EyeIcon />,
               onClick: () => onDetail(row.id_user),
             },
             ...(row.canToggleActivation
               ? [
                   {
-                    label: row.active ? "Désactiver" : "Activer",
+                    label: row.active
+                      ? t("actions.deactivate")
+                      : t("actions.activate"),
                     icon: row.active ? <LockIcon /> : <CheckCircleIcon />,
                     variant: row.active
                       ? ("warning" as const)
@@ -84,12 +89,13 @@ export default function UserTable({
 
   return (
     <DataPanel
-      title="Tous les utilisateurs"
-      description="Recherche, statut, activation et rôles"
+      title={t("table.title")}
+      description={t("table.description")}
       rows={rows}
       columns={columns}
       loading={loading}
-      empty="Aucun utilisateur ne correspond aux filtres."
+      loadingLabel={t("feedback.loading")}
+      empty={t("table.empty")}
     />
   );
 }

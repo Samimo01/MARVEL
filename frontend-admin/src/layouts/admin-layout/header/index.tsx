@@ -79,7 +79,7 @@ export default function AppHeader() {
             variant="ghost"
             size="icon"
             onClick={toggleApplicationMenu}
-            aria-label="Toggle application menu"
+            aria-label={t("toggleApplicationMenu")}
             className="text-gray-700 xl:hidden dark:text-gray-400"
           >
             <HorizontalDotsIcon />

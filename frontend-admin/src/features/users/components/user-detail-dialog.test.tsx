@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import UserDetailDialog from "@/features/users/components/user-detail-dialog";
 import type { UserDetail } from "@/features/users/types";
+import i18n from "@/i18n/config";
 
 const user: UserDetail = {
   id_user: "user-1",
@@ -25,6 +26,10 @@ const user: UserDetail = {
 };
 
 describe("UserDetailDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("shows loading and error states", () => {
     const { rerender } = render(
       <UserDetailDialog
@@ -79,6 +84,29 @@ describe("UserDetailDialog", () => {
     expect(screen.getByText("Non attribué")).toBeInTheDocument();
     expect(screen.getByText("Campagnes : 1")).toBeInTheDocument();
     expect(screen.getByText("Dons financiers : 1")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["fr", "Bénéficiaire"],
+    ["en", "Beneficiary"],
+    ["ar", "مستفيد"],
+  ])("translates the Beneficiary role in %s", async (locale, expectedName) => {
+    await i18n.changeLanguage(locale);
+    render(
+      <UserDetailDialog
+        open
+        onOpenChange={vi.fn()}
+        user={user}
+        loading={false}
+        error=""
+        roles={["Beneficiary"]}
+        activeRoles={["Beneficiary"]}
+        actionLoading={false}
+        onRoleUpdate={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(expectedName)).toBeInTheDocument();
   });
 
   it("allows multiple active roles to be independently revoked or assigned", () => {

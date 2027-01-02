@@ -5,16 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { cn } from "@/utils";
 import type { Error404Props } from "./types";
+import { useTranslations } from "@/i18n";
 
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
 export default function Error404({
-  title = "ERREUR",
-  description = "Nous ne trouvons pas la page que vous recherchez.",
-  homeLinkText = "Retour à l'accueil",
+  title,
+  description,
+  homeLinkText,
   homeHref = "/",
   className,
 }: Error404Props) {
+  const t = useTranslations("errors.notFound");
   return (
     <div
       className={cn(
@@ -25,26 +27,26 @@ export default function Error404({
       <GridShape />
       <div className="mx-auto w-full max-w-60.5 text-center sm:max-w-118">
         <h1 className="text-title-md xl:text-title-2xl mb-8 font-bold text-gray-800 dark:text-white/90">
-          {title}
+          {title ?? t("title")}
         </h1>
 
         <img
           src={error404}
-          alt="404"
+          alt={t("imageAlt")}
           className="dark:hidden"
           width={472}
           height={152}
         />
         <img
           src={error404Dark}
-          alt="404"
+          alt={t("imageAlt")}
           className="hidden dark:block"
           width={472}
           height={152}
         />
 
         <p className="mt-10 mb-6 text-base text-gray-700 sm:text-lg dark:text-gray-400">
-          {description}
+          {description ?? t("description")}
         </p>
 
         <Button
@@ -54,7 +56,7 @@ export default function Error404({
           nativeButton={false}
           render={<Link to={homeHref} />}
         >
-          {homeLinkText}
+          {homeLinkText ?? t("backHome")}
         </Button>
       </div>
 

@@ -12,7 +12,12 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
-import { useChangeLocale, useLocale, useTranslations } from "@/i18n";
+import {
+  translateRoleName,
+  useChangeLocale,
+  useLocale,
+  useTranslations,
+} from "@/i18n";
 import { getLanguage, languages } from "@/i18n/languages";
 import type { Locale } from "@/i18n/routing";
 import {
@@ -30,6 +35,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 export default function UserDropdown() {
   const t = useTranslations("userDropdown");
+  const tUsers = useTranslations("users");
   const session = useSession();
   const displayName =
     session.user.nickname ||
@@ -79,7 +85,9 @@ export default function UserDropdown() {
             {displayName}
           </span>
           <span className="mt-1 block text-xs text-gray-400">
-            {session.roles.join(" · ")}
+            {session.roles
+              .map((role) => translateRoleName(role, tUsers))
+              .join(" · ")}
           </span>
         </div>
 

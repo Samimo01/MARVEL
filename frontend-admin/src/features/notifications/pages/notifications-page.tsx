@@ -2,12 +2,13 @@ import { useState } from "react";
 import { PageHeading } from "@/components/shared/feature-page";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "@/i18n";
+import { useLocale, useTranslations } from "@/i18n";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
 import { useToast } from "@/components/shared/toast-provider";
 
 export default function NotificationsPage() {
   const t = useTranslations("notificationsPage");
+  const locale = useLocale();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const {
@@ -41,7 +42,7 @@ export default function NotificationsPage() {
           message:
             caught instanceof Error
               ? caught.message
-              : "Impossible de mettre à jour les notifications.",
+              : t("feedback.actionError"),
         }),
       );
   };
@@ -91,7 +92,7 @@ export default function NotificationsPage() {
             variant="outline"
             disabled={actionLoading}
             onClick={() =>
-              runAction(markAllRead, "Toutes les notifications sont lues.")
+              runAction(markAllRead, t("feedback.markAllReadSuccess"))
             }
           >
             {t("markAllRead")}
@@ -134,7 +135,7 @@ export default function NotificationsPage() {
                   <time className="mt-2 block text-xs text-gray-400">
                     {new Date(
                       notification.sent_at ?? notification.created_at,
-                    ).toLocaleString()}
+                    ).toLocaleString(locale)}
                   </time>
                 </div>
                 <div className="flex shrink-0 items-start gap-3">
@@ -146,7 +147,7 @@ export default function NotificationsPage() {
                       onClick={() =>
                         runAction(
                           () => markRead(notification.id_notif),
-                          "Notification marquée comme lue.",
+                          t("feedback.markReadSuccess"),
                         )
                       }
                     >
@@ -160,7 +161,7 @@ export default function NotificationsPage() {
                     onClick={() =>
                       runAction(
                         () => remove(notification.id_notif),
-                        "Notification supprimée.",
+                        t("feedback.deleteSuccess"),
                       )
                     }
                   >

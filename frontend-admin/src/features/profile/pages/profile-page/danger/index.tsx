@@ -6,15 +6,32 @@ import { useToast } from "@/components/shared/toast-provider";
 import DangerItem from "./danger-item";
 import { defaultDangerActions } from "./data";
 import type { DangerZoneProps } from "./types";
+import { useTranslations } from "@/i18n";
 
 export default function DangerZone({
-  title = "Danger Zone",
+  title,
   items = defaultDangerActions,
   className,
   onLogout,
   onDelete,
 }: DangerZoneProps) {
+  const t = useTranslations("profile");
   const { showToast } = useToast();
+  const actionTranslations: Record<
+    string,
+    { title: string; description: string; buttonText: string }
+  > = {
+    "logout-all": {
+      title: t("danger.logoutAllTitle"),
+      description: t("danger.logoutAllDescription"),
+      buttonText: t("danger.logoutAllAction"),
+    },
+    "delete-account": {
+      title: t("danger.deleteAccountTitle"),
+      description: t("danger.deleteAccountDescription"),
+      buttonText: t("danger.deleteAccountAction"),
+    },
+  };
 
   const handleAction = (id: string, customOnClick?: () => void) => {
     if (customOnClick) {
@@ -27,7 +44,7 @@ export default function DangerZone({
       } else {
         showToast({
           type: "error",
-          message: "La déconnexion de tous les appareils n'est pas disponible.",
+          message: t("feedback.logoutAllUnavailable"),
         });
       }
     } else if (id === "delete-account") {
@@ -36,7 +53,7 @@ export default function DangerZone({
       } else {
         showToast({
           type: "error",
-          message: "La suppression du compte n'est pas disponible.",
+          message: t("feedback.deleteAccountUnavailable"),
         });
       }
     }
@@ -50,16 +67,22 @@ export default function DangerZone({
       )}
     >
       <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-        {title}
+        {title ?? t("danger.title")}
       </h4>
 
       <div className="mt-1">
         {items.map((item, index) => (
           <DangerItem
             key={item.id}
-            title={item.title}
-            description={item.description}
-            buttonText={item.buttonText}
+            title={actionTranslations[item.id]?.title ?? item.title ?? ""}
+            description={
+              actionTranslations[item.id]?.description ??
+              item.description ??
+              ""
+            }
+            buttonText={
+              actionTranslations[item.id]?.buttonText ?? item.buttonText ?? ""
+            }
             icon={item.icon}
             variant={item.variant}
             hasDivider={index < items.length - 1}

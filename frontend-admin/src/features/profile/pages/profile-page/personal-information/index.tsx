@@ -9,6 +9,7 @@ import { useToast } from "@/components/shared/toast-provider";
 import { PencilIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useState } from "react";
+import { translateRoleName, useTranslations } from "@/i18n";
 import EditPersonalInfoDialog from "./edit-dialog";
 import InfoField from "./info-field";
 import type { PersonalInfo, PersonalInfoCardProps } from "./types";
@@ -16,11 +17,12 @@ import type { PersonalInfo, PersonalInfoCardProps } from "./types";
 export default function PersonalInformationSection({
   className,
 }: PersonalInfoCardProps) {
+  const t = useTranslations("profile");
   const { session, updateSession } = useMutableSession();
   const { showToast } = useToast();
   const profileData: PersonalInfo = {
     fullName: `${session.user.firstname} ${session.user.lastname}`.trim(),
-    role: session.roles.join(", "),
+    role: session.roles.map((role) => translateRoleName(role, t)).join(", "),
     location: "",
     firstName: session.user.firstname,
     lastName: session.user.lastname,
@@ -49,7 +51,7 @@ export default function PersonalInformationSection({
       });
       showToast({
         type: "success",
-        message: "Informations personnelles mises à jour.",
+        message: t("feedback.personalInfoUpdated"),
       });
       setIsDialogOpen(false);
     } catch (caught) {
@@ -64,7 +66,7 @@ export default function PersonalInformationSection({
                   ? (caught.detail as { detail: unknown }).detail
                   : caught.message,
               )
-            : "Impossible de mettre à jour le profil.",
+            : t("feedback.profileUpdateError"),
       });
     }
   };
@@ -80,7 +82,7 @@ export default function PersonalInformationSection({
         {/* Top Header Row: Title & Edit Button */}
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-base font-semibold text-gray-800 sm:text-lg dark:text-white/90">
-            Informations personnelles
+            {t("personal.title")}
           </h2>
 
           <Button
@@ -91,7 +93,7 @@ export default function PersonalInformationSection({
             className="h-9 gap-2 px-3.5"
           >
             <PencilIcon className="size-4.5" />
-            <span>Modifier</span>
+            <span>{t("actions.edit")}</span>
           </Button>
         </div>
 
@@ -111,13 +113,13 @@ export default function PersonalInformationSection({
 
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-6">
-            <InfoField label="Prénom" value={profileData.firstName} />
-            <InfoField label="Adresse e-mail" value={profileData.email} />
+            <InfoField label={t("personal.firstName")} value={profileData.firstName} />
+            <InfoField label={t("personal.email")} value={profileData.email} />
           </div>
 
           <div className="flex flex-col gap-6">
-            <InfoField label="Nom" value={profileData.lastName} />
-            <InfoField label="Téléphone" value={profileData.phone} />
+            <InfoField label={t("personal.lastName")} value={profileData.lastName} />
+            <InfoField label={t("personal.phone")} value={profileData.phone} />
           </div>
         </div>
       </Card>

@@ -59,6 +59,8 @@
   "header": {
     "searchPlaceholder": "Search or type command...",
     "toggleSidebar": "Toggle Sidebar",
+    "toggleApplicationMenu": "Toggle application menu",
+    "toggleTheme": "Change theme",
     "notifications": {
       "title": "Notification",
       "unreadCount": "{count} unread",
@@ -90,7 +92,13 @@
     "retry": "Retry",
     "total": "{count} notification(s)",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "feedback": {
+      "actionError": "Unable to update notifications.",
+      "markAllReadSuccess": "All notifications have been marked as read.",
+      "markReadSuccess": "Notification marked as read.",
+      "deleteSuccess": "Notification deleted."
+    }
   },
   "userDropdown": {
     "team": "MARVEL team",
@@ -1009,6 +1017,227 @@
       "clothingAndShoes": "Clothing and shoes"
     }
   },
+  "users": {
+    "heading": {
+      "title": "Users",
+      "description": "Search accounts, review their information, and manage their roles."
+    },
+    "filters": {
+      "search": "Search by name or email address",
+      "status": "Filter by status",
+      "allAccounts": "All accounts",
+      "activeAccounts": "Active accounts",
+      "inactiveAccounts": "Inactive accounts"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "title": "All users",
+      "description": "Search, status, activation, and roles",
+      "user": "User",
+      "phone": "Phone",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions",
+      "empty": "No users match the filters."
+    },
+    "actions": {
+      "details": "Details",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "assign": "Assign",
+      "revoke": "Revoke"
+    },
+    "roles": {
+      "title": "Account roles",
+      "assigned": "Assigned",
+      "unassigned": "Not assigned",
+      "names": {
+        "administrator": "Administrator",
+        "collectionManager": "Collection manager",
+        "stockManager": "Stock manager",
+        "treasurer": "Treasurer",
+        "volunteer": "Volunteer",
+        "beneficiary": "Beneficiary"
+      }
+    },
+    "detail": {
+      "title": "User details",
+      "description": "Account information, status, and role assignments.",
+      "email": "Email address",
+      "phone": "Phone",
+      "status": "Status",
+      "createdAt": "Created",
+      "roles": "Roles",
+      "activity": "Related activity"
+    },
+    "activity": {
+      "campaigns": "Campaigns: {count}",
+      "missions": "Missions: {count}",
+      "financialDonations": "Financial donations: {count}",
+      "naturalDonations": "In-kind donations: {count}",
+      "collects": "Collections: {count}",
+      "operations": "Transactions: {count}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "page": "Page {page}",
+      "next": "Next"
+    },
+    "confirm": {
+      "deactivate": "Deactivate this account? Its active sessions will be invalidated.",
+      "revokeRole": "Revoke the {role} role?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "detailLoadError": "Unable to load the user.",
+      "activateSuccess": "Account activated.",
+      "deactivateSuccess": "Account deactivated.",
+      "accountUpdateError": "Unable to update the account.",
+      "roleUpdateSuccess": "Role assignment updated.",
+      "roleUpdateError": "Unable to update the role."
+    }
+  },
+  "profile": {
+    "page": {
+      "title": "Profile",
+      "description": "Manage administrator account information."
+    },
+    "actions": {
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving…",
+      "close": "Close"
+    },
+    "roles": {
+      "names": {
+        "administrator": "Administrator",
+        "collectionManager": "Collection manager",
+        "stockManager": "Stock manager",
+        "treasurer": "Treasurer",
+        "volunteer": "Volunteer",
+        "beneficiary": "Beneficiary"
+      }
+    },
+    "personal": {
+      "title": "Personal information",
+      "editTitle": "Edit personal information",
+      "editDescription": "Update the information associated with your account.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email address",
+      "phone": "Phone",
+      "firstNamePlaceholder": "Enter first name",
+      "lastNamePlaceholder": "Enter last name",
+      "emailPlaceholder": "address@example.com",
+      "phonePlaceholder": "05 00 00 00 00",
+      "validation": {
+        "nameMinLength": "This field must contain at least {min} characters.",
+        "emailRequired": "Email address is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "phoneInvalid": "The phone number must start with 05, 06, or 07."
+      }
+    },
+    "address": {
+      "title": "Address",
+      "editTitle": "Edit address",
+      "editDescription": "Update your profile information.",
+      "country": "Country",
+      "cityState": "City / region",
+      "postalCode": "Postal code",
+      "taxId": "Tax ID",
+      "validation": {
+        "countryRequired": "Country is required.",
+        "cityStateRequired": "City or region is required.",
+        "postalCodeRequired": "Postal code is required.",
+        "taxIdRequired": "Tax ID is required."
+      }
+    },
+    "security": {
+      "title": "Security",
+      "password": "Password",
+      "passwordDescription": "Change the password used to access your account.",
+      "twoFactor": "Two-factor authentication (2FA)",
+      "twoFactorUnavailable": "This feature is not enabled by the backend.",
+      "toggleTwoFactor": "Enable or disable two-factor authentication"
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Use a strong password to protect your account.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm password",
+      "currentPlaceholder": "Enter current password",
+      "newPlaceholder": "Enter new password",
+      "confirmPlaceholder": "Confirm new password",
+      "validation": {
+        "currentRequired": "Current password is required.",
+        "newMinLength": "The new password must contain at least {min} characters.",
+        "confirmRequired": "Please confirm the new password.",
+        "mismatch": "Passwords do not match.",
+        "mustDiffer": "The new password must differ from the current password."
+      }
+    },
+    "danger": {
+      "title": "Danger zone",
+      "logoutAllTitle": "Sign out all devices",
+      "logoutAllDescription": "End all active sessions.",
+      "logoutAllAction": "Sign out",
+      "deleteAccountTitle": "Delete account",
+      "deleteAccountDescription": "Permanently remove your account and all its data.",
+      "deleteAccountAction": "Delete"
+    },
+    "feedback": {
+      "personalInfoUpdated": "Personal information updated.",
+      "profileUpdateError": "Unable to update the profile.",
+      "addressUpdated": "Address updated.",
+      "passwordUpdated": "Password changed successfully.",
+      "passwordUpdateError": "Unable to change the password.",
+      "logoutAllUnavailable": "Signing out of all devices is unavailable.",
+      "deleteAccountUnavailable": "Account deletion is unavailable."
+    }
+  },
+  "auth": {
+    "title": "Back-office sign in",
+    "description": "Sign in with your authorized member account.",
+    "backToPublicSite": "MARVEL — return to the public website",
+    "accessNotice": "Access is restricted to members with an active management role. If your account is not authorized, contact an association administrator.",
+    "backToAssociation": "Return to the association website",
+    "form": {
+      "email": "Email address",
+      "emailPlaceholder": "name@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "pending": "Signing in…",
+      "submit": "Sign in"
+    },
+    "errors": {
+      "noBackofficeRole": "Your account is valid, but it does not have a role authorized to access the back office.",
+      "roleAndLogoutFailure": "Your account has no role authorized for the back office, and the session could not be closed. Contact an administrator before trying again.",
+      "invalidInput": "Enter a valid email address and password.",
+      "invalidCredentials": "Incorrect email address or password.",
+      "connectionUnavailable": "Sign-in is temporarily unavailable. Please try again."
+    }
+  },
+  "errors": {
+    "notFound": {
+      "title": "ERROR",
+      "metaTitle": "Page not found | MARVEL",
+      "description": "We can’t seem to find the page you are looking for!",
+      "backHome": "Back to Home Page",
+      "imageAlt": "404 error illustration"
+    },
+    "accessDenied": {
+      "title": "Access denied",
+      "description": "You do not have the required permissions.",
+      "message": "Your account does not have the roles required to view this page.",
+      "backToDashboard": "Back to dashboard"
+    }
+  },
   "treasury": {
     "heading": {
       "title": "Treasury",
@@ -1143,10 +1372,5 @@
       "openSuccess": "PDF receipt opened in a new tab.",
       "openError": "Unable to display the receipt."
     }
-  },
-  "notFound": {
-    "error": "ERROR",
-    "message": "We can’t seem to find the page you are looking for!",
-    "backHome": "Back to Home Page"
   }
 }

@@ -3,8 +3,10 @@ import { ApiError } from "@/app/api-client";
 import { BACKOFFICE_ROLES, hasAnyRole } from "@/app/auth/permissions";
 import { getCurrentSession, login, logout } from "@/features/auth/api";
 import type { LoginPayload } from "@/features/auth/types";
+import { useTranslations } from "@/i18n";
 
 export function useLogin() {
+  const t = useTranslations("auth");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,8 +30,8 @@ export function useLogin() {
 
         setError(
           sessionClosed
-            ? "Votre compte est valide, mais il ne possède aucun rôle autorisé à accéder au back-office."
-            : "Votre compte ne possède aucun rôle autorisé pour le back-office et la fermeture de session a échoué. Contactez un administrateur avant de réessayer.",
+            ? t("errors.noBackofficeRole")
+            : t("errors.roleAndLogoutFailure"),
         );
         return false;
       }
@@ -38,15 +40,15 @@ export function useLogin() {
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 422) {
         setError(
-          "Veuillez saisir une adresse e-mail valide et un mot de passe.",
+          t("errors.invalidInput"),
         );
       } else if (caught instanceof ApiError && caught.status === 401) {
-        setError("Adresse e-mail ou mot de passe incorrect.");
+        setError(t("errors.invalidCredentials"));
       } else {
         setError(
           caught instanceof Error
             ? caught.message
-            : "La connexion est momentanément impossible. Veuillez réessayer.",
+            : t("errors.connectionUnavailable"),
         );
       }
       return false;

@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useTranslations } from "@/i18n";
+import { useLocale, useTranslations } from "@/i18n";
 import { BellIcon, XIcon } from "@/icons";
 import { cn } from "@/utils";
 import { useState } from "react";
@@ -15,6 +15,7 @@ import { useNotifications } from "@/features/notifications/hooks/use-notificatio
 
 export default function NotificationDropdown() {
   const t = useTranslations("header.notifications");
+  const locale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const {
     notifications,
@@ -134,7 +135,9 @@ export default function NotificationDropdown() {
                 </p>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <time className="text-xs text-gray-400">
-                    {new Date(item.sent_at ?? item.created_at).toLocaleString()}
+                    {new Date(
+                      item.sent_at ?? item.created_at,
+                    ).toLocaleString(locale)}
                   </time>
                   <div className="flex gap-2">
                     {!item.is_read && (

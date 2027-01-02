@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslations } from "@/i18n";
 
 type LoginFormProps = {
   email: string;
@@ -28,6 +29,7 @@ export default function LoginForm({
   onRememberMeChange,
   onSubmit,
 }: LoginFormProps) {
+  const t = useTranslations("auth");
   return (
     <form className="space-y-5" onSubmit={onSubmit}>
       {error && (
@@ -37,12 +39,12 @@ export default function LoginForm({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="login-email">Adresse e-mail</Label>
+        <Label htmlFor="login-email">{t("form.email")}</Label>
         <Input
           id="login-email"
           type="email"
           name="email"
-          placeholder="nom@exemple.com"
+          placeholder={t("form.emailPlaceholder")}
           autoComplete="username"
           value={email}
           onChange={(event) => onEmailChange(event.target.value)}
@@ -52,12 +54,12 @@ export default function LoginForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="login-password">Mot de passe</Label>
+        <Label htmlFor="login-password">{t("form.password")}</Label>
         <Input
           id="login-password"
           type="password"
           name="password"
-          placeholder="Saisissez votre mot de passe"
+          placeholder={t("form.passwordPlaceholder")}
           autoComplete="current-password"
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
@@ -74,12 +76,12 @@ export default function LoginForm({
           disabled={pending}
         />
         <Label htmlFor="remember-me" className="cursor-pointer font-normal">
-          Se souvenir de moi
+          {t("form.rememberMe")}
         </Label>
       </div>
 
       <Button type="submit" className="w-full" size="lg" disabled={pending}>
-        {pending ? "Connexion en cours…" : "Se connecter"}
+        {pending ? t("form.pending") : t("form.submit")}
       </Button>
     </form>
   );
