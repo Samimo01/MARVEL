@@ -556,6 +556,170 @@
       "signInUpdateError": "Unable to update the registration."
     }
   },
+  "stock": {
+    "heading": {
+      "title": "Stock",
+      "description": "View available quantities by category."
+    },
+    "actions": {
+      "create": "New stock",
+      "details": "Details",
+      "edit": "Edit",
+      "adjust": "Adjust",
+      "delete": "Delete"
+    },
+    "filters": {
+      "search": "Search for an item",
+      "category": "Filter by category",
+      "allCategories": "All categories",
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "available": "Available",
+      "low": "Low stock"
+    },
+    "table": {
+      "title": "Stock levels",
+      "description": "Available quantities and alert thresholds.",
+      "item": "Item",
+      "category": "Category",
+      "quantity": "Quantity",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No items match the filters."
+    },
+    "dialog": {
+      "createTitle": "New stock",
+      "editTitle": "Edit stock",
+      "description": "Set the object type, title, and alert threshold.",
+      "objectType": "Object type",
+      "selectObjectType": "Select a type",
+      "objectTypeRequired": "Select an object type.",
+      "itemTitle": "Title",
+      "alertThreshold": "Alert threshold",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create"
+    },
+    "adjust": {
+      "title": "Adjust quantity",
+      "description": "This operation replaces the available stock quantity.",
+      "quantity": "New quantity",
+      "reason": "Reason",
+      "reasonPlaceholder": "Inventory count, correction…",
+      "cancel": "Cancel",
+      "submit": "Adjust"
+    },
+    "confirm": {
+      "delete": "Delete stock “{title}”?"
+    },
+    "detail": {
+      "title": "Stock details",
+      "category": "Category: {category}",
+      "itemsStored": "Stored items",
+      "noItems": "No items are stored in this stock.",
+      "noDescription": "Item without a description",
+      "receivedQuantity": "Received quantity"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load stock.",
+      "objectTypesLoadError": "Unable to load object types.",
+      "detailLoadError": "Unable to load stock details.",
+      "saveError": "Unable to save stock.",
+      "createSuccess": "Stock created.",
+      "updateSuccess": "Stock updated.",
+      "deleteSuccess": "Stock deleted.",
+      "deleteError": "Unable to delete stock.",
+      "adjustSuccess": "Quantity adjusted.",
+      "adjustError": "Unable to adjust the quantity."
+    }
+  },
+  "distributions": {
+    "heading": {
+      "title": "Distributions",
+      "description": "Track preparation and delivery of assistance."
+    },
+    "actions": {
+      "create": "New distribution",
+      "details": "Details",
+      "edit": "Edit",
+      "stockOut": "Issue from stock",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "filters": {
+      "status": "Filter by status",
+      "allStatuses": "All statuses"
+    },
+    "statuses": {
+      "planned": "Planned",
+      "stockExited": "Issued from stock",
+      "delivered": "Delivered",
+      "canceled": "Canceled"
+    },
+    "table": {
+      "title": "Distributions",
+      "description": "Preparation, stock issue, and delivery.",
+      "reference": "Reference",
+      "beneficiary": "Beneficiary record",
+      "date": "Date",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No distributions match the filter."
+    },
+    "dialog": {
+      "createTitle": "New distribution",
+      "editTitle": "Edit distribution",
+      "description": "Select an active beneficiary record, stock, and quantity.",
+      "beneficiary": "Beneficiary",
+      "selectBeneficiary": "Select an active record",
+      "date": "Scheduled date",
+      "stock": "Stock",
+      "selectStock": "Select stock",
+      "available": "{quantity} available",
+      "quantity": "Quantity",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create"
+    },
+    "detail": {
+      "title": "Distribution",
+      "description": "Status, scheduled date, and stock lines.",
+      "beneficiary": "Beneficiary record",
+      "beneficiaryUnavailable": "Name unavailable",
+      "date": "Date",
+      "dateUndefined": "Not set",
+      "status": "Status",
+      "stockUnavailable": "Item name unavailable",
+      "quantity": "quantity",
+      "noLines": "No items in this distribution."
+    },
+    "confirm": {
+      "stockOut": "Issue items from stock?",
+      "confirmDelivery": "Confirm delivery to the beneficiary?",
+      "cancel": "Cancel this distribution?"
+    },
+    "feedback": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "listLoadError": "Unable to load distributions.",
+      "optionsLoadError": "Unable to load distribution form data.",
+      "beneficiaryNamesLoadError": "Unable to load some beneficiary record names.",
+      "detailLoadError": "Unable to load distribution details.",
+      "saveError": "Unable to save the distribution.",
+      "createSuccess": "Distribution created.",
+      "updateSuccess": "Distribution updated.",
+      "stockOutSuccess": "Items issued from stock.",
+      "stockOutError": "Unable to issue items from stock.",
+      "confirmSuccess": "Distribution confirmed.",
+      "confirmError": "Unable to confirm the distribution.",
+      "cancelSuccess": "Distribution canceled.",
+      "cancelError": "Unable to cancel the distribution."
+    }
+  },
   "requests": {
     "heading": {
       "title": "Requests to review",

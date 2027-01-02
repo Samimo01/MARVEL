@@ -15,8 +15,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { StockItem, StockNaturalItem } from "@/features/stock/types";
+import { translateCategoryName } from "@/features/natural-donations/categories";
+import { useTranslations } from "@/i18n";
 
 export default function StockPage() {
+  const t = useTranslations("stock");
+  const tCategories = useTranslations("naturalDonations");
   const {
     data,
     loading,
@@ -57,7 +61,9 @@ export default function StockPage() {
       setDetailItems(await listItems(row.id_stock));
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger le détail.",
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -67,8 +73,8 @@ export default function StockPage() {
   return (
     <div>
       <PageHeading
-        title="Stock"
-        description="Consultez les quantités disponibles par catégorie."
+        title={t("heading.title")}
+        description={t("heading.description")}
         action={
           <Button
             onClick={() => {
@@ -76,7 +82,7 @@ export default function StockPage() {
               setFormOpen(true);
             }}
           >
-            Nouveau stock
+            {t("actions.create")}
           </Button>
         }
       />
@@ -84,8 +90,12 @@ export default function StockPage() {
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}{" "}
-          <button type="button" onClick={() => void reload()} className="font-medium underline">
-            Réessayer
+          <button
+            type="button"
+            onClick={() => void reload()}
+            className="font-medium underline"
+          >
+            {t("feedback.retry")}
           </button>
         </p>
       )}
@@ -94,18 +104,19 @@ export default function StockPage() {
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Rechercher un article"
+          placeholder={t("filters.search")}
+          aria-label={t("filters.search")}
         />
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value)}
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par catégorie"
+          aria-label={t("filters.category")}
         >
-          <option value="all">Toutes les catégories</option>
+          <option value="all">{t("filters.allCategories")}</option>
           {categories.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {translateCategoryName(item, tCategories)}
             </option>
           ))}
         </select>
@@ -113,12 +124,12 @@ export default function StockPage() {
           value={status}
           onChange={(event) => setStatus(event.target.value)}
           className="h-11 rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
-          aria-label="Filtrer par état"
+          aria-label={t("filters.status")}
         >
-          <option value="all">Tous les états</option>
+          <option value="all">{t("filters.allStatuses")}</option>
           {statuses.map((item) => (
             <option key={item} value={item}>
-              {item === "available" ? "Disponible" : "Stock faible"}
+              {t(item === "available" ? "statuses.available" : "statuses.low")}
             </option>
           ))}
         </select>
@@ -138,21 +149,21 @@ export default function StockPage() {
           setAdjustOpen(true);
         }}
         onDelete={(row) => {
-          if (window.confirm(`Supprimer le stock "${row.title}" ?`)) {
+          if (window.confirm(t("confirm.delete", { title: row.title }))) {
             void remove(row.id_stock)
               .then(() =>
                 showToast({
                   type: "success",
-                  message: "Stock supprimé.",
+                  message: t("feedback.deleteSuccess"),
                 }),
               )
               .catch((caught) =>
                 showToast({
-                type: "error",
-                message:
-                  caught instanceof Error
-                    ? caught.message
-                    : "Impossible de supprimer le stock.",
+                  type: "error",
+                  message:
+                    caught instanceof Error
+                      ? caught.message
+                      : t("feedback.deleteError"),
                 }),
               );
           }
@@ -167,14 +178,13 @@ export default function StockPage() {
         onSave={(payload) =>
           editing
             ? update(editing.id_stock, payload)
-            : "id_object" in payload &&
-                typeof payload.id_object === "string"
+            : "id_object" in payload && typeof payload.id_object === "string"
               ? create({
                   id_object: payload.id_object,
                   title: typeof payload.title === "string" ? payload.title : "",
                   limit_alert: payload.limit_alert ?? null,
                 })
-              : Promise.reject(new Error("Sélectionnez un type d'objet."))
+              : Promise.reject(new Error(t("dialog.objectTypeRequired")))
         }
       />
 
@@ -192,29 +202,43 @@ export default function StockPage() {
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{detail?.title ?? "Détail du stock"}</DialogTitle>
+            <DialogTitle>{detail?.title ?? t("detail.title")}</DialogTitle>
             <DialogDescription>
-              {detail?.category ? `Catégorie : ${detail.category}` : "Articles rangés"}
+              {detail?.category
+                ? t("detail.category", {
+                    category: translateCategoryName(
+                      detail.category,
+                      tCategories,
+                    ),
+                  })
+                : t("detail.itemsStored")}
             </DialogDescription>
           </DialogHeader>
-          {detailLoading && <p role="status">Chargement…</p>}
-          {detailError && <p role="alert" className="text-sm text-red-600">{detailError}</p>}
-          {!detailLoading && !detailError && (
-            detailItems.length === 0 ? (
-              <p className="text-sm text-gray-500">Aucun article rangé dans ce stock.</p>
+          {detailLoading && <p role="status">{t("feedback.loading")}</p>}
+          {detailError && (
+            <p role="alert" className="text-sm text-red-600">
+              {detailError}
+            </p>
+          )}
+          {!detailLoading &&
+            !detailError &&
+            (detailItems.length === 0 ? (
+              <p className="text-sm text-gray-500">{t("detail.noItems")}</p>
             ) : (
               <div className="divide-y rounded-lg border border-gray-100 dark:border-gray-800">
                 {detailItems.map((item) => (
                   <div key={item.id_nat} className="px-4 py-3">
-                    <p className="font-medium">{item.description ?? "Article sans description"}</p>
+                    <p className="font-medium">
+                      {item.description ?? t("detail.noDescription")}
+                    </p>
                     <p className="text-xs text-gray-500">
-                      Quantité reçue : {item.received_quantity ?? "—"}
+                      {t("detail.receivedQuantity")}:{" "}
+                      {item.received_quantity ?? "—"}
                     </p>
                   </div>
                 ))}
               </div>
-            )
-          )}
+            ))}
         </DialogContent>
       </Dialog>
     </div>

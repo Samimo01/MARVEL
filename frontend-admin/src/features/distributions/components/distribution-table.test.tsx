@@ -1,7 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import DistributionTable from "@/features/distributions/components/distribution-table";
+import i18n from "@/i18n/config";
 
 describe("DistributionTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders planned actions for stock managers", () => {
     const callbacks = {
       onDetail: vi.fn(),
@@ -28,6 +33,7 @@ describe("DistributionTable", () => {
     );
 
     expect(screen.getByText("Ada Admin")).toBeInTheDocument();
+    expect(screen.getByText("Planifiée")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Sortir du stock" }));
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
@@ -65,13 +71,15 @@ describe("DistributionTable", () => {
   it("hides stock actions for collection-only users", () => {
     render(
       <DistributionTable
-        rows={[{
-          id_distribution: "dist-1",
-          id_ben_file: "ben-1",
-          status: "Planned",
-          distribution_date: null,
-          created_at: "2026-01-01",
-        }]}
+        rows={[
+          {
+            id_distribution: "dist-1",
+            id_ben_file: "ben-1",
+            status: "Planned",
+            distribution_date: null,
+            created_at: "2026-01-01",
+          },
+        ]}
         beneficiaryNames={new Map()}
         loading={false}
         canPerformStockActions={false}
@@ -82,6 +90,8 @@ describe("DistributionTable", () => {
         onCancel={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Sortir du stock" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Sortir du stock" }),
+    ).not.toBeInTheDocument();
   });
 });

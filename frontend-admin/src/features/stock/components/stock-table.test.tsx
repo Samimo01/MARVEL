@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import StockTable from "@/features/stock/components/stock-table";
+import i18n from "@/i18n/config";
 
 const stock = {
   id_stock: "stock-1",
@@ -12,6 +13,10 @@ const stock = {
 };
 
 describe("StockTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders low stock and invokes stock actions", () => {
     const callbacks = {
       onDetail: vi.fn(),
@@ -24,6 +29,7 @@ describe("StockTable", () => {
     );
 
     expect(screen.getByText("Stock faible")).toBeInTheDocument();
+    expect(screen.getByText("Nourriture")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Détail" }));
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Ajuster" }));
@@ -47,6 +53,8 @@ describe("StockTable", () => {
         onDelete={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Supprimer" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -1,8 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 import StockDialog from "@/features/stock/components/stock-dialog";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 describe("StockDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("requires a title and object type for creation", () => {
     render(
       <StockDialog
@@ -10,7 +15,12 @@ describe("StockDialog", () => {
         onOpenChange={vi.fn()}
         stock={null}
         objectTypes={[
-          { id_object: "object-1", name: "Alimentaire", description: null, is_active: true },
+          {
+            id_object: "object-1",
+            name: "Alimentaire",
+            description: null,
+            is_active: true,
+          },
         ]}
         onSave={vi.fn()}
       />,
@@ -27,7 +37,12 @@ describe("StockDialog", () => {
         onOpenChange={vi.fn()}
         stock={null}
         objectTypes={[
-          { id_object: "object-1", name: "Alimentaire", description: null, is_active: true },
+          {
+            id_object: "object-1",
+            name: "Alimentaire",
+            description: null,
+            is_active: true,
+          },
         ]}
         onSave={onSave}
       />,
@@ -62,7 +77,12 @@ describe("StockDialog", () => {
         onOpenChange={vi.fn()}
         stock={null}
         objectTypes={[
-          { id_object: "object-1", name: "Alimentaire", description: null, is_active: true },
+          {
+            id_object: "object-1",
+            name: "Alimentaire",
+            description: null,
+            is_active: true,
+          },
         ]}
         onSave={onSave}
       />,
@@ -76,6 +96,8 @@ describe("StockDialog", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Créer" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Objet introuvable.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Objet introuvable.",
+    );
   });
 });

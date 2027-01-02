@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import DistributionDialog from "@/features/distributions/components/distribution-dialog";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const beneficiary = {
   id_ben_file: "ben-1",
@@ -36,6 +37,10 @@ const beneficiary = {
 };
 
 describe("DistributionDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("requires beneficiary, stock and quantity", () => {
     render(
       <DistributionDialog
@@ -59,7 +64,15 @@ describe("DistributionDialog", () => {
         distribution={null}
         beneficiaries={[beneficiary]}
         stocks={[
-          { id_stock: "stock-1", id_object: "object-1", title: "Riz", object_type: "Alimentaire", category: "Alimentaire", available_quantity: "12", limit_alert: null },
+          {
+            id_stock: "stock-1",
+            id_object: "object-1",
+            title: "Riz",
+            object_type: "Alimentaire",
+            category: "Alimentaire",
+            available_quantity: "12",
+            limit_alert: null,
+          },
         ]}
         onSave={onSave}
       />,
@@ -68,7 +81,9 @@ describe("DistributionDialog", () => {
     const comboboxes = screen.getAllByRole("combobox");
     fireEvent.change(comboboxes[0], { target: { value: "ben-1" } });
     fireEvent.change(comboboxes[1], { target: { value: "stock-1" } });
-    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "12" } });
+    fireEvent.change(screen.getByRole("spinbutton"), {
+      target: { value: "12" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Créer" }));
 
     await vi.waitFor(() =>
@@ -89,7 +104,15 @@ describe("DistributionDialog", () => {
         distribution={null}
         beneficiaries={[beneficiary]}
         stocks={[
-          { id_stock: "stock-1", id_object: "object-1", title: "Riz", object_type: "Alimentaire", category: "Alimentaire", available_quantity: "12", limit_alert: null },
+          {
+            id_stock: "stock-1",
+            id_object: "object-1",
+            title: "Riz",
+            object_type: "Alimentaire",
+            category: "Alimentaire",
+            available_quantity: "12",
+            limit_alert: null,
+          },
         ]}
         onSave={onSave}
       />,
@@ -98,9 +121,13 @@ describe("DistributionDialog", () => {
     const comboboxes = screen.getAllByRole("combobox");
     fireEvent.change(comboboxes[0], { target: { value: "ben-1" } });
     fireEvent.change(comboboxes[1], { target: { value: "stock-1" } });
-    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "12" } });
+    fireEvent.change(screen.getByRole("spinbutton"), {
+      target: { value: "12" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Créer" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Stock insuffisant.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Stock insuffisant.",
+    );
   });
 });

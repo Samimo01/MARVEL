@@ -23,8 +23,10 @@ import type {
 } from "@/features/distributions/types";
 import type { StockItem } from "@/features/stock/types";
 import type { BeneficiaryFile } from "@/features/beneficiaries/types";
+import { useTranslations } from "@/i18n";
 
 export function useDistributions() {
+  const t = useTranslations("distributions");
   const { roles } = useSession();
   const [status, setStatus] = useState("all");
   const [data, setData] = useState<DistributionListItem[] | null>(null);
@@ -51,12 +53,12 @@ export function useDistributions() {
       );
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Impossible de charger les distributions.",
+        caught instanceof Error ? caught.message : t("feedback.listLoadError"),
       );
     } finally {
       setLoading(false);
     }
-  }, [status]);
+  }, [status, t]);
 
   useEffect(() => {
     void reload();
@@ -75,10 +77,10 @@ export function useDistributions() {
         setError(
           caught instanceof Error
             ? caught.message
-            : "Impossible de charger les données de création.",
+            : t("feedback.optionsLoadError"),
         ),
       );
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!data || data.length === 0) {
@@ -100,7 +102,9 @@ export function useDistributions() {
       return;
     }
 
-    missingBeneficiaryIds.forEach((id) => requestedBeneficiaryIds.current.add(id));
+    missingBeneficiaryIds.forEach((id) =>
+      requestedBeneficiaryIds.current.add(id),
+    );
     void Promise.allSettled(
       missingBeneficiaryIds.map(async (id) => {
         const beneficiary = await getBeneficiary(id);
@@ -127,10 +131,10 @@ export function useDistributions() {
         setAdditionalBeneficiaryNames((current) => ({ ...current, ...names }));
       }
       if (hasErrors) {
-        setError("Impossible de charger le nom de certains dossiers.");
+        setError(t("feedback.beneficiaryNamesLoadError"));
       }
     });
-  }, [data, beneficiaries]);
+  }, [data, beneficiaries, t]);
 
   const openDetail = async (id: string) => {
     setDetailLoading(true);
@@ -142,7 +146,9 @@ export function useDistributions() {
       return nextDetail;
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger le détail.",
+        caught instanceof Error
+          ? caught.message
+          : t("feedback.detailLoadError"),
       );
       return null;
     } finally {
@@ -186,11 +192,8 @@ export function useDistributions() {
       runMutation(() => createDistribution(payload)),
     update: (id: string, payload: DistributionUpdatePayload) =>
       runMutation(() => updateDistribution(id, payload)),
-    stockOut: (id: string) =>
-      runMutation(() => stockOutDistribution(id)),
-    confirm: (id: string) =>
-      runMutation(() => confirmDistribution(id)),
-    cancel: (id: string) =>
-      runMutation(() => cancelDistribution(id)),
+    stockOut: (id: string) => runMutation(() => stockOutDistribution(id)),
+    confirm: (id: string) => runMutation(() => confirmDistribution(id)),
+    cancel: (id: string) => runMutation(() => cancelDistribution(id)),
   };
 }

@@ -556,6 +556,170 @@
       "signInUpdateError": "Impossible de modifier l’inscription."
     }
   },
+  "stock": {
+    "heading": {
+      "title": "Stock",
+      "description": "Consultez les quantités disponibles par catégorie."
+    },
+    "actions": {
+      "create": "Nouveau stock",
+      "details": "Détail",
+      "edit": "Modifier",
+      "adjust": "Ajuster",
+      "delete": "Supprimer"
+    },
+    "filters": {
+      "search": "Rechercher un article",
+      "category": "Filtrer par catégorie",
+      "allCategories": "Toutes les catégories",
+      "status": "Filtrer par état",
+      "allStatuses": "Tous les états"
+    },
+    "statuses": {
+      "available": "Disponible",
+      "low": "Stock faible"
+    },
+    "table": {
+      "title": "État du stock",
+      "description": "Quantités disponibles et seuils d'alerte.",
+      "item": "Article",
+      "category": "Catégorie",
+      "quantity": "Quantité",
+      "status": "État",
+      "actions": "Actions",
+      "empty": "Aucun article ne correspond aux filtres."
+    },
+    "dialog": {
+      "createTitle": "Nouveau stock",
+      "editTitle": "Modifier le stock",
+      "description": "Définissez le type d'objet, le titre et le seuil d'alerte.",
+      "objectType": "Type d'objet",
+      "selectObjectType": "Sélectionner un type",
+      "objectTypeRequired": "Sélectionnez un type d'objet.",
+      "itemTitle": "Titre",
+      "alertThreshold": "Seuil d'alerte",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "create": "Créer"
+    },
+    "adjust": {
+      "title": "Ajuster la quantité",
+      "description": "Cette opération remplace la quantité disponible du stock.",
+      "quantity": "Nouvelle quantité",
+      "reason": "Motif",
+      "reasonPlaceholder": "Inventaire, correction…",
+      "cancel": "Annuler",
+      "submit": "Ajuster"
+    },
+    "confirm": {
+      "delete": "Supprimer le stock « {title} » ?"
+    },
+    "detail": {
+      "title": "Détail du stock",
+      "category": "Catégorie : {category}",
+      "itemsStored": "Articles rangés",
+      "noItems": "Aucun article rangé dans ce stock.",
+      "noDescription": "Article sans description",
+      "receivedQuantity": "Quantité reçue"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "listLoadError": "Impossible de charger le stock.",
+      "objectTypesLoadError": "Impossible de charger les types d'objets.",
+      "detailLoadError": "Impossible de charger le détail du stock.",
+      "saveError": "Impossible d'enregistrer le stock.",
+      "createSuccess": "Stock créé.",
+      "updateSuccess": "Stock mis à jour.",
+      "deleteSuccess": "Stock supprimé.",
+      "deleteError": "Impossible de supprimer le stock.",
+      "adjustSuccess": "Quantité ajustée.",
+      "adjustError": "Impossible d'ajuster la quantité."
+    }
+  },
+  "distributions": {
+    "heading": {
+      "title": "Distributions",
+      "description": "Suivez la préparation et la remise des aides."
+    },
+    "actions": {
+      "create": "Nouvelle distribution",
+      "details": "Détail",
+      "edit": "Modifier",
+      "stockOut": "Sortir du stock",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
+    },
+    "filters": {
+      "status": "Filtrer par statut",
+      "allStatuses": "Tous les statuts"
+    },
+    "statuses": {
+      "planned": "Planifiée",
+      "stockExited": "Stock sorti",
+      "delivered": "Distribuée",
+      "canceled": "Annulée"
+    },
+    "table": {
+      "title": "Distributions",
+      "description": "Préparation, sortie de stock et remise.",
+      "reference": "Référence",
+      "beneficiary": "Dossier",
+      "date": "Date",
+      "status": "Statut",
+      "actions": "Actions",
+      "empty": "Aucune distribution ne correspond au filtre."
+    },
+    "dialog": {
+      "createTitle": "Nouvelle distribution",
+      "editTitle": "Modifier la distribution",
+      "description": "Sélectionnez un dossier actif, un stock et une quantité.",
+      "beneficiary": "Bénéficiaire",
+      "selectBeneficiary": "Sélectionner un dossier actif",
+      "date": "Date prévue",
+      "stock": "Stock",
+      "selectStock": "Sélectionner un stock",
+      "available": "{quantity} en stock",
+      "quantity": "Quantité",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "create": "Créer"
+    },
+    "detail": {
+      "title": "Distribution",
+      "description": "Statut, date prévue et lignes de stock.",
+      "beneficiary": "Dossier",
+      "beneficiaryUnavailable": "Nom indisponible",
+      "date": "Date",
+      "dateUndefined": "Non définie",
+      "status": "Statut",
+      "stockUnavailable": "Nom d'article indisponible",
+      "quantity": "quantité",
+      "noLines": "Aucun article dans cette distribution."
+    },
+    "confirm": {
+      "stockOut": "Effectuer la sortie de stock ?",
+      "confirmDelivery": "Confirmer la remise au bénéficiaire ?",
+      "cancel": "Annuler cette distribution ?"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "listLoadError": "Impossible de charger les distributions.",
+      "optionsLoadError": "Impossible de charger les données de création.",
+      "beneficiaryNamesLoadError": "Impossible de charger le nom de certains dossiers.",
+      "detailLoadError": "Impossible de charger le détail de la distribution.",
+      "saveError": "Impossible d'enregistrer la distribution.",
+      "createSuccess": "Distribution créée.",
+      "updateSuccess": "Distribution mise à jour.",
+      "stockOutSuccess": "Sortie de stock effectuée.",
+      "stockOutError": "Sortie de stock impossible.",
+      "confirmSuccess": "Distribution confirmée.",
+      "confirmError": "Confirmation impossible.",
+      "cancelSuccess": "Distribution annulée.",
+      "cancelError": "Annulation impossible."
+    }
+  },
   "requests": {
     "heading": {
       "title": "Demandes à traiter",

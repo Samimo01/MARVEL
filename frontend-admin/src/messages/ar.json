@@ -556,6 +556,170 @@
       "signInUpdateError": "تعذر تحديث التسجيل."
     }
   },
+  "stock": {
+    "heading": {
+      "title": "المخزون",
+      "description": "اطّلع على الكميات المتاحة حسب الفئة."
+    },
+    "actions": {
+      "create": "مخزون جديد",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "adjust": "تسوية",
+      "delete": "حذف"
+    },
+    "filters": {
+      "search": "البحث عن عنصر",
+      "category": "تصفية حسب الفئة",
+      "allCategories": "جميع الفئات",
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "available": "متوفر",
+      "low": "مخزون منخفض"
+    },
+    "table": {
+      "title": "مستويات المخزون",
+      "description": "الكميات المتاحة وحدود التنبيه.",
+      "item": "العنصر",
+      "category": "الفئة",
+      "quantity": "الكمية",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد عناصر تطابق عوامل التصفية."
+    },
+    "dialog": {
+      "createTitle": "مخزون جديد",
+      "editTitle": "تعديل المخزون",
+      "description": "حدد نوع العنصر والعنوان وحد التنبيه.",
+      "objectType": "نوع العنصر",
+      "selectObjectType": "اختر نوعًا",
+      "objectTypeRequired": "يرجى اختيار نوع العنصر.",
+      "itemTitle": "العنوان",
+      "alertThreshold": "حد التنبيه",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "create": "إنشاء"
+    },
+    "adjust": {
+      "title": "تسوية الكمية",
+      "description": "تستبدل هذه العملية الكمية المتاحة في المخزون.",
+      "quantity": "الكمية الجديدة",
+      "reason": "السبب",
+      "reasonPlaceholder": "جرد، تصحيح…",
+      "cancel": "إلغاء",
+      "submit": "تسوية"
+    },
+    "confirm": {
+      "delete": "هل تريد حذف المخزون «{title}»؟"
+    },
+    "detail": {
+      "title": "تفاصيل المخزون",
+      "category": "الفئة: {category}",
+      "itemsStored": "العناصر المخزنة",
+      "noItems": "لا توجد عناصر مخزنة في هذا المخزون.",
+      "noDescription": "عنصر بلا وصف",
+      "receivedQuantity": "الكمية المستلمة"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل المخزون.",
+      "objectTypesLoadError": "تعذر تحميل أنواع العناصر.",
+      "detailLoadError": "تعذر تحميل تفاصيل المخزون.",
+      "saveError": "تعذر حفظ المخزون.",
+      "createSuccess": "تم إنشاء المخزون.",
+      "updateSuccess": "تم تحديث المخزون.",
+      "deleteSuccess": "تم حذف المخزون.",
+      "deleteError": "تعذر حذف المخزون.",
+      "adjustSuccess": "تمت تسوية الكمية.",
+      "adjustError": "تعذرت تسوية الكمية."
+    }
+  },
+  "distributions": {
+    "heading": {
+      "title": "التوزيعات",
+      "description": "تابع تحضير المساعدات وتسليمها."
+    },
+    "actions": {
+      "create": "توزيع جديد",
+      "details": "التفاصيل",
+      "edit": "تعديل",
+      "stockOut": "إخراج من المخزون",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
+    "filters": {
+      "status": "تصفية حسب الحالة",
+      "allStatuses": "جميع الحالات"
+    },
+    "statuses": {
+      "planned": "مجدول",
+      "stockExited": "تم إخراجه من المخزون",
+      "delivered": "تم التسليم",
+      "canceled": "ملغى"
+    },
+    "table": {
+      "title": "التوزيعات",
+      "description": "التحضير والإخراج من المخزون والتسليم.",
+      "reference": "المرجع",
+      "beneficiary": "ملف المستفيد",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "actions": "الإجراءات",
+      "empty": "لا توجد توزيعات تطابق عامل التصفية."
+    },
+    "dialog": {
+      "createTitle": "توزيع جديد",
+      "editTitle": "تعديل التوزيع",
+      "description": "اختر ملف مستفيد نشطًا ومخزونًا وكمية.",
+      "beneficiary": "المستفيد",
+      "selectBeneficiary": "اختر ملفًا نشطًا",
+      "date": "التاريخ المجدول",
+      "stock": "المخزون",
+      "selectStock": "اختر المخزون",
+      "available": "متاح {quantity}",
+      "quantity": "الكمية",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "create": "إنشاء"
+    },
+    "detail": {
+      "title": "التوزيع",
+      "description": "الحالة والتاريخ المجدول وبنود المخزون.",
+      "beneficiary": "ملف المستفيد",
+      "beneficiaryUnavailable": "الاسم غير متاح",
+      "date": "التاريخ",
+      "dateUndefined": "غير محدد",
+      "status": "الحالة",
+      "stockUnavailable": "اسم العنصر غير متاح",
+      "quantity": "الكمية",
+      "noLines": "لا توجد عناصر في هذا التوزيع."
+    },
+    "confirm": {
+      "stockOut": "هل تريد إخراج العناصر من المخزون؟",
+      "confirmDelivery": "هل تؤكد التسليم إلى المستفيد؟",
+      "cancel": "هل تريد إلغاء هذا التوزيع؟"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "listLoadError": "تعذر تحميل التوزيعات.",
+      "optionsLoadError": "تعذر تحميل بيانات نموذج التوزيع.",
+      "beneficiaryNamesLoadError": "تعذر تحميل أسماء بعض ملفات المستفيدين.",
+      "detailLoadError": "تعذر تحميل تفاصيل التوزيع.",
+      "saveError": "تعذر حفظ التوزيع.",
+      "createSuccess": "تم إنشاء التوزيع.",
+      "updateSuccess": "تم تحديث التوزيع.",
+      "stockOutSuccess": "تم إخراج العناصر من المخزون.",
+      "stockOutError": "تعذر إخراج العناصر من المخزون.",
+      "confirmSuccess": "تم تأكيد التوزيع.",
+      "confirmError": "تعذر تأكيد التوزيع.",
+      "cancelSuccess": "تم إلغاء التوزيع.",
+      "cancelError": "تعذر إلغاء التوزيع."
+    }
+  },
   "requests": {
     "heading": {
       "title": "الطلبات قيد المراجعة",

@@ -188,13 +188,14 @@ export function StatusPill({
     "completed",
     "received",
     "confirmed",
+    "available",
     "in_progress",
     "in_stock",
     "done",
     "valid",
   ].some((part) => normalized.includes(part))
     ? "success"
-    : ["pending", "draft", "planned", "waiting", "declare", "valid"].some(
+    : ["pending", "draft", "planned", "waiting", "declare", "valid", "low"].some(
           (part) => normalized.includes(part),
         )
       ? "warning"

@@ -16,6 +16,7 @@ import type {
   DistributionCreatePayload,
   DistributionUpdatePayload,
 } from "@/features/distributions/types";
+import { useLocale, useTranslations } from "@/i18n";
 
 export default function DistributionDialog({
   open,
@@ -34,6 +35,8 @@ export default function DistributionDialog({
     payload: DistributionCreatePayload | DistributionUpdatePayload,
   ) => Promise<void>;
 }) {
+  const t = useTranslations("distributions");
+  const locale = useLocale();
   const [beneficiaryId, setBeneficiaryId] = useState("");
   const [date, setDate] = useState("");
   const [stockId, setStockId] = useState("");
@@ -66,9 +69,7 @@ export default function DistributionDialog({
       showToast({
         type: "error",
         message:
-          caught instanceof Error
-            ? caught.message
-            : "Impossible d'enregistrer la distribution.",
+          caught instanceof Error ? caught.message : t("feedback.saveError"),
       });
     } finally {
       setPending(false);
@@ -80,23 +81,21 @@ export default function DistributionDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {distribution ? "Modifier la distribution" : "Nouvelle distribution"}
+            {distribution ? t("dialog.editTitle") : t("dialog.createTitle")}
           </DialogTitle>
-          <DialogDescription>
-            Sélectionnez un dossier actif, un stock et une quantité.
-          </DialogDescription>
+          <DialogDescription>{t("dialog.description")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Bénéficiaire *
+              {t("dialog.beneficiary")} *
             </label>
             <select
               value={beneficiaryId}
               onChange={(event) => setBeneficiaryId(event.target.value)}
               className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">Sélectionner un dossier actif</option>
+              <option value="">{t("dialog.selectBeneficiary")}</option>
               {beneficiaries.map((beneficiary) => (
                 <option
                   key={beneficiary.id_ben_file}
@@ -110,7 +109,7 @@ export default function DistributionDialog({
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Date prévue
+              {t("dialog.date")}
             </label>
             <Input
               type="datetime-local"
@@ -119,23 +118,30 @@ export default function DistributionDialog({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium">Stock *</label>
+            <label className="mb-1.5 block text-sm font-medium">
+              {t("dialog.stock")} *
+            </label>
             <select
               value={stockId}
               onChange={(event) => setStockId(event.target.value)}
               className="h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
             >
-              <option value="">Sélectionner un stock</option>
+              <option value="">{t("dialog.selectStock")}</option>
               {stocks.map((stock) => (
                 <option key={stock.id_stock} value={stock.id_stock}>
-                  {stock.title} — {stock.available_quantity} disponible
+                  {stock.title} —{" "}
+                  {t("dialog.available", {
+                    quantity: Number(stock.available_quantity).toLocaleString(
+                      locale,
+                    ),
+                  })}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium">
-              Quantité *
+              {t("dialog.quantity")} *
             </label>
             <Input
               type="number"
@@ -148,7 +154,7 @@ export default function DistributionDialog({
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t("dialog.cancel")}
           </Button>
           <Button
             disabled={
@@ -160,7 +166,7 @@ export default function DistributionDialog({
             }
             onClick={() => void submit()}
           >
-            {distribution ? "Enregistrer" : "Créer"}
+            {distribution ? t("dialog.save") : t("dialog.create")}
           </Button>
         </div>
       </DialogContent>

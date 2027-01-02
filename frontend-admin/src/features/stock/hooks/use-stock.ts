@@ -18,8 +18,11 @@ import type {
   StockQuantityPayload,
   StockUpdatePayload,
 } from "@/features/stock/types";
+import { useLocale, useTranslations } from "@/i18n";
 
 export function useStock() {
+  const t = useTranslations("stock");
+  const locale = useLocale();
   const { roles } = useSession();
   const [data, setData] = useState<StockItem[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,11 +42,13 @@ export function useStock() {
       });
       setData(rows);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Impossible de charger le stock.");
+      setError(
+        caught instanceof Error ? caught.message : t("feedback.listLoadError"),
+      );
     } finally {
       setLoading(false);
     }
-  }, [category, search]);
+  }, [category, search, t]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => void reload(), 250);
@@ -57,10 +62,10 @@ export function useStock() {
         setError(
           caught instanceof Error
             ? caught.message
-            : "Impossible de charger les types d'objets.",
+            : t("feedback.objectTypesLoadError"),
         ),
       );
-  }, []);
+  }, [t]);
 
   const categories = useMemo(
     () =>
@@ -70,8 +75,8 @@ export function useStock() {
             .map((item) => item.category)
             .filter((value): value is string => Boolean(value)),
         ),
-      ).sort((a, b) => a.localeCompare(b, "fr")),
-    [data],
+      ).sort((a, b) => a.localeCompare(b, locale)),
+    [data, locale],
   );
 
   const filteredData = useMemo(() => {
