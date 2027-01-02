@@ -1,5 +1,6 @@
 export type PublicMission = {
   id_mission: string
+  id_event?: string | null
   title: string
   start_at: string | null
   finish_at: string | null
