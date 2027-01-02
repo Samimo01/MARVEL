@@ -77,6 +77,7 @@ def list_missions(
 
     return list(db.scalars(query).all())
 
+
 def get_mission_place(db: Session, mission: Mission) -> str | None:
     """Récupère la localisation depuis la collecte ou l'événement."""
 

@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -61,10 +60,12 @@ describe('CampaignDetailPage', () => {
     ).toBeInTheDocument()
 
     expect(
-      screen.getAllByText('Description reçue depuis le back.'),
-    ).toHaveLength(2)
+      screen.getByText('Description reçue depuis le back.'),
+    ).toBeInTheDocument()
 
-    expect(screen.getByRole('link', { name: /Faire un don/ })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: /Faire un don/ }),
+    ).toHaveAttribute(
       'href',
       '/don?campaign=campaign-from-api',
     )
@@ -109,7 +110,9 @@ describe('CampaignDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText('Collecte à venir')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Collecte à venir'),
+    ).toBeInTheDocument()
 
     const pastFilter = screen.getByRole('button', {
       name: /Passés/,
@@ -117,8 +120,13 @@ describe('CampaignDetailPage', () => {
 
     fireEvent.click(pastFilter)
 
-    expect(screen.getByText('Distribution passée')).toBeInTheDocument()
-    expect(screen.queryByText('Collecte à venir')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Distribution passée'),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('Collecte à venir'),
+    ).not.toBeInTheDocument()
   })
 
   it('shows identified and anonymous campaign donors', async () => {
@@ -152,14 +160,24 @@ describe('CampaignDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
-    expect(screen.getByText('Donateur-ABCDEF12')).toBeInTheDocument()
-    expect(screen.getByText('Don anonyme')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Ada Lovelace'),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByText('Donateur-ABCDEF12'),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByText('Don anonyme'),
+    ).toBeInTheDocument()
 
     expect(
       screen.getByAltText('Avatar par défaut de Donateur-ABCDEF12'),
     ).toBeInTheDocument()
 
-    expect(screen.getAllByText('31 décembre 2026')).toHaveLength(2)
+    expect(
+      screen.getAllByText('31 décembre 2026'),
+    ).toHaveLength(2)
   })
 })

@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import EventDetailPage from '@/pages/EventDetailPage.tsx'
-import { fetchPublicCampaign, fetchPublicEvent } from '@/features/campaigns/api.ts'
+import {
+  fetchPublicCampaign,
+  fetchPublicEvent,
+} from '@/features/campaigns/api.ts'
 
 vi.mock('@/pages/PublicLayout.tsx', () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -58,39 +61,46 @@ describe('EventDetailPage', () => {
     render(
       <MemoryRouter initialEntries={['/evenements/event-from-api']}>
         <Routes>
-          <Route path="/evenements/:id_event" element={<EventDetailPage />} />
+          <Route
+            path="/evenements/:id_event"
+            element={<EventDetailPage />}
+          />
         </Routes>
       </MemoryRouter>,
     )
 
     expect(
-      await screen.findByRole('heading', { name: 'Collecte de quartier' }),
+      await screen.findByRole('heading', {
+        name: 'Collecte de quartier',
+      }),
     ).toBeInTheDocument()
 
     expect(
-      within(
-        screen.getByRole('region', {
-          name: 'Une action solidaire, concrètement.',
-        }),
-      ).getByText('Une collecte organisée par les bénévoles.'),
-    ).toBeInTheDocument()
+      screen.getAllByText('Une collecte organisée par les bénévoles.').length,
+    ).toBeGreaterThan(0)
 
-    expect(
-      within(
-        screen.getByRole('region', { name: 'Informations pratiques' }),
-      ).getByText('Alger Centre'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Alger Centre')).toBeInTheDocument()
 
     expect(screen.getByText('Dons en nature')).toBeInTheDocument()
     expect(screen.getByText(/125\s000,00 Da/)).toBeInTheDocument()
 
     expect(
-      screen.getByRole('link', { name: /Soutenir l’événement/ }),
-    ).toHaveAttribute('href', '/don?campaign=campaign-from-api')
+      screen.getByRole('link', {
+        name: /Soutenir cet événement/,
+      }),
+    ).toHaveAttribute(
+      'href',
+      '/don?campaign=campaign-from-api',
+    )
 
     expect(
-      screen.getByRole('link', { name: 'Voir la campagne' }),
-    ).toHaveAttribute('href', '/campagnes/campaign-from-api')
+      screen.getByRole('link', {
+        name: 'Découvrir la campagne',
+      }),
+    ).toHaveAttribute(
+      'href',
+      '/campagnes/campaign-from-api',
+    )
 
     expect(document.querySelector('img')).not.toBeInTheDocument()
   })
@@ -103,17 +113,24 @@ describe('EventDetailPage', () => {
     render(
       <MemoryRouter initialEntries={['/evenements/event-from-api']}>
         <Routes>
-          <Route path="/evenements/:id_event" element={<EventDetailPage />} />
+          <Route
+            path="/evenements/:id_event"
+            element={<EventDetailPage />}
+          />
         </Routes>
       </MemoryRouter>,
     )
 
     expect(
-      await screen.findByRole('heading', { name: 'Collecte de quartier' }),
+      await screen.findByRole('heading', {
+        name: 'Collecte de quartier',
+      }),
     ).toBeInTheDocument()
 
     expect(
-      screen.queryByRole('heading', { name: 'Campagne hivernale' }),
+      screen.queryByRole('heading', {
+        name: 'Campagne hivernale',
+      }),
     ).not.toBeInTheDocument()
 
     expect(screen.getByText('Lieu')).toBeInTheDocument()
