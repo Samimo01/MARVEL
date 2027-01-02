@@ -1,4 +1,10 @@
-import { getDashboard } from "@/features/dashboard/api";
+import {
+  getAvailableDashboards,
+  getCollectionDashboard,
+  getDashboard,
+  getStockDashboard,
+  getTreasurerDashboard,
+} from "@/features/dashboard/api";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,5 +45,41 @@ describe("dashboard api", () => {
     const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
     expect(url.pathname).toBe("/api/v1/admin/dashboard");
     expect(init.credentials).toBe("include");
+  });
+
+  it("requests available dashboards", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => ({
+        available: ["admin", "stock_manager"],
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getAvailableDashboards()).resolves.toEqual({
+      available: ["admin", "stock_manager"],
+    });
+    const [url] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.pathname).toBe("/api/v1/dashboard/me");
+  });
+
+  it.each([
+    [getStockDashboard, "/api/v1/dashboard/stock-manager"],
+    [getCollectionDashboard, "/api/v1/dashboard/collection-manager"],
+    [getTreasurerDashboard, "/api/v1/dashboard/treasurer"],
+  ])("requests a role dashboard", async (request, pathname) => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => ({ generated_at: "2026-12-30T00:00:00Z" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await request();
+    const [url] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.pathname).toBe(pathname);
   });
 });

@@ -181,10 +181,126 @@
       "description": "Use the sidebar to access the modules available to your roles.",
       "generatedAt": "Last generated: {date}"
     },
+    "roles": {
+      "admin": "Administrator",
+      "stock_manager": "Stock manager",
+      "collection_manager": "Collection manager",
+      "treasurer": "Treasurer"
+    },
+    "roleHeadings": {
+      "stock_manager": {
+        "title": "Stock dashboard",
+        "description": "Track stock, in-kind donations, collections and distributions."
+      },
+      "collection_manager": {
+        "title": "Collection dashboard",
+        "description": "Track requests, campaigns, events, volunteers and missions."
+      },
+      "treasurer": {
+        "title": "Treasury dashboard",
+        "description": "Track donations, expenses, balances and campaigns."
+      }
+    },
+    "roleStats": {
+      "stock": {
+        "total": "Stock items",
+        "totalHelper": "Tracked references",
+        "outOfStock": "Out of stock",
+        "outOfStockHelper": "Unavailable items",
+        "toReceive": "To receive",
+        "toReceiveHelper": "In-kind donations pending",
+        "distributed": "Distributed quantity",
+        "distributedHelper": "During the period"
+      },
+      "collection": {
+        "requests": "Requests to process",
+        "requestsHelper": "Help and volunteer requests",
+        "campaigns": "Active campaigns",
+        "campaignsHelper": "Campaigns in progress",
+        "signIns": "Sign-ups to validate",
+        "signInsHelper": "Volunteer requests",
+        "missions": "Understaffed missions",
+        "missionsHelper": "Shortages within 48 hours"
+      },
+      "treasurer": {
+        "donations": "Period donations",
+        "donationsHelper": "Successful financial donations",
+        "expenses": "Period expenses",
+        "expensesHelper": "Funds used",
+        "balance": "Global balance",
+        "balanceHelper": "Donations minus expenses",
+        "pending": "Pending donations",
+        "pendingHelper": "Amount to confirm"
+      }
+    },
+    "rolePanels": {
+      "stock": {
+        "critical": {
+          "title": "Critical items",
+          "description": "Items out of stock or below the alert threshold",
+          "empty": "No critical items.",
+          "columns": {
+            "item": "Item",
+            "quantity": "Quantity",
+            "limit": "Threshold"
+          }
+        },
+        "collects": {
+          "title": "Upcoming collections",
+          "empty": "No upcoming collections.",
+          "late": "{count, plural, =0 {No late collections} one {# late collection} other {# late collections}}",
+          "columns": {
+            "place": "Location",
+            "date": "Scheduled date"
+          }
+        }
+      },
+      "collection": {
+        "campaigns": {
+          "title": "Active campaigns",
+          "empty": "No active campaigns.",
+          "columns": {
+            "title": "Campaign",
+            "balance": "Balance",
+            "progress": "Progress"
+          }
+        },
+        "missions": {
+          "title": "Upcoming missions",
+          "empty": "No upcoming missions.",
+          "columns": {
+            "title": "Mission",
+            "date": "Start",
+            "validated": "Validated participants"
+          }
+        }
+      },
+      "treasurer": {
+        "campaigns": {
+          "title": "Campaign balances",
+          "empty": "No campaigns recorded.",
+          "columns": {
+            "title": "Campaign",
+            "balance": "Balance",
+            "donors": "Donors",
+            "progress": "Progress"
+          }
+        },
+        "events": {
+          "title": "Event expenses",
+          "empty": "No event-related expenses.",
+          "columns": {
+            "event": "Event",
+            "campaign": "Campaign",
+            "amount": "Amount"
+          }
+        }
+      }
+    },
     "feedback": {
       "loading": "Loading…",
       "retry": "Retry",
-      "forbidden": "This dashboard is reserved for administrators.",
+      "forbidden": "You do not have access to this dashboard.",
       "loadError": "Unable to load the dashboard."
     }
   },

@@ -75,9 +75,12 @@ describe("DashboardPage", () => {
   it("shows loading placeholders", () => {
     mocks.useDashboard.mockReturnValue({
       data: null,
+      available: ["admin"],
+      selected: "admin",
       loading: true,
       error: null,
       reload: vi.fn(),
+      selectDashboard: vi.fn(),
     });
 
     renderPage();
@@ -85,12 +88,33 @@ describe("DashboardPage", () => {
     expect(screen.getByText("Chargement…")).toBeInTheDocument();
   });
 
+  it("does not show the administrator dashboard while a role dashboard is loading", () => {
+    mocks.useDashboard.mockReturnValue({
+      data: null,
+      available: ["stock_manager"],
+      selected: "stock_manager",
+      loading: true,
+      error: null,
+      reload: vi.fn(),
+      selectDashboard: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(screen.getByText("Chargement…")).toBeInTheDocument();
+    expect(screen.queryByText("Activité récente")).not.toBeInTheDocument();
+    expect(screen.queryByText("Dons financiers")).not.toBeInTheDocument();
+  });
+
   it("renders dashboard statistics and recent activity", () => {
     mocks.useDashboard.mockReturnValue({
       data: dashboard,
+      available: ["admin"],
+      selected: "admin",
       loading: false,
       error: null,
       reload: vi.fn(),
+      selectDashboard: vi.fn(),
     });
 
     renderPage();
@@ -108,9 +132,12 @@ describe("DashboardPage", () => {
     const reload = vi.fn();
     mocks.useDashboard.mockReturnValue({
       data: null,
+      available: ["admin"],
+      selected: "admin",
       loading: false,
       error: { kind: "unexpected" },
       reload,
+      selectDashboard: vi.fn(),
     });
 
     renderPage();
@@ -125,9 +152,12 @@ describe("DashboardPage", () => {
   it("shows the empty recent activity state", () => {
     mocks.useDashboard.mockReturnValue({
       data: { ...dashboard, recent_activity: [] },
+      available: ["admin"],
+      selected: "admin",
       loading: false,
       error: null,
       reload: vi.fn(),
+      selectDashboard: vi.fn(),
     });
 
     renderPage();
@@ -143,9 +173,12 @@ describe("DashboardPage", () => {
     await i18n.changeLanguage(locale);
     mocks.useDashboard.mockReturnValue({
       data: dashboard,
+      available: ["admin"],
+      selected: "admin",
       loading: false,
       error: null,
       reload: vi.fn(),
+      selectDashboard: vi.fn(),
     });
 
     renderPage();

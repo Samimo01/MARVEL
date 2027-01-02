@@ -181,10 +181,126 @@
       "description": "Utilisez le menu latéral pour accéder aux modules correspondant à vos rôles.",
       "generatedAt": "Dernière génération : {date}"
     },
+    "roles": {
+      "admin": "Administrateur",
+      "stock_manager": "Gestionnaire de stock",
+      "collection_manager": "Responsable collecte",
+      "treasurer": "Trésorier"
+    },
+    "roleHeadings": {
+      "stock_manager": {
+        "title": "Tableau de bord stock",
+        "description": "Suivez le stock, les dons naturels, les collectes et les distributions."
+      },
+      "collection_manager": {
+        "title": "Tableau de bord collecte",
+        "description": "Suivez les demandes, campagnes, événements, bénévoles et missions."
+      },
+      "treasurer": {
+        "title": "Tableau de bord trésorerie",
+        "description": "Suivez les dons, dépenses, soldes et campagnes."
+      }
+    },
+    "roleStats": {
+      "stock": {
+        "total": "Articles en stock",
+        "totalHelper": "Références suivies",
+        "outOfStock": "Ruptures",
+        "outOfStockHelper": "Articles indisponibles",
+        "toReceive": "À recevoir",
+        "toReceiveHelper": "Dons naturels en attente",
+        "distributed": "Quantité distribuée",
+        "distributedHelper": "Sur la période"
+      },
+      "collection": {
+        "requests": "Demandes à traiter",
+        "requestsHelper": "Demandes d'aide et bénévoles",
+        "campaigns": "Campagnes actives",
+        "campaignsHelper": "Campagnes en cours",
+        "signIns": "Inscriptions à valider",
+        "signInsHelper": "Demandes bénévoles",
+        "missions": "Missions sous-effectif",
+        "missionsHelper": "Sous-effectif dans les 48 heures"
+      },
+      "treasurer": {
+        "donations": "Dons de la période",
+        "donationsHelper": "Dons financiers réussis",
+        "expenses": "Dépenses de la période",
+        "expensesHelper": "Fonds utilisés",
+        "balance": "Solde global",
+        "balanceHelper": "Dons moins dépenses",
+        "pending": "Dons en attente",
+        "pendingHelper": "Montant à confirmer"
+      }
+    },
+    "rolePanels": {
+      "stock": {
+        "critical": {
+          "title": "Articles critiques",
+          "description": "Articles en rupture ou sous le seuil d'alerte",
+          "empty": "Aucun article critique.",
+          "columns": {
+            "item": "Article",
+            "quantity": "Quantité",
+            "limit": "Seuil"
+          }
+        },
+        "collects": {
+          "title": "Collectes à venir",
+          "empty": "Aucune collecte à venir.",
+          "late": "{count, plural, =0 {Aucune collecte en retard} one {# collecte en retard} other {# collectes en retard}}",
+          "columns": {
+            "place": "Lieu",
+            "date": "Date prévue"
+          }
+        }
+      },
+      "collection": {
+        "campaigns": {
+          "title": "Campagnes actives",
+          "empty": "Aucune campagne active.",
+          "columns": {
+            "title": "Campagne",
+            "balance": "Solde",
+            "progress": "Progression"
+          }
+        },
+        "missions": {
+          "title": "Prochaines missions",
+          "empty": "Aucune mission à venir.",
+          "columns": {
+            "title": "Mission",
+            "date": "Début",
+            "validated": "Participants validés"
+          }
+        }
+      },
+      "treasurer": {
+        "campaigns": {
+          "title": "Soldes des campagnes",
+          "empty": "Aucune campagne enregistrée.",
+          "columns": {
+            "title": "Campagne",
+            "balance": "Solde",
+            "donors": "Donateurs",
+            "progress": "Progression"
+          }
+        },
+        "events": {
+          "title": "Dépenses par événement",
+          "empty": "Aucune dépense liée à un événement.",
+          "columns": {
+            "event": "Événement",
+            "campaign": "Campagne",
+            "amount": "Montant"
+          }
+        }
+      }
+    },
     "feedback": {
       "loading": "Chargement…",
       "retry": "Réessayer",
-      "forbidden": "Ce tableau de bord est réservé aux administrateurs.",
+      "forbidden": "Vous n'avez pas accès à ce tableau de bord.",
       "loadError": "Impossible de charger le tableau de bord."
     }
   },

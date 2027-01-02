@@ -181,10 +181,126 @@
       "description": "استخدم القائمة الجانبية للوصول إلى الوحدات المتاحة حسب أدوارك.",
       "generatedAt": "آخر إنشاء: {date}"
     },
+    "roles": {
+      "admin": "مسؤول",
+      "stock_manager": "مدير المخزون",
+      "collection_manager": "مسؤول الجمع",
+      "treasurer": "أمين الصندوق"
+    },
+    "roleHeadings": {
+      "stock_manager": {
+        "title": "لوحة تحكم المخزون",
+        "description": "تابع المخزون والتبرعات العينية وعمليات الجمع والتوزيعات."
+      },
+      "collection_manager": {
+        "title": "لوحة تحكم الجمع",
+        "description": "تابع الطلبات والحملات والأحداث والمتطوعين والمهام."
+      },
+      "treasurer": {
+        "title": "لوحة تحكم الخزينة",
+        "description": "تابع التبرعات والمصروفات والأرصدة والحملات."
+      }
+    },
+    "roleStats": {
+      "stock": {
+        "total": "عناصر المخزون",
+        "totalHelper": "المراجع المتابعة",
+        "outOfStock": "نفد المخزون",
+        "outOfStockHelper": "عناصر غير متاحة",
+        "toReceive": "بانتظار الاستلام",
+        "toReceiveHelper": "تبرعات عينية معلقة",
+        "distributed": "الكمية الموزعة",
+        "distributedHelper": "خلال الفترة"
+      },
+      "collection": {
+        "requests": "طلبات للمعالجة",
+        "requestsHelper": "طلبات المساعدة والمتطوعين",
+        "campaigns": "الحملات النشطة",
+        "campaignsHelper": "حملات جارية",
+        "signIns": "تسجيلات للقبول",
+        "signInsHelper": "طلبات المتطوعين",
+        "missions": "مهام ناقصة الأفراد",
+        "missionsHelper": "نقص خلال أربع وأربعين ساعة"
+      },
+      "treasurer": {
+        "donations": "تبرعات الفترة",
+        "donationsHelper": "التبرعات المالية الناجحة",
+        "expenses": "مصروفات الفترة",
+        "expensesHelper": "الأموال المستخدمة",
+        "balance": "الرصيد الإجمالي",
+        "balanceHelper": "التبرعات ناقص المصروفات",
+        "pending": "تبرعات معلقة",
+        "pendingHelper": "مبلغ بانتظار التأكيد"
+      }
+    },
+    "rolePanels": {
+      "stock": {
+        "critical": {
+          "title": "العناصر الحرجة",
+          "description": "عناصر نفد مخزونها أو وصلت تحت حد التنبيه",
+          "empty": "لا توجد عناصر حرجة.",
+          "columns": {
+            "item": "العنصر",
+            "quantity": "الكمية",
+            "limit": "الحد"
+          }
+        },
+        "collects": {
+          "title": "عمليات الجمع القادمة",
+          "empty": "لا توجد عمليات جمع قادمة.",
+          "late": "{count, plural, zero {لا توجد عمليات جمع متأخرة} one {عملية جمع واحدة متأخرة} two {عمليتا جمع متأخرتان} few {# عمليات جمع متأخرة} many {# عملية جمع متأخرة} other {# عملية جمع متأخرة}}",
+          "columns": {
+            "place": "الموقع",
+            "date": "التاريخ المخطط"
+          }
+        }
+      },
+      "collection": {
+        "campaigns": {
+          "title": "الحملات النشطة",
+          "empty": "لا توجد حملات نشطة.",
+          "columns": {
+            "title": "الحملة",
+            "balance": "الرصيد",
+            "progress": "التقدم"
+          }
+        },
+        "missions": {
+          "title": "المهام القادمة",
+          "empty": "لا توجد مهام قادمة.",
+          "columns": {
+            "title": "المهمة",
+            "date": "البداية",
+            "validated": "المشاركون المقبولون"
+          }
+        }
+      },
+      "treasurer": {
+        "campaigns": {
+          "title": "أرصدة الحملات",
+          "empty": "لا توجد حملات مسجلة.",
+          "columns": {
+            "title": "الحملة",
+            "balance": "الرصيد",
+            "donors": "المتبرعون",
+            "progress": "التقدم"
+          }
+        },
+        "events": {
+          "title": "مصروفات الأحداث",
+          "empty": "لا توجد مصروفات مرتبطة بالأحداث.",
+          "columns": {
+            "event": "الحدث",
+            "campaign": "الحملة",
+            "amount": "المبلغ"
+          }
+        }
+      }
+    },
     "feedback": {
       "loading": "جارٍ التحميل…",
       "retry": "إعادة المحاولة",
-      "forbidden": "لوحة التحكم هذه مخصصة للمسؤولين.",
+      "forbidden": "ليس لديك إذن للوصول إلى لوحة التحكم هذه.",
       "loadError": "تعذر تحميل لوحة التحكم."
     }
   },
