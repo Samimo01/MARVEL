@@ -1,16 +1,18 @@
+import { Link } from "react-router";
 import { useTranslations } from "@/i18n";
 
 export default function SidebarWidget() {
   const t = useTranslations("sidebar.widget");
 
   return (
-    <div className="mx-auto rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/3">
-      <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">
+    <Link
+      to="/guide"
+      className="mx-auto block w-full rounded-xl bg-orange-500 px-3 py-3 text-center text-white shadow-theme-xs transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-orange-500 dark:hover:bg-orange-600"
+      aria-label={t("title")}
+    >
+      <h3 className="mb-2 font-semibold text-white">
         {t("title")}
       </h3>
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("description")}
-      </p>
-    </div>
+    </Link>
   );
 }

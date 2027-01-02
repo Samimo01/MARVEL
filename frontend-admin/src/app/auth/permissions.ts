@@ -12,6 +12,7 @@ export const BACKOFFICE_ROLES = [
   ROLE.treasurer,
   ROLE.administrator,
 ];
+
 export const PAGE_PERMISSIONS: Record<string, string[]> = {
   dashboard: BACKOFFICE_ROLES,
   campaigns: [ROLE.collection, ROLE.administrator],
@@ -28,10 +29,13 @@ export const PAGE_PERMISSIONS: Record<string, string[]> = {
   users: [ROLE.administrator],
   notifications: BACKOFFICE_ROLES,
   profile: BACKOFFICE_ROLES,
+  guide: BACKOFFICE_ROLES,
 };
+
 export function hasAnyRole(userRoles: string[], allowedRoles: string[]) {
   return userRoles.some((role) => allowedRoles.includes(role));
 }
+
 export function canAccessPage(
   userRoles: string[],
   page: keyof typeof PAGE_PERMISSIONS,
