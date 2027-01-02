@@ -4,6 +4,8 @@ import { useLogin } from "@/features/auth/hooks/use-login";
 import LoginForm from "@/features/auth/components/login-form";
 import { config } from "@/app/config";
 import { useTranslations } from "@/i18n";
+import logo from "@/assets/images/logo/logo.png";
+import logoDark from "@/assets/images/logo/logo-dark.png";
 
 export default function LoginPage() {
   const t = useTranslations("auth");
@@ -25,15 +27,15 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <a
             href={config.publicUrl.replace(/\/+$/, "")}
-            className="mb-7 inline-flex items-center gap-2.5"
+            className="mb-7 inline-flex items-center"
             aria-label={t("backToPublicSite")}
           >
-            <span className="grid size-11 place-items-center rounded-xl bg-brand-500 text-lg font-bold text-white shadow-theme-md">
-              M
-            </span>
-            <span className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-              MARVEL
-            </span>
+            <img className="h-14 w-auto dark:hidden" src={logo} alt="" />
+            <img
+              className="hidden h-14 w-auto dark:block"
+              src={logoDark}
+              alt=""
+            />
           </a>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
             {t("title")}

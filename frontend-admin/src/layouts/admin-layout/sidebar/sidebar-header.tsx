@@ -1,8 +1,11 @@
 import { SidebarHeader } from "@/components/ui/sidebar";
 import { Link } from "react-router";
-import logo from "@/assets/images/logo/logo.svg";
-import logoDark from "@/assets/images/logo/logo-dark.svg";
-import logoIcon from "@/assets/images/logo/logo-icon.svg";
+
+import logo from "@/assets/images/logo/logo.png";
+import logoDark from "@/assets/images/logo/logo-dark.png";
+
+import logoIcon from "@/assets/images/logo/logo-icon.png";
+import logoDarkIcon from "@/assets/images/logo/logo-icon-dark.png";
 
 interface AppSidebarHeaderProps {
   showContent: boolean;
@@ -13,22 +16,25 @@ export default function AppSidebarHeader({
 }: AppSidebarHeaderProps) {
   return (
     <SidebarHeader className="px-5 py-8">
-      <Link to="/">
+      <Link to="/" className={showContent ? undefined : "self-center"}>
         {showContent ? (
           <>
             <img
-              className="h-10 w-37.5 dark:hidden"
+              className="h-15 w-auto shrink-0 dark:hidden"
               src={logo}
               alt="Logo"
             />
             <img
-              className="hidden h-10 w-37.5 dark:block"
+              className="hidden h-15 w-auto shrink-0 dark:block"
               src={logoDark}
               alt="Logo"
             />
           </>
         ) : (
-          <img src={logoIcon} alt="Logo" className="size-8" />
+          <>
+            <img src={logoIcon} alt="Logo" className="size-10 dark:hidden" />
+            <img src={logoDarkIcon} alt="Logo" className="hidden size-10 dark:block" />
+          </>
         )}
       </Link>
     </SidebarHeader>
