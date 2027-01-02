@@ -9,6 +9,22 @@
   color: white;
 }
 
+.donor-history-table > .donor-history-row {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background-color 150ms ease-out;
+}
+
+.donor-history-table {
+  scrollbar-color: var(--color-primary) var(--color-surface-raised);
+  scrollbar-width: thin;
+}
+
+.donor-history-table > .donor-history-row:hover {
+  background: var(--color-surface-soft);
+}
+
 .donation-hero__image {
   position: absolute;
   inset: 0;

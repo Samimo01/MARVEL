@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 
-import DonorSpacePage from '@/features/donations/DonorSpacePage.tsx'
+import DonorSpacePage from '@/pages/DonorSpacePage.tsx'
 
 const mocks = vi.hoisted(() => ({
   downloadFinancialReceipt: vi.fn(),
@@ -60,6 +60,11 @@ describe('DonorSpacePage', () => {
     )
 
     await waitFor(() => expect(mocks.listMyFinancialDonations).toHaveBeenCalledTimes(2))
+    fireEvent.click(
+      await screen.findByRole('tab', {
+        name: 'Financiers (0)',
+      }),
+    )
     expect(
       await screen.findByText('Vous n’avez pas encore de don financier.'),
     ).toBeInTheDocument()
@@ -84,6 +89,11 @@ describe('DonorSpacePage', () => {
     )
 
     await waitFor(() => expect(mocks.listMyNaturalDonations).toHaveBeenCalledTimes(2))
+    fireEvent.click(
+      await screen.findByRole('tab', {
+        name: 'En nature (0)',
+      }),
+    )
     expect(
       await screen.findByText('Vous n’avez pas encore proposé de don en nature.'),
     ).toBeInTheDocument()
