@@ -1,6 +1,6 @@
 """Routes REST du module volunteers."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -109,7 +109,7 @@ def handle_service_error(exc: Exception):
 def list_public_upcoming_missions(db: DbSession):
     missions = service.list_missions(
         db,
-        published_only=False,
+        published_only=True,
     )
     return [mission_detail_response(db, mission) for mission in missions]
 
