@@ -79,7 +79,7 @@ describe('EventDetailPage', () => {
       screen.getAllByText('Une collecte organisée par les bénévoles.').length,
     ).toBeGreaterThan(0)
 
-    expect(screen.getByText('Alger Centre')).toBeInTheDocument()
+    expect(screen.getAllByText('Alger Centre')).toHaveLength(2)
 
     expect(screen.getByText('Dons en nature')).toBeInTheDocument()
     expect(screen.getByText(/125\s000,00 Da/)).toBeInTheDocument()
