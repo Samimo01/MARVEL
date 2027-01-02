@@ -60,6 +60,11 @@ describe('DonorSpacePage', () => {
     )
 
     await waitFor(() => expect(mocks.listMyFinancialDonations).toHaveBeenCalledTimes(2))
+    fireEvent.click(
+      await screen.findByRole('tab', {
+        name: 'Financiers (0)',
+      }),
+    )
     expect(
       await screen.findByText('Vous n’avez pas encore de don financier.'),
     ).toBeInTheDocument()
@@ -84,6 +89,11 @@ describe('DonorSpacePage', () => {
     )
 
     await waitFor(() => expect(mocks.listMyNaturalDonations).toHaveBeenCalledTimes(2))
+    fireEvent.click(
+      await screen.findByRole('tab', {
+        name: 'En nature (0)',
+      }),
+    )
     expect(
       await screen.findByText('Vous n’avez pas encore proposé de don en nature.'),
     ).toBeInTheDocument()
