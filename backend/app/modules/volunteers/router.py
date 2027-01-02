@@ -103,14 +103,13 @@ def handle_service_error(exc: Exception):
 
 @router.get(
     "/catalogue/missions",
-    summary="Liste publique des missions à venir",
+    summary="Liste publique de toutes les missions",
     response_model=list[MissionDetailResponse],
 )
 def list_public_upcoming_missions(db: DbSession):
     missions = service.list_missions(
         db,
-        date_from=datetime.now(UTC),
-        published_only=True,
+        published_only=False,
     )
     return [mission_detail_response(db, mission) for mission in missions]
 
