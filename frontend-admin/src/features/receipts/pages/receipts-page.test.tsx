@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import ReceiptsPage from "@/features/receipts/pages/receipts-page";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 const mocks = vi.hoisted(() => ({
   useReceipts: vi.fn(),
@@ -33,8 +34,9 @@ describe("ReceiptsPage", () => {
     );
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("fr");
     mocks.useReceipts.mockReturnValue({
       rows: [receipt],
       loading: false,
@@ -43,6 +45,20 @@ describe("ReceiptsPage", () => {
       openReceipt: mocks.openReceipt,
     });
     mocks.openReceipt.mockResolvedValue(undefined);
+  });
+
+  it.each([
+    ["fr", "Reçus", "Référence du don", "Afficher le PDF", "Réussi"],
+    ["en", "Receipts", "Donation reference", "View PDF", "Successful"],
+    ["ar", "الإيصالات", "مرجع التبرع", "عرض PDF", "ناجح"],
+  ])("translates the receipt page in %s", async (locale, title, reference, action, status) => {
+    await i18n.changeLanguage(locale);
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByText(reference)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: action })).toBeInTheDocument();
+    expect(screen.getByText(status)).toBeInTheDocument();
   });
 
   it("opens a receipt and displays success feedback", async () => {

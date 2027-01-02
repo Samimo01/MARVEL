@@ -1,8 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 import ExpenseDialog from "@/features/treasury/components/expense-dialog";
 import { renderWithToast as render } from "@/test/render-with-toast";
+import i18n from "@/i18n/config";
 
 describe("ExpenseDialog", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("requires event, amount, category and date", () => {
     render(
       <ExpenseDialog

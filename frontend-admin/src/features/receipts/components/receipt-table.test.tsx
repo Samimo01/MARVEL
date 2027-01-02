@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import ReceiptTable from "@/features/receipts/components/receipt-table";
+import i18n from "@/i18n/config";
 
 const receipt = {
   id_don_f: "donation-123",
@@ -13,6 +14,10 @@ const receipt = {
 };
 
 describe("ReceiptTable", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders receipt details and opens the selected PDF", () => {
     const onOpen = vi.fn();
     render(<ReceiptTable rows={[receipt]} loading={false} onOpen={onOpen} />);

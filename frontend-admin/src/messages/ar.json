@@ -1009,6 +1009,141 @@
       "clothingAndShoes": "ملابس وأحذية"
     }
   },
+  "treasury": {
+    "heading": {
+      "title": "الخزينة",
+      "description": "راجع العمليات والميزانية والنفقات المرتبطة بالفعاليات."
+    },
+    "currency": "دج",
+    "budget": {
+      "donations": "التبرعات المستلمة",
+      "otherIncome": "إيرادات أخرى",
+      "expenses": "النفقات",
+      "balance": "الرصيد"
+    },
+    "actions": {
+      "exportCsv": "تصدير CSV",
+      "exportExcel": "تصدير Excel",
+      "exportPdf": "تصدير PDF",
+      "createExpense": "نفقة جديدة",
+      "details": "عرض",
+      "edit": "تعديل"
+    },
+    "table": {
+      "operationsTitle": "العمليات المالية",
+      "operationsDescription": "المبالغ والإجماليات المعروضة.",
+      "date": "التاريخ",
+      "category": "الفئة",
+      "amount": "المبلغ",
+      "event": "الفعالية",
+      "details": "التفاصيل",
+      "proof": "المستند الداعم",
+      "actions": "الإجراءات",
+      "noOperations": "لا توجد عمليات مالية لعرضها."
+    },
+    "expenses": {
+      "title": "النفقات حسب الفعالية",
+      "description": "تشمل الفعاليات المتاحة الفعاليات القادمة والمرتبطة بعمليات مسجلة.",
+      "tableTitle": "النفقات",
+      "forEvent": "الفعالية: {event}",
+      "empty": "لا توجد نفقات لعرضها."
+    },
+    "filters": {
+      "event": "الفعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "selectEvent": "اختر فعالية",
+      "category": "الفئة",
+      "startDate": "من",
+      "endDate": "إلى",
+      "show": "عرض",
+      "clear": "مسح"
+    },
+    "events": {
+      "linkedFund": "فعالية مرتبطة بعملية ({id}…)"
+    },
+    "dialog": {
+      "createTitle": "نفقة جديدة",
+      "editTitle": "تعديل النفقة",
+      "createDescription": "سجّل نفقة مرتبطة بفعالية.",
+      "editDescription": "حدّث المعلومات والمستند الداعم.",
+      "event": "الفعالية",
+      "loadingEvents": "جارٍ تحميل الفعاليات…",
+      "selectEvent": "اختر فعالية",
+      "linkedEventFallback": "فعالية مرتبطة ({id}…)",
+      "amount": "المبلغ ({currency})",
+      "category": "الفئة",
+      "transactionDate": "تاريخ العملية",
+      "textProof": "مستند داعم نصي",
+      "proofPlaceholder": "مرجع أو ملاحظة",
+      "proofImage": "صورة المستند الداعم",
+      "viewCurrentProof": "عرض المستند الداعم الحالي",
+      "selectEventRequired": "اختر فعالية.",
+      "singleProofRequired": "اختر مستندًا نصيًا أو صورة، وليس كليهما.",
+      "cancel": "إلغاء",
+      "save": "حفظ"
+    },
+    "detail": {
+      "title": "تفاصيل العملية المالية",
+      "description": "المعلومات المسجلة في الخزينة.",
+      "identifier": "المعرّف",
+      "amount": "المبلغ",
+      "category": "الفئة",
+      "date": "التاريخ",
+      "event": "الفعالية",
+      "eventUnavailable": "اسم الفعالية غير متاح",
+      "proof": "المستند الداعم",
+      "openProof": "فتح المستند الداعم"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "selectEventRequired": "اختر فعالية.",
+      "expensesLoadError": "تعذر تحميل نفقات هذه الفعالية.",
+      "eventNameLoadError": "تعذر تحميل اسم الفعالية.",
+      "detailLoadError": "تعذر تحميل العملية.",
+      "saveError": "تعذر حفظ النفقة.",
+      "expenseUpdateSuccess": "تم تحديث النفقة.",
+      "expenseCreateSuccess": "تم حفظ النفقة.",
+      "exportError": "تعذر تصدير التقرير.",
+      "eventsLoadError": "تعذر تحميل قائمة الفعاليات القادمة"
+    }
+  },
+  "receipts": {
+    "heading": {
+      "title": "الإيصالات",
+      "description": "اعرض إيصالات PDF للتبرعات المالية الناجحة مباشرة في المتصفح."
+    },
+    "currency": "دج",
+    "donor": {
+      "anonymous": "مجهول",
+      "identified": "معروف"
+    },
+    "statuses": {
+      "success": "ناجح",
+      "pending": "قيد الانتظار",
+      "failure": "فاشل"
+    },
+    "table": {
+      "title": "الإيصالات",
+      "description": "إيصالات التبرعات المالية الناجحة. ينشئ الخادم كل مستند عند التنزيل.",
+      "donationReference": "مرجع التبرع",
+      "donor": "المتبرع",
+      "amount": "المبلغ",
+      "paidAt": "تاريخ الدفع",
+      "status": "الحالة",
+      "receipt": "الإيصال",
+      "empty": "لا توجد إيصالات لعرضها."
+    },
+    "actions": {
+      "openPdf": "عرض PDF"
+    },
+    "feedback": {
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة",
+      "openSuccess": "تم فتح إيصال PDF في علامة تبويب جديدة.",
+      "openError": "تعذر عرض الإيصال."
+    }
+  },
   "notFound": {
     "error": "خطأ",
     "message": "يبدو أننا لا نستطيع العثور على الصفحة التي تبحث عنها!",

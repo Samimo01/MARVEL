@@ -14,8 +14,11 @@ import ExpenseDialog from "@/features/treasury/components/expense-dialog";
 import FundDetailDialog from "@/features/treasury/components/fund-detail-dialog";
 import type { Fund, TreasuryEvent } from "@/features/treasury/types";
 import { EyeIcon, PencilIcon } from "@/icons";
+import { useLocale, useTranslations } from "@/i18n";
 
 export default function TreasuryPage() {
+  const t = useTranslations("treasury");
+  const locale = useLocale();
   const {
     budget,
     funds,
@@ -57,12 +60,12 @@ export default function TreasuryPage() {
         options.set(fund.id_event, {
           id_event: fund.id_event,
           id_campaign: "",
-          title: `Événement lié à une opération (${fund.id_event.slice(0, 8)}…)`,
+          title: t("events.linkedFund", { id: fund.id_event.slice(0, 8) }),
         });
       }
     });
     return [...options.values()];
-  }, [events, funds]);
+  }, [events, funds, t]);
 
   const loadExpenses = async (
     event?: FormEvent<HTMLFormElement>,
@@ -71,7 +74,7 @@ export default function TreasuryPage() {
     event?.preventDefault();
     const selectedEventId = (eventIdOverride ?? eventId).trim();
     if (!selectedEventId) {
-      setExpenseError("Sélectionnez un événement.");
+      setExpenseError(t("feedback.selectEventRequired"));
       return;
     }
 
@@ -91,7 +94,7 @@ export default function TreasuryPage() {
       setExpenseError(
         caught instanceof Error
           ? caught.message
-          : "Impossible de charger les dépenses de cet événement.",
+          : t("feedback.expensesLoadError"),
       );
     } finally {
       setExpenseLoading(false);
@@ -120,14 +123,14 @@ export default function TreasuryPage() {
             setEventNameError(
               caught instanceof Error
                 ? caught.message
-                : "Impossible de charger le nom de l’événement.",
+                : t("feedback.eventNameLoadError"),
             );
           }
         }
       }
     } catch (caught) {
       setDetailError(
-        caught instanceof Error ? caught.message : "Impossible de charger l’opération.",
+        caught instanceof Error ? caught.message : t("feedback.detailLoadError"),
       );
     } finally {
       setDetailLoading(false);
@@ -141,10 +144,10 @@ export default function TreasuryPage() {
   ) => {
     if (expenseId) {
       await updateExpense(selectedEventId, expenseId, formData);
-      showToast({ type: "success", message: "Dépense mise à jour." });
+      showToast({ type: "success", message: t("feedback.expenseUpdateSuccess") });
     } else {
       await createExpense(selectedEventId, formData);
-      showToast({ type: "success", message: "Dépense enregistrée." });
+      showToast({ type: "success", message: t("feedback.expenseCreateSuccess") });
     }
     setEventId(selectedEventId);
     setExpenseDialogOpen(false);
@@ -161,7 +164,7 @@ export default function TreasuryPage() {
         message:
           caught instanceof Error
             ? caught.message
-            : "Impossible d’exporter le rapport.",
+            : t("feedback.exportError"),
       });
     }
   };
@@ -169,28 +172,28 @@ export default function TreasuryPage() {
   const operationColumns: Column<Fund>[] = [
     {
       key: "transaction_at",
-      label: "Date",
-      render: (row) => new Date(row.transaction_at).toLocaleDateString("fr-FR"),
+      label: t("table.date"),
+      render: (row) => new Date(row.transaction_at).toLocaleDateString(locale),
     },
-    { key: "category", label: "Catégorie" },
+    { key: "category", label: t("table.category") },
     {
       key: "amount",
-      label: "Montant",
-      render: (row) => `${Number(row.amount).toLocaleString("fr-FR")} DA`,
+      label: t("table.amount"),
+      render: (row) => `${Number(row.amount).toLocaleString(locale)} ${t("currency")}`,
     },
     {
       key: "id_event",
-      label: "Événement",
+      label: t("table.event"),
       render: (row) => row.id_event ? `${row.id_event.slice(0, 8)}…` : "—",
     },
     {
       key: "actions",
-      label: "Détail",
+      label: t("table.details"),
       render: (row) => (
         <TableActions
           actions={[
             {
-              label: "Consulter",
+              label: t("actions.details"),
               icon: <EyeIcon />,
               onClick: () => void showFundDetail(row.id_fund),
             },
@@ -203,39 +206,39 @@ export default function TreasuryPage() {
   const expenseColumns: Column<Fund>[] = [
     {
       key: "transaction_at",
-      label: "Date",
-      render: (row) => new Date(row.transaction_at).toLocaleString("fr-FR"),
+      label: t("table.date"),
+      render: (row) => new Date(row.transaction_at).toLocaleString(locale),
     },
-    { key: "category", label: "Catégorie" },
+    { key: "category", label: t("table.category") },
     {
       key: "amount",
-      label: "Montant",
-      render: (row) => `${Number(row.amount).toLocaleString("fr-FR")} DA`,
+      label: t("table.amount"),
+      render: (row) => `${Number(row.amount).toLocaleString(locale)} ${t("currency")}`,
     },
     {
       key: "justificative",
-      label: "Justificatif",
+      label: t("table.proof"),
       render: (row) => row.justificative?.startsWith("http")
         ? (
           <a href={row.justificative} target="_blank" rel="noreferrer" className="text-brand-600 underline">
-            Consulter
+            {t("actions.details")}
           </a>
         )
         : row.justificative ?? "—",
     },
     {
       key: "actions",
-      label: "Actions",
+      label: t("table.actions"),
       render: (row) => (
         <TableActions
           actions={[
             {
-              label: "Détail",
+              label: t("actions.details"),
               icon: <EyeIcon />,
               onClick: () => void showFundDetail(row.id_fund),
             },
             {
-              label: "Modifier",
+              label: t("actions.edit"),
               icon: <PencilIcon />,
               variant: "primary",
               onClick: () => {
@@ -252,20 +255,26 @@ export default function TreasuryPage() {
   return (
     <div>
       <PageHeading
-        title="Trésorerie"
-        description="Consultez les opérations, le budget et les dépenses associées aux événements."
+        title={t("heading.title")}
+        description={t("heading.description")}
         action={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => void exportReport("csv")}>Exporter CSV</Button>
-            <Button variant="outline" onClick={() => void exportReport("xlsx")}>Exporter Excel</Button>
-            <Button variant="outline" onClick={() => void exportReport("pdf")}>Exporter PDF</Button>
+            <Button variant="outline" onClick={() => void exportReport("csv")}>
+              {t("actions.exportCsv")}
+            </Button>
+            <Button variant="outline" onClick={() => void exportReport("xlsx")}>
+              {t("actions.exportExcel")}
+            </Button>
+            <Button variant="outline" onClick={() => void exportReport("pdf")}>
+              {t("actions.exportPdf")}
+            </Button>
             <Button
               onClick={() => {
                 setEditingExpense(null);
                 setExpenseDialogOpen(true);
               }}
             >
-              Nouvelle dépense
+              {t("actions.createExpense")}
             </Button>
           </div>
         }
@@ -273,60 +282,71 @@ export default function TreasuryPage() {
 
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {error} <button type="button" onClick={() => void reload()}>Réessayer</button>
+          {error}{" "}
+          <button type="button" onClick={() => void reload()}>
+            {t("feedback.retry")}
+          </button>
         </p>
       )}
       {budget && <BudgetCards budget={budget} />}
 
       <DataPanel
-        title="Opérations financières"
-        description="Montants et totaux affichés."
+        title={t("table.operationsTitle")}
+        description={t("table.operationsDescription")}
         rows={funds ?? []}
         columns={operationColumns}
         loading={loading}
+        loadingLabel={t("feedback.loading")}
+        empty={t("table.noOperations")}
       />
 
       <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
-        <h2 className="text-lg font-semibold">Dépenses par événement</h2>
+        <h2 className="text-lg font-semibold">{t("expenses.title")}</h2>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Les événements proposés sont ceux à venir et ceux déjà associés à des opérations.
+          {t("expenses.description")}
         </p>
 
         {eventsError && (
           <p role="alert" className="mt-2 text-sm text-amber-700">
-            La liste des événements à venir n’a pas pu être chargée : {eventsError}
+            {t("feedback.eventsLoadError")}: {eventsError}
           </p>
         )}
 
         <form onSubmit={(event) => void loadExpenses(event)} className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <label className="text-sm xl:col-span-2">
-            Événement
+            {t("filters.event")}
             <select
               value={eventOptions.some((item) => item.id_event === eventId) ? eventId : ""}
               onChange={(event) => setEventId(event.target.value)}
               className="mt-1.5 h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900"
               disabled={eventsLoading && eventOptions.length === 0}
             >
-              <option value="">Sélectionner un événement</option>
+              <option value="">
+                {eventsLoading
+                  ? t("filters.loadingEvents")
+                  : t("filters.selectEvent")}
+              </option>
               {eventOptions.map((item) => (
                 <option key={item.id_event} value={item.id_event}>{item.title}</option>
               ))}
             </select>
           </label>
           <label className="text-sm">
-            Catégorie
+            {t("filters.category")}
             <Input className="mt-1.5" value={category} onChange={(event) => setCategory(event.target.value)} />
           </label>
           <label className="text-sm">
-            Depuis
+            {t("filters.startDate")}
             <Input className="mt-1.5" type="datetime-local" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
           </label>
           <label className="text-sm">
-            Jusqu’au
+            {t("filters.endDate")}
             <Input className="mt-1.5" type="datetime-local" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
           </label>
           <div className="flex items-end gap-2">
-            <Button type="submit" disabled={!eventId.trim() || expenseLoading}>Afficher</Button>
+            <Button type="submit" disabled={!eventId.trim() || expenseLoading}>
+              {t("filters.show")}
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -337,7 +357,7 @@ export default function TreasuryPage() {
                 setExpenseRows([]);
               }}
             >
-              Effacer
+              {t("filters.clear")}
             </Button>
           </div>
         </form>
@@ -348,11 +368,21 @@ export default function TreasuryPage() {
 
         <div className="mt-5">
           <DataPanel
-            title="Dépenses"
-            description={expenseRows.length ? `Événement ${eventId}` : undefined}
+            title={t("expenses.tableTitle")}
+            description={
+              expenseRows.length
+                ? t("expenses.forEvent", {
+                    event:
+                      eventOptions.find((item) => item.id_event === eventId)
+                        ?.title ?? eventId,
+                  })
+                : undefined
+            }
             rows={expenseRows}
             columns={expenseColumns}
             loading={expenseLoading}
+            loadingLabel={t("feedback.loading")}
+            empty={t("expenses.empty")}
           />
         </div>
       </section>

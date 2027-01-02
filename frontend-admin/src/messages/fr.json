@@ -1009,6 +1009,141 @@
       "clothingAndShoes": "Vêtements et chaussures"
     }
   },
+  "treasury": {
+    "heading": {
+      "title": "Trésorerie",
+      "description": "Consultez les opérations, le budget et les dépenses associées aux événements."
+    },
+    "currency": "DA",
+    "budget": {
+      "donations": "Dons reçus",
+      "otherIncome": "Autres recettes",
+      "expenses": "Dépenses",
+      "balance": "Solde"
+    },
+    "actions": {
+      "exportCsv": "Exporter CSV",
+      "exportExcel": "Exporter Excel",
+      "exportPdf": "Exporter PDF",
+      "createExpense": "Nouvelle dépense",
+      "details": "Consulter",
+      "edit": "Modifier"
+    },
+    "table": {
+      "operationsTitle": "Opérations financières",
+      "operationsDescription": "Montants et totaux affichés.",
+      "date": "Date",
+      "category": "Catégorie",
+      "amount": "Montant",
+      "event": "Événement",
+      "details": "Détail",
+      "proof": "Justificatif",
+      "actions": "Actions",
+      "noOperations": "Aucune opération financière à afficher."
+    },
+    "expenses": {
+      "title": "Dépenses par événement",
+      "description": "Les événements proposés sont ceux à venir et ceux déjà associés à des opérations.",
+      "tableTitle": "Dépenses",
+      "forEvent": "Événement : {event}",
+      "empty": "Aucune dépense à afficher."
+    },
+    "filters": {
+      "event": "Événement",
+      "loadingEvents": "Chargement des événements…",
+      "selectEvent": "Sélectionner un événement",
+      "category": "Catégorie",
+      "startDate": "Depuis",
+      "endDate": "Jusqu’au",
+      "show": "Afficher",
+      "clear": "Effacer"
+    },
+    "events": {
+      "linkedFund": "Événement lié à une opération ({id}…)"
+    },
+    "dialog": {
+      "createTitle": "Nouvelle dépense",
+      "editTitle": "Modifier la dépense",
+      "createDescription": "Enregistrez une dépense associée à un événement.",
+      "editDescription": "Mettez à jour les informations et le justificatif.",
+      "event": "Événement",
+      "loadingEvents": "Chargement des événements…",
+      "selectEvent": "Sélectionner un événement",
+      "linkedEventFallback": "Événement associé ({id}…)",
+      "amount": "Montant ({currency})",
+      "category": "Catégorie",
+      "transactionDate": "Date de l’opération",
+      "textProof": "Justificatif textuel",
+      "proofPlaceholder": "Référence ou note",
+      "proofImage": "Image du justificatif",
+      "viewCurrentProof": "Consulter le justificatif actuel",
+      "selectEventRequired": "Sélectionnez un événement.",
+      "singleProofRequired": "Choisissez un justificatif textuel ou une image, pas les deux.",
+      "cancel": "Annuler",
+      "save": "Enregistrer"
+    },
+    "detail": {
+      "title": "Détail de l’opération financière",
+      "description": "Informations enregistrées dans la trésorerie.",
+      "identifier": "Identifiant",
+      "amount": "Montant",
+      "category": "Catégorie",
+      "date": "Date",
+      "event": "Événement",
+      "eventUnavailable": "Nom de l’événement indisponible",
+      "proof": "Justificatif",
+      "openProof": "Ouvrir le justificatif"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "selectEventRequired": "Sélectionnez un événement.",
+      "expensesLoadError": "Impossible de charger les dépenses de cet événement.",
+      "eventNameLoadError": "Impossible de charger le nom de l’événement.",
+      "detailLoadError": "Impossible de charger l’opération.",
+      "saveError": "Impossible d'enregistrer la dépense.",
+      "expenseUpdateSuccess": "Dépense mise à jour.",
+      "expenseCreateSuccess": "Dépense enregistrée.",
+      "exportError": "Impossible d’exporter le rapport.",
+      "eventsLoadError": "La liste des événements à venir n’a pas pu être chargée"
+    }
+  },
+  "receipts": {
+    "heading": {
+      "title": "Reçus",
+      "description": "Consultez les reçus PDF des dons financiers réussis directement dans votre navigateur."
+    },
+    "currency": "DA",
+    "donor": {
+      "anonymous": "Anonyme",
+      "identified": "Identifié"
+    },
+    "statuses": {
+      "success": "Réussi",
+      "pending": "En attente",
+      "failure": "Échoué"
+    },
+    "table": {
+      "title": "Reçus",
+      "description": "Reçus des dons financiers réussis. Chaque document est généré par le backend au téléchargement.",
+      "donationReference": "Référence du don",
+      "donor": "Donateur",
+      "amount": "Montant",
+      "paidAt": "Date de paiement",
+      "status": "Statut",
+      "receipt": "Reçu",
+      "empty": "Aucun reçu à afficher."
+    },
+    "actions": {
+      "openPdf": "Afficher le PDF"
+    },
+    "feedback": {
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "openSuccess": "Reçu PDF ouvert dans un nouvel onglet.",
+      "openError": "Impossible d’afficher le reçu."
+    }
+  },
   "notFound": {
     "error": "ERREUR",
     "message": "Nous ne trouvons pas la page que vous recherchez.",

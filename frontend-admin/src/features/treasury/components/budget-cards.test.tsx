@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import BudgetCards from "@/features/treasury/components/budget-cards";
+import i18n from "@/i18n/config";
 
 describe("BudgetCards", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("fr");
+  });
+
   it("renders and formats budget totals", () => {
     render(
       <BudgetCards
