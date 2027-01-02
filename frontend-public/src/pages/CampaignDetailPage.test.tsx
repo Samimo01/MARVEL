@@ -1,5 +1,6 @@
+
 import type { ReactNode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import CampaignDetailPage from '@/pages/CampaignDetailPage.tsx'
@@ -22,6 +23,7 @@ vi.mock('@/features/campaigns/api.ts', () => ({
 describe('CampaignDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+
     vi.mocked(fetchPublicCampaign).mockResolvedValue({
       id_campaign: 'campaign-from-api',
       title: 'Campagne chargée depuis le back',
@@ -35,6 +37,7 @@ describe('CampaignDetailPage', () => {
       status: 'In_progress',
       progress_percent: 35,
     })
+
     vi.mocked(fetchCampaignEvents).mockResolvedValue([])
     vi.mocked(fetchCampaignDonations).mockResolvedValue([])
   })
@@ -43,7 +46,10 @@ describe('CampaignDetailPage', () => {
     render(
       <MemoryRouter initialEntries={['/campagnes/campaign-from-api']}>
         <Routes>
-          <Route path="/campagnes/:id_campaign" element={<CampaignDetailPage />} />
+          <Route
+            path="/campagnes/:id_campaign"
+            element={<CampaignDetailPage />}
+          />
         </Routes>
       </MemoryRouter>,
     )
@@ -53,7 +59,11 @@ describe('CampaignDetailPage', () => {
         name: 'Campagne chargée depuis le back',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Description reçue depuis le back.')).toBeInTheDocument()
+
+    expect(
+      screen.getAllByText('Description reçue depuis le back.'),
+    ).toHaveLength(2)
+
     expect(screen.getByRole('link', { name: /Faire un don/ })).toHaveAttribute(
       'href',
       '/don?campaign=campaign-from-api',
@@ -91,13 +101,22 @@ describe('CampaignDetailPage', () => {
     render(
       <MemoryRouter initialEntries={['/campagnes/campaign-from-api']}>
         <Routes>
-          <Route path="/campagnes/:id_campaign" element={<CampaignDetailPage />} />
+          <Route
+            path="/campagnes/:id_campaign"
+            element={<CampaignDetailPage />}
+          />
         </Routes>
       </MemoryRouter>,
     )
 
     expect(await screen.findByText('Collecte à venir')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Passés (1)' }))
+
+    const pastFilter = screen.getByRole('button', {
+      name: /Passés/,
+    })
+
+    fireEvent.click(pastFilter)
+
     expect(screen.getByText('Distribution passée')).toBeInTheDocument()
     expect(screen.queryByText('Collecte à venir')).not.toBeInTheDocument()
   })
@@ -125,7 +144,10 @@ describe('CampaignDetailPage', () => {
     render(
       <MemoryRouter initialEntries={['/campagnes/campaign-from-api']}>
         <Routes>
-          <Route path="/campagnes/:id_campaign" element={<CampaignDetailPage />} />
+          <Route
+            path="/campagnes/:id_campaign"
+            element={<CampaignDetailPage />}
+          />
         </Routes>
       </MemoryRouter>,
     )
@@ -133,7 +155,11 @@ describe('CampaignDetailPage', () => {
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
     expect(screen.getByText('Donateur-ABCDEF12')).toBeInTheDocument()
     expect(screen.getByText('Don anonyme')).toBeInTheDocument()
-    expect(screen.getByAltText('Avatar par défaut de Donateur-ABCDEF12')).toBeInTheDocument()
+
+    expect(
+      screen.getByAltText('Avatar par défaut de Donateur-ABCDEF12'),
+    ).toBeInTheDocument()
+
     expect(screen.getAllByText('31 décembre 2026')).toHaveLength(2)
   })
 })

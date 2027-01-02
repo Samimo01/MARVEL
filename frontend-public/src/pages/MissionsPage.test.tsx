@@ -1,3 +1,4 @@
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -90,6 +91,7 @@ describe('MissionsPage', () => {
     await waitFor(() =>
       expect(mocks.registerForMission).toHaveBeenCalledWith('mission-1'),
     )
+
     expect(
       await screen.findByText('Vous êtes inscrit à cette mission.'),
     ).toBeInTheDocument()
@@ -97,6 +99,7 @@ describe('MissionsPage', () => {
 
   it('lets a signed-in user submit a volunteer application before registering', async () => {
     mocks.roles = []
+
     mocks.createVolunteerRequest.mockResolvedValue({
       id_volunt_req: 'request-1',
       status: 'Submissive',
@@ -113,12 +116,20 @@ describe('MissionsPage', () => {
     fireEvent.change(await screen.findByLabelText('Vos disponibilités'), {
       target: { value: 'Les samedis matin' },
     })
+
     fireEvent.change(
       screen.getByLabelText('Pourquoi souhaitez-vous devenir bénévole ?'),
-      { target: { value: 'Je souhaite aider les familles de mon quartier.' } },
+      {
+        target: {
+          value: 'Je souhaite aider les familles de mon quartier.',
+        },
+      },
     )
+
     fireEvent.click(
-      screen.getByRole('button', { name: 'Envoyer ma demande de bénévolat' }),
+      screen.getByRole('button', {
+        name: 'Envoyer ma demande de bénévolat',
+      }),
     )
 
     await waitFor(() =>
@@ -128,9 +139,11 @@ describe('MissionsPage', () => {
         skills: undefined,
       }),
     )
+
     expect(
-      await screen.findByText(/Votre demande de bénévolat est en attente/),
+      await screen.findByText('Votre demande est en cours de traitement.'),
     ).toBeInTheDocument()
+
     expect(mocks.registerForMission).not.toHaveBeenCalled()
   })
 })

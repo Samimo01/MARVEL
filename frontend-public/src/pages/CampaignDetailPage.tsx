@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -339,6 +340,7 @@ function CampaignEvents({
               <button
                 key={filter.id}
                 type="button"
+                aria-label={`${filter.label} (${filter.events.length})`}
                 aria-pressed={selectedFilter === filter.id}
                 onClick={() => setSelectedFilter(filter.id)}
                 className={`rounded-xl border px-2 py-3 text-center transition-colors sm:px-4 ${selectedFilter === filter.id
@@ -575,8 +577,8 @@ export default function CampaignDetailPage() {
                 </h1>
 
                 <p className="mt-5 max-w-3xl text-sm leading-7 text-white/75 sm:text-base">
-                  {campaign.description ||
-                    'Découvrez cette initiative solidaire et contribuez à faire la différence.'}
+                  Découvrez cette initiative solidaire et contribuez à faire
+                  la différence.
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-2">
