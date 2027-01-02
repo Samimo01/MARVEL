@@ -22,6 +22,7 @@ import { LoginPage } from "@/features/auth";
 import { EventsPage } from "@/features/campaigns";
 import { RequestsPage } from "@/features/requests";
 import { NotificationsPage } from "@/features/notifications";
+import { GuidePage } from "@/features/guide";
 
 export default function AppRouter() {
   return (
@@ -51,6 +52,14 @@ export default function AppRouter() {
           element={
             <RoleGuard roles={PAGE_PERMISSIONS.profile}>
               <ProfilePage />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="guide"
+          element={
+            <RoleGuard roles={PAGE_PERMISSIONS.guide}>
+              <GuidePage />
             </RoleGuard>
           }
         />

@@ -23,7 +23,6 @@ import type { Locale } from "@/i18n/routing";
 import {
   ChevronDownIcon,
   BellIcon,
-  GearIcon,
   GlobeIcon,
   InfoCircleIcon,
   LogOutIcon,
@@ -103,12 +102,7 @@ export default function UserDropdown() {
           {t("notifications")}
         </DropdownMenuItem>
 
-        <DropdownMenuItem render={<Link to="/profile" />}>
-          <GearIcon className="size-6" />
-          {t("accountSettings")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link to="/profile" />}>
+        <DropdownMenuItem render={<Link to="/guide" />}>
           <InfoCircleIcon className="size-6" />
           {t("support")}
         </DropdownMenuItem>
