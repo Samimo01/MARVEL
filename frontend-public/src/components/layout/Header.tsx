@@ -7,6 +7,7 @@ import JoinButton from '@/components/layout/JoinButton.tsx'
 import { focusRing } from '@/components/layout/classes.ts'
 import HeaderUtilities from '@/components/layout/HeaderUtilities.tsx'
 import MobileMenu from '@/components/layout/MobileMenu.tsx'
+import NotificationBell from '@/components/layout/NotificationBell.tsx'
 import ProfileMenu from '@/components/layout/ProfileMenu.tsx'
 import type { NavItem } from '@/components/layout/types.ts'
 import type { AuthSession } from '@/features/auth/types.ts'
@@ -116,7 +117,10 @@ export default function Header({
         </NavLink>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <nav aria-label="Navigation principale" className="flex items-center gap-1">
+          <nav
+            aria-label="Navigation principale"
+            className="flex items-center gap-1"
+          >
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -135,6 +139,8 @@ export default function Header({
           />
 
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
+
+          {isAuthenticated && <NotificationBell isDark={isDark} />}
 
           {authLoading ? (
             <Skeleton className="h-10 w-28 rounded-full" />
@@ -160,11 +166,17 @@ export default function Header({
             />
           ) : null}
 
+          {isAuthenticated && <NotificationBell isDark={isDark} />}
+
           <HeaderUtilities isDark={isDark} onToggleTheme={toggleTheme} />
 
           <button
             type="button"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-200 ${isDark ? 'border-border/60 bg-foreground/5 text-foreground hover:bg-foreground/10' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'} ${focusRing}`}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-200 ${
+              isDark
+                ? 'border-border/60 bg-foreground/5 text-foreground hover:bg-foreground/10'
+                : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+            } ${focusRing}`}
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"

@@ -183,10 +183,10 @@ def send_email(
             smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
             smtp.send_message(msg)
 
-        print(f"✅ Email envoyé à {to}")
+        print(f" Email envoyé à {to}")
 
     except (OSError, smtplib.SMTPException) as exc:
-        print(f"⚠️  Échec envoi email à {to} : {exc}")
+        print(f"  Échec envoi email à {to} : {exc}")
 
 
 # Exemples prêts à l'emploi

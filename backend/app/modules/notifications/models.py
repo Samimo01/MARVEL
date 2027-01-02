@@ -20,6 +20,7 @@ class Notification(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     entity_type: Mapped[str | None] = mapped_column(String)
     entity_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    event_type: Mapped[str | None] = mapped_column(String)
     is_read: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

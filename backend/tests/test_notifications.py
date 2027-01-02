@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -144,6 +145,349 @@ def test_get_my_notifications_filters_and_paginates(
     assert body["page_size"] == 1
     assert len(body["items"]) == 1
     assert body["items"][0]["is_read"] is False
+
+
+def test_get_my_notifications_returns_all_when_no_filter(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """
+    Onglet « Toutes » : sans is_read, retourne lues ET non-lues de l'utilisateur,
+    en excluant les notifications des autres utilisateurs.
+    """
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+    other_user_id, _ = register_user(client)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="Lue",
+                    message="msg",
+                    is_read=True,
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="Non lue",
+                    message="msg",
+                    is_read=False,
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="Non lue 2",
+                    message="msg",
+                    is_read=False,
+                ),
+                # autre user : doit être exclu
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=UUID(other_user_id),
+                    title="Autre",
+                    message="msg",
+                    is_read=False,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get("/api/v1/notifications/me", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 3
+    assert len(body["items"]) == 3
+    # Mix lues/non-lues : les deux présentes
+    assert {item["is_read"] for item in body["items"]} == {True, False}
+    # Aucune fuite d'un autre utilisateur
+    assert all(item["title"] != "Autre" for item in body["items"])
+
+
+def test_get_my_notifications_filters_read_only(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """is_read=true → uniquement les lues (complément du test is_read=false)."""
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="R1",
+                    message="msg",
+                    is_read=True,
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="R2",
+                    message="msg",
+                    is_read=True,
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="NR",
+                    message="msg",
+                    is_read=False,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get(
+        "/api/v1/notifications/me",
+        params={"is_read": "true"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 2
+    assert len(body["items"]) == 2
+    assert all(item["is_read"] is True for item in body["items"])
+
+
+def test_get_my_notifications_default_pagination_and_empty_state(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """Sans params → page=1, page_size=20 ; sans notif → total=0, total_pages=0."""
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+
+    # 1) Liste vide
+    response = client.get("/api/v1/notifications/me", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["items"] == []
+    assert body["total"] == 0
+    assert body["total_pages"] == 0
+    assert body["page"] == 1
+    assert body["page_size"] == 20
+
+    # 2) Avec 3 notifications
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title=f"N{i}",
+                    message="msg",
+                    is_read=False,
+                )
+                for i in range(3)
+            ]
+        )
+        session.commit()
+
+    response = client.get("/api/v1/notifications/me", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 3
+    assert body["page"] == 1
+    assert body["page_size"] == 20
+    assert body["total_pages"] == 1
+    assert len(body["items"]) == 3
+
+
+def test_get_my_notifications_supports_query_aliases(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """
+    Les alias `read` (bool) et `status` (str) pilotent le même filtre que `is_read`.
+    Utile pour la rétrocompatibilité du frontend.
+    """
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="R",
+                    message="msg",
+                    is_read=True,
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="NR",
+                    message="msg",
+                    is_read=False,
+                ),
+            ]
+        )
+        session.commit()
+
+    # read=false
+    resp = client.get(
+        "/api/v1/notifications/me",
+        params={"read": "false"},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["total"] == 1
+    assert resp.json()["items"][0]["is_read"] is False
+
+    # status=read
+    resp = client.get(
+        "/api/v1/notifications/me",
+        params={"status": "read"},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["total"] == 1
+    assert resp.json()["items"][0]["is_read"] is True
+
+    # status=unread
+    resp = client.get(
+        "/api/v1/notifications/me",
+        params={"status": "unread"},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["total"] == 1
+    assert resp.json()["items"][0]["is_read"] is False
+
+
+def test_get_my_notifications_supports_offset_and_size(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """Alternative à page/page_size : offset + size (ou limit)."""
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title=f"N{i}",
+                    message="msg",
+                    is_read=False,
+                )
+                for i in range(5)
+            ]
+        )
+        session.commit()
+
+    response = client.get(
+        "/api/v1/notifications/me",
+        params={"offset": 2, "size": 2},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    # effective_page = offset // size + 1 = 2, effective_page_size = 2
+    assert body["page"] == 2
+    assert body["page_size"] == 2
+    assert body["total"] == 5
+    assert body["total_pages"] == 3
+    assert len(body["items"]) == 2
+
+
+def test_get_my_notifications_orders_by_sent_at_nullsfirst_then_created_at(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """ORDER BY sent_at DESC NULLS FIRST, created_at DESC (cf. repository.list_notifications)."""
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+
+    with test_session() as session:
+        session.add_all(
+            [
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="old",
+                    message="msg",
+                    is_read=False,
+                    sent_at=datetime(2024, 1, 1, tzinfo=UTC),
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="recent",
+                    message="msg",
+                    is_read=False,
+                    sent_at=datetime(2025, 1, 1, tzinfo=UTC),
+                ),
+                Notification(
+                    id_notif=uuid4(),
+                    id_user=user_uuid,
+                    title="null_sent",
+                    message="msg",
+                    is_read=False,
+                    sent_at=None,
+                ),
+            ]
+        )
+        session.commit()
+
+    response = client.get("/api/v1/notifications/me", headers=headers)
+    assert response.status_code == 200
+    titles = [item["title"] for item in response.json()["items"]]
+    # NULLS FIRST → "null_sent", puis DESC → "recent" (2025), puis "old" (2024)
+    assert titles == ["null_sent", "recent", "old"]
+
+
+def test_get_my_notifications_includes_event_metadata(
+    notification_client: tuple[TestClient, sessionmaker[Session]],
+):
+    """
+    Le frontend se base sur event_type (icône), entity_type/entity_id (navigation)
+    et sent_at (tri). Vérifie qu'ils sont bien exposés par l'API.
+    """
+    client, test_session = notification_client
+    user_id, headers = register_user(client)
+    user_uuid = UUID(user_id)
+    entity_id = uuid4()
+    sent_at = datetime(2025, 6, 15, 12, 0, tzinfo=UTC)
+
+    with test_session() as session:
+        session.add(
+            Notification(
+                id_notif=uuid4(),
+                id_user=user_uuid,
+                title="Demande refusée",
+                message="Votre demande a été refusée. Motif : Pièces incomplètes.",
+                sent_at=sent_at,
+                entity_type="help_request",
+                entity_id=entity_id,
+                event_type="help_request.refused",
+                is_read=False,
+            )
+        )
+        session.commit()
+
+    response = client.get("/api/v1/notifications/me", headers=headers)
+
+    assert response.status_code == 200
+    item = response.json()["items"][0]
+    assert item["event_type"] == "help_request.refused"
+    assert item["entity_type"] == "help_request"
+    assert item["entity_id"] == str(entity_id)
+    assert item["sent_at"] is not None
+    assert item["title"] == "Demande refusée"
+    assert "Pièces incomplètes" in item["message"]
+    assert item["is_read"] is False
 
 
 def test_get_my_notifications_requires_authentication(

@@ -13,6 +13,7 @@ class NotificationResponse(BaseModel):
     sent_at: datetime | None
     entity_type: str | None
     entity_id: UUID | None
+    event_type: str | None = None
     is_read: bool
     created_at: datetime
     updated_at: datetime
