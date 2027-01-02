@@ -43,7 +43,7 @@ import type {
 } from '@/features/donations/types.ts'
 import { formatAmount } from '@/lib/format.ts'
 import PublicLayout from '@/pages/PublicLayout.tsx'
-import './donation-page.css'
+import '@/styles/donation-page.css'
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error

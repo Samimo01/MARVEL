@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 
-import DonorSpacePage from '@/features/donations/DonorSpacePage.tsx'
+import DonorSpacePage from '@/pages/DonorSpacePage.tsx'
 
 const mocks = vi.hoisted(() => ({
   downloadFinancialReceipt: vi.fn(),
