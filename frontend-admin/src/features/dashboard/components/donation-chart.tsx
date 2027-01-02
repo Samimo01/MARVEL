@@ -46,7 +46,7 @@ export default function DonationChart({
       fontFamily: "Outfit, sans-serif",
       redrawOnParentResize: true,
     },
-    colors: ["#465FFF"],
+    colors: ["#FF6B4A"],
     stroke: { curve: "smooth", width: 3 },
     dataLabels: { enabled: false },
     xaxis: {
@@ -64,7 +64,7 @@ export default function DonationChart({
           `${new Intl.NumberFormat(locale).format(value)} ${t("currency")}`,
       },
     },
-    grid: { borderColor: "#E5E7EB", strokeDashArray: 4 },
+    grid: { borderColor: "#D9D2E4", strokeDashArray: 4 },
     responsive: [
       {
         breakpoint: 640,
@@ -83,7 +83,7 @@ export default function DonationChart({
       fontFamily: "Outfit, sans-serif",
       redrawOnParentResize: true,
     },
-    colors: ["#12B76A", "#465FFF", "#F79009", "#F04438", "#7A5AF8"],
+    colors: ["#73E2AC", "#A478FA", "#D9A21B", "#FF9B80", "#F7E7B6"],
     labels: natural.map((item) => item.category),
     dataLabels: {
       enabled: true,
@@ -173,13 +173,15 @@ export default function DonationChart({
                 {t("naturalChart.empty")}
               </p>
             ) : (
-              <Chart
-                type="donut"
-                height={300}
-                width="100%"
-                options={naturalOptions}
-                series={natural.map((item) => item.quantity)}
-              />
+              <div className="natural-donation-chart">
+                <Chart
+                  type="donut"
+                  height={300}
+                  width="100%"
+                  options={naturalOptions}
+                  series={natural.map((item) => item.quantity)}
+                />
+              </div>
             )}
           </CardContent>
         </Card>
